@@ -50,7 +50,7 @@ test('CLI defaults to checking the current tsconfig project', () => {
     assert.equal(cli.status, 1, cli.error?.message ?? cli.stderr)
     const report = JSON.parse(cli.stdout)
     assert.equal(report.command, 'check')
-    assert.equal(report.project, realpathSync(join(project, 'tsconfig.json')))
+    assert.equal(report.project, realpathSync(join(project, 'tsconfig.json')).replaceAll('\\', '/'))
     assert.ok(report.diagnostics.some((diagnostic: { code: string }) => diagnostic.code.startsWith('TS')))
   } finally {
     rmSync(project, { recursive: true, force: true })
