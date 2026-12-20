@@ -1,0 +1,20 @@
+0 verbose cli /Users/ailuoku6/.nvm/versions/node/v24.19.0/bin/node /Users/ailuoku6/.nvm/versions/node/v24.19.0/bin/npm
+1 info using npm@11.17.0
+2 info using node@v24.19.0
+3 silly config load:file:/Users/ailuoku6/.nvm/versions/node/v24.19.0/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/ailuoku6/web_project/TSLean/.npmrc
+5 silly config load:file:/Users/ailuoku6/.npmrc
+6 silly config load:file:/Users/ailuoku6/.nvm/versions/node/v24.19.0/etc/npmrc
+7 verbose title npm pack
+8 verbose argv "pack" "--json"
+9 verbose logfile logs-max:10 dir:/Users/ailuoku6/web_project/TSLean/.tslean/cache/_logs/2026-12-20T07_02_48_643Z-
+10 verbose logfile /Users/ailuoku6/web_project/TSLean/.tslean/cache/_logs/2026-12-20T07_02_48_643Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 verbose shrinkwrap failed to load node_modules/.package-lock.json out of date, updated: node_modules
+14 verbose cwd /Users/ailuoku6/web_project/TSLean
+15 verbose os Darwin 27.2.0
+16 verbose node v24.19.0
+17 verbose npm  v11.17.0
+18 verbose exit 0
+19 info ok

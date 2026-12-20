@@ -1,0 +1,15 @@
+{
+  "schema": "ts2lean.native/1",
+  "version": "0.1.0",
+  "scriptc": "0.4.8",
+  "sourceSha256": "50d0eef6f158327ff6790d0221ae5d6e9c47a26d860cdc7c16a4cf061064e877",
+  "target": "win32-x64",
+  "triple": "x86_64-windows-gnu",
+  "format": "pe",
+  "file": "ts2lean.exe",
+  "size": 568320,
+  "sha256": "b0e4d4b1657d4f6d19d918cdfaaa33b103b28f60154496082e4ae77d6fc7aee4",
+  "architecture": "x64",
+  "mode": "native-renderer-node-frontend",
+  "node": ">=24"
+}

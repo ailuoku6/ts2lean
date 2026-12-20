@@ -1,0 +1,51 @@
+{
+  "schema": "tslean.ir/1",
+  "vars": [
+    {
+      "name": "result",
+      "kind": "bigint"
+    }
+  ],
+  "domain": ["true"],
+  "pre": ["true"],
+  "checks": [
+    {
+      "phase": "post",
+      "code": "NO_NORMAL_RETURN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 12,
+        "column": 1
+      },
+      "goal": ["true"]
+    },
+    {
+      "phase": "post",
+      "code": "CONTRACT_FAILED",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 11,
+        "column": 5
+      },
+      "goal": [
+        "and",
+        ["=", ["int", "0"], ["int", "0"]],
+        [
+          "and",
+          ["=", ["int", "0"], ["int", "0"]],
+          [
+            "or",
+            ["not", ["=", ["int", "0"], ["int", "0"]]],
+            ["=", ["+", ["var", 0], ["int", "1"]], ["+", ["var", 0], ["int", "1"]]]
+          ]
+        ]
+      ]
+    }
+  ],
+  "models": [
+    "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+    "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+    "Modules have completed initialization. No external mutation during synchronous execution."
+  ],
+  "kind": "business"
+}

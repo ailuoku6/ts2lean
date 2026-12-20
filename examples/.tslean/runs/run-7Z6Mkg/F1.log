@@ -1,0 +1,4 @@
+'TSLean.F1_feasible' does not depend on any axioms
+'TSLean.F1_goal0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSLean.F1_goal1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSLean.F1_goal2' depends on axioms: [propext, Classical.choice, Quot.sound]

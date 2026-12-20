@@ -1,0 +1,4 @@
+interface:
+  display_name: "TSLean"
+  short_description: "Write and verify TypeScript contracts with Lean 4"
+  default_prompt: "Use $tslean to draft, review, and verify a contract for my TypeScript function."

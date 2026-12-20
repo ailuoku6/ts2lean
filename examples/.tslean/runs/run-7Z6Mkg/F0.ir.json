@@ -1,0 +1,49 @@
+{
+  "schema": "tslean.ir/1",
+  "vars": [
+    {
+      "name": "user$tag",
+      "kind": "tag",
+      "values": [0, 2, 1]
+    },
+    {
+      "name": "user.id",
+      "kind": "bigint"
+    }
+  ],
+  "domain": [
+    "or",
+    ["or", ["=", ["var", 0], ["int", "0"]], ["=", ["var", 0], ["int", "2"]]],
+    ["=", ["var", 0], ["int", "1"]]
+  ],
+  "pre": ["true"],
+  "checks": [
+    {
+      "phase": "post",
+      "code": "NULL_DEREFERENCE",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 5,
+        "column": 10
+      },
+      "goal": [
+        "implies",
+        [
+          "not",
+          [
+            "and",
+            ["=", ["int", "0"], ["int", "0"]],
+            ["not", ["or", ["=", ["var", 0], ["int", "0"]], ["=", ["int", "1"], ["int", "0"]]]]
+          ]
+        ],
+        ["=", ["var", 0], ["int", "0"]]
+      ]
+    }
+  ],
+  "models": [
+    "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+    "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+    "Modules have completed initialization. No external mutation during synchronous execution."
+  ],
+  "kind": "nullSafety"
+}

@@ -1,0 +1,12 @@
+'TSLean.F0_feasible' does not depend on any axioms
+'TSLean.F0_goal0' depends on axioms: [propext, Quot.sound]
+'TSLean.F0_goal1' depends on axioms: [propext, Quot.sound]
+'TSLean.F0_goal2' depends on axioms: [propext, Quot.sound]
+'TSLean.F0_goal3' depends on axioms: [propext, Quot.sound]
+'TSLean.F0_goal4' depends on axioms: [propext, Quot.sound]
+'TSLean.F0_goal5' depends on axioms: [propext, Quot.sound]
+'TSLean.F0_goal6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSLean.F0_goal7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSLean.F0_goal8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSLean.F0_goal9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSLean.F0_goal10' depends on axioms: [propext, Classical.choice, Quot.sound]

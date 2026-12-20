@@ -1,0 +1,111 @@
+[
+  {
+    "id": "tslean@0.1.0",
+    "name": "tslean",
+    "version": "0.1.0",
+    "size": 24552,
+    "unpackedSize": 73748,
+    "shasum": "33310410f181c85b77e8f1735033641a9ce242d6",
+    "integrity": "sha512-bMd33WkXCZ0U8t+ZYN7DFZm5BqnZC7/Ff/TU0y2W6eFZf60TOAY9qfT8s2105Pqq/EbcLnx2f9LEfVWzm7f2hw==",
+    "filename": "tslean-0.1.0.tgz",
+    "files": [
+      {
+        "path": "README.md",
+        "size": 5479,
+        "mode": 420
+      },
+      {
+        "path": "bin/tslean.js",
+        "size": 3528,
+        "mode": 493
+      },
+      {
+        "path": "docs/language-support.md",
+        "size": 5295,
+        "mode": 420
+      },
+      {
+        "path": "examples/inventory.ts",
+        "size": 421,
+        "mode": 420
+      },
+      {
+        "path": "examples/safety.ts",
+        "size": 314,
+        "mode": 420
+      },
+      {
+        "path": "examples/tsconfig.json",
+        "size": 160,
+        "mode": 420
+      },
+      {
+        "path": "formal/lean-toolchain",
+        "size": 25,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 1079,
+        "mode": 420
+      },
+      {
+        "path": "skills/tslean/agents/openai.yaml",
+        "size": 209,
+        "mode": 420
+      },
+      {
+        "path": "skills/tslean/references/language-support.md",
+        "size": 5295,
+        "mode": 420
+      },
+      {
+        "path": "skills/tslean/SKILL.md",
+        "size": 5298,
+        "mode": 420
+      },
+      {
+        "path": "src/compiler.js",
+        "size": 12807,
+        "mode": 420
+      },
+      {
+        "path": "src/expressions.js",
+        "size": 5463,
+        "mode": 420
+      },
+      {
+        "path": "src/index.d.ts",
+        "size": 1773,
+        "mode": 420
+      },
+      {
+        "path": "src/index.js",
+        "size": 5685,
+        "mode": 420
+      },
+      {
+        "path": "src/lean.js",
+        "size": 3521,
+        "mode": 420
+      },
+      {
+        "path": "src/logic.js",
+        "size": 6328,
+        "mode": 420
+      },
+      {
+        "path": "src/project.js",
+        "size": 6538,
+        "mode": 420
+      },
+      {
+        "path": "src/values.js",
+        "size": 4530,
+        "mode": 420
+      }
+    ],
+    "entryCount": 19,
+    "bundled": []
+  }
+]

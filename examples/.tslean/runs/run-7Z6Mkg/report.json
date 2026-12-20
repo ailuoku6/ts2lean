@@ -1,0 +1,149 @@
+{
+  "schema": "tslean.report/1",
+  "tool": {
+    "version": "0.1.0",
+    "typescript": "7.0.2",
+    "lean": "leanprover/lean4:v4.33.1"
+  },
+  "command": "safety",
+  "proofs": [
+    {
+      "id": "safety.ts#getId:nullSafety",
+      "kind": "nullSafety",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 3,
+        "column": 1
+      },
+      "assumptions": [],
+      "claims": ["nullSafety"],
+      "model": [
+        "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+        "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+        "Modules have completed initialization. No external mutation during synchronous execution."
+      ],
+      "inputs": [
+        {
+          "name": "user$tag",
+          "kind": "tag",
+          "values": [0, 2, 1]
+        },
+        {
+          "name": "user.id",
+          "kind": "bigint"
+        }
+      ],
+      "status": "verified",
+      "theorems": ["TSLean.F0_feasible", "TSLean.F0_goal0"],
+      "leanFile": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F0.lean",
+      "log": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F0.log"
+    },
+    {
+      "id": "safety.ts#getId:resourceLifecycle",
+      "kind": "resourceLifecycle",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 3,
+        "column": 1
+      },
+      "assumptions": [],
+      "claims": ["resourceLifecycle"],
+      "model": [
+        "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+        "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+        "Modules have completed initialization. No external mutation during synchronous execution."
+      ],
+      "inputs": [
+        {
+          "name": "user$tag",
+          "kind": "tag",
+          "values": [0, 2, 1]
+        },
+        {
+          "name": "user.id",
+          "kind": "bigint"
+        }
+      ],
+      "status": "verified",
+      "theorems": ["TSLean.F1_feasible", "TSLean.F1_goal0", "TSLean.F1_goal1", "TSLean.F1_goal2"],
+      "leanFile": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F1.lean",
+      "log": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F1.log"
+    },
+    {
+      "id": "safety.ts#withTimer:nullSafety",
+      "kind": "nullSafety",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 8,
+        "column": 1
+      },
+      "assumptions": [],
+      "claims": ["nullSafety"],
+      "model": [
+        "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+        "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+        "Modules have completed initialization. No external mutation during synchronous execution.",
+        "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle."
+      ],
+      "inputs": [
+        {
+          "name": "early",
+          "kind": "boolean",
+          "values": [0, 1]
+        }
+      ],
+      "status": "verified",
+      "theorems": ["TSLean.F2_feasible", "TSLean.F2_goal0"],
+      "leanFile": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F2.lean",
+      "log": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F2.log"
+    },
+    {
+      "id": "safety.ts#withTimer:resourceLifecycle",
+      "kind": "resourceLifecycle",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 8,
+        "column": 1
+      },
+      "assumptions": [],
+      "claims": ["resourceLifecycle"],
+      "model": [
+        "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+        "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+        "Modules have completed initialization. No external mutation during synchronous execution.",
+        "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle."
+      ],
+      "inputs": [
+        {
+          "name": "early",
+          "kind": "boolean",
+          "values": [0, 1]
+        }
+      ],
+      "status": "verified",
+      "theorems": ["TSLean.F3_feasible", "TSLean.F3_goal0", "TSLean.F3_goal1"],
+      "leanFile": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F3.lean",
+      "log": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg/F3.log"
+    }
+  ],
+  "diagnostics": [],
+  "project": "/Users/ailuoku6/web_project/TSLean/examples/tsconfig.json",
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "skipLibCheck": false
+  },
+  "artifacts": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-7Z6Mkg",
+  "coverage": {
+    "selected": 4,
+    "verified": 4,
+    "counterexample": 0,
+    "unknown": 0,
+    "vacuous": 0,
+    "invalid": 0,
+    "unsupported": 0,
+    "unavailable": 0,
+    "emitted": 0
+  },
+  "ok": true,
+  "exitCode": 0
+}

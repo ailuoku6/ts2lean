@@ -1,0 +1,8 @@
+node_modules/
+.ts2lean/
+*.tgz
+.DS_Store
+.work/
+dist/
+native/**/*.ll
+native/**/*.tmp

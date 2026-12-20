@@ -1,0 +1,30 @@
+.tslean/dev/F2.lean:6:34: error: Variable name `v1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'TSLean.F2_feasible' does not depend on any axioms
+.tslean/dev/F2.lean:11:28: error: Variable name `v1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'TSLean.F2_goal0' depends on axioms: [propext, Classical.choice, Quot.sound]
+.tslean/dev/F2.lean:15:28: error: Variable name `v1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'TSLean.F2_goal1' depends on axioms: [propext, Classical.choice, Quot.sound]
+.tslean/dev/F2.lean:19:28: error: Variable name `v1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'TSLean.F2_goal2' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Command failed: ../TSNative/.verification/lean/bin/lean -DwarningAsError=true .tslean/dev/F2.lean

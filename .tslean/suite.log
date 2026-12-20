@@ -1,0 +1,22 @@
+
+> tslean@0.1.0 test
+> node --test test/*.test.js
+
+✔ exact TS 7 and Lean versions, audited kernel output (580.351125ms)
+✔ project, arrow binding, branches, captures and cross-file helpers (6691.561541ms)
+✔ proof search never equates samples with proof (2968.942ms)
+✔ nullish access checked on feasible paths, non-null assertion erased (2281.682125ms)
+✔ Lean replays timer traces through early return and throw (1621.899833ms)
+✔ reject empty selection, malformed predicates, shadowing and TS errors (2105.568625ms)
+✔ emit never claims proof, missing binary is unavailable (944.82575ms)
+✔ helpers with branches and immediate captures retain semantics (1660.717125ms)
+✔ unknown host effects and callbacks never imply full safety (1312.96425ms)
+✔ formula size and incomplete domains fail closed (410.257875ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20853.669875

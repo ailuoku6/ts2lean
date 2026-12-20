@@ -1,0 +1,221 @@
+{
+  "schema": "tslean.ir/1",
+  "vars": [
+    {
+      "name": "stock",
+      "kind": "number"
+    },
+    {
+      "name": "requested",
+      "kind": "number"
+    }
+  ],
+  "domain": [
+    "and",
+    [
+      "and",
+      ["<=", ["int", "-9007199254740991"], ["var", 0]],
+      ["<=", ["var", 0], ["int", "9007199254740991"]]
+    ],
+    ["and", ["<=", ["int", "-9007199254740991"], ["var", 1]], ["<=", ["var", 1], ["int", "9007199254740991"]]]
+  ],
+  "pre": [
+    "and",
+    ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+    ["and", [">=", ["var", 1], ["int", "0"]], ["<=", ["var", 1], ["var", 0]]]
+  ],
+  "checks": [
+    {
+      "phase": "pre",
+      "code": "NULLISH_BOOLEAN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 2,
+        "column": 4
+      },
+      "goal": ["=", ["int", "0"], ["int", "0"]]
+    },
+    {
+      "phase": "pre",
+      "code": "NULLISH_BOOLEAN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 2,
+        "column": 4
+      },
+      "goal": ["implies", [">=", ["var", 0], ["int", "0"]], ["=", ["int", "0"], ["int", "0"]]]
+    },
+    {
+      "phase": "pre",
+      "code": "NULLISH_BOOLEAN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 2,
+        "column": 4
+      },
+      "goal": ["=", ["int", "0"], ["int", "0"]]
+    },
+    {
+      "phase": "pre",
+      "code": "NULLISH_BOOLEAN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 3,
+        "column": 4
+      },
+      "goal": [
+        "implies",
+        ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+        ["=", ["int", "0"], ["int", "0"]]
+      ]
+    },
+    {
+      "phase": "pre",
+      "code": "NULLISH_BOOLEAN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 3,
+        "column": 4
+      },
+      "goal": [
+        "implies",
+        [
+          "and",
+          ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+          [">=", ["var", 1], ["int", "0"]]
+        ],
+        ["=", ["int", "0"], ["int", "0"]]
+      ]
+    },
+    {
+      "phase": "pre",
+      "code": "NULLISH_BOOLEAN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 3,
+        "column": 4
+      },
+      "goal": [
+        "implies",
+        ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+        ["=", ["int", "0"], ["int", "0"]]
+      ]
+    },
+    {
+      "phase": "post",
+      "code": "UNSAFE_INTEGER",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 8,
+        "column": 10
+      },
+      "goal": [
+        "implies",
+        [
+          "and",
+          ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+          ["and", [">=", ["var", 1], ["int", "0"]], ["<=", ["var", 1], ["var", 0]]]
+        ],
+        [
+          "and",
+          ["<=", ["int", "-9007199254740991"], ["-", ["var", 0], ["var", 1]]],
+          ["<=", ["-", ["var", 0], ["var", 1]], ["int", "9007199254740991"]]
+        ]
+      ]
+    },
+    {
+      "phase": "post",
+      "code": "NO_NORMAL_RETURN",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 7,
+        "column": 1
+      },
+      "goal": [
+        "implies",
+        [
+          "and",
+          ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+          ["and", [">=", ["var", 1], ["int", "0"]], ["<=", ["var", 1], ["var", 0]]]
+        ],
+        ["true"]
+      ]
+    },
+    {
+      "phase": "post",
+      "code": "CONTRACT_FAILED",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 4,
+        "column": 4
+      },
+      "goal": [
+        "implies",
+        [
+          "and",
+          ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+          ["and", [">=", ["var", 1], ["int", "0"]], ["<=", ["var", 1], ["var", 0]]]
+        ],
+        ["and", ["=", ["int", "0"], ["int", "0"]], [">=", ["-", ["var", 0], ["var", 1]], ["int", "0"]]]
+      ]
+    },
+    {
+      "phase": "post",
+      "code": "UNSAFE_INTEGER",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 5,
+        "column": 4
+      },
+      "goal": [
+        "implies",
+        [
+          "and",
+          ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+          ["and", [">=", ["var", 1], ["int", "0"]], ["<=", ["var", 1], ["var", 0]]]
+        ],
+        [
+          "and",
+          ["<=", ["int", "-9007199254740991"], ["-", ["var", 0], ["var", 1]]],
+          ["<=", ["-", ["var", 0], ["var", 1]], ["int", "9007199254740991"]]
+        ]
+      ]
+    },
+    {
+      "phase": "post",
+      "code": "CONTRACT_FAILED",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 5,
+        "column": 4
+      },
+      "goal": [
+        "implies",
+        [
+          "and",
+          ["and", [">=", ["var", 0], ["int", "0"]], ["<=", ["var", 0], ["int", "1000000"]]],
+          ["and", [">=", ["var", 1], ["int", "0"]], ["<=", ["var", 1], ["var", 0]]]
+        ],
+        [
+          "and",
+          ["=", ["int", "0"], ["int", "0"]],
+          [
+            "and",
+            ["=", ["int", "0"], ["int", "0"]],
+            [
+              "or",
+              ["not", ["=", ["int", "0"], ["int", "0"]]],
+              ["=", ["-", ["var", 0], ["var", 1]], ["-", ["var", 0], ["var", 1]]]
+            ]
+          ]
+        ]
+      ]
+    }
+  ],
+  "models": [
+    "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+    "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+    "Modules have completed initialization. No external mutation during synchronous execution."
+  ],
+  "kind": "business"
+}

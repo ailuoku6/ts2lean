@@ -1,0 +1,100 @@
+{
+  "schema": "tslean.report/1",
+  "tool": {
+    "version": "0.1.0",
+    "typescript": "7.0.2",
+    "lean": "leanprover/lean4:v4.33.1"
+  },
+  "command": "check",
+  "proofs": [
+    {
+      "id": "inventory.ts#remaining:business",
+      "kind": "business",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 7,
+        "column": 1
+      },
+      "assumptions": ["stock >= 0 && stock <= 1000000", "requested >= 0 && requested <= stock"],
+      "claims": ["left => left >= 0", "left => left === stock - requested"],
+      "model": [
+        "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+        "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+        "Modules have completed initialization. No external mutation during synchronous execution."
+      ],
+      "inputs": [
+        {
+          "name": "stock",
+          "kind": "number"
+        },
+        {
+          "name": "requested",
+          "kind": "number"
+        }
+      ],
+      "status": "verified",
+      "theorems": [
+        "TSLean.F0_feasible",
+        "TSLean.F0_goal0",
+        "TSLean.F0_goal1",
+        "TSLean.F0_goal2",
+        "TSLean.F0_goal3",
+        "TSLean.F0_goal4",
+        "TSLean.F0_goal5",
+        "TSLean.F0_goal6",
+        "TSLean.F0_goal7",
+        "TSLean.F0_goal8",
+        "TSLean.F0_goal9",
+        "TSLean.F0_goal10"
+      ],
+      "leanFile": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-hDCauh/F0.lean",
+      "log": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-hDCauh/F0.log"
+    },
+    {
+      "id": "inventory.ts#increment:business",
+      "kind": "business",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/inventory.ts",
+        "line": 12,
+        "column": 1
+      },
+      "assumptions": [],
+      "claims": ["next => next === result + 1n"],
+      "model": [
+        "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+        "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+        "Modules have completed initialization. No external mutation during synchronous execution."
+      ],
+      "inputs": [
+        {
+          "name": "result",
+          "kind": "bigint"
+        }
+      ],
+      "status": "verified",
+      "theorems": ["TSLean.F1_feasible", "TSLean.F1_goal0", "TSLean.F1_goal1"],
+      "leanFile": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-hDCauh/F1.lean",
+      "log": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-hDCauh/F1.log"
+    }
+  ],
+  "diagnostics": [],
+  "project": "/Users/ailuoku6/web_project/TSLean/examples/tsconfig.json",
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "skipLibCheck": false
+  },
+  "artifacts": "/Users/ailuoku6/web_project/TSLean/examples/.tslean/runs/run-hDCauh",
+  "coverage": {
+    "selected": 2,
+    "verified": 2,
+    "counterexample": 0,
+    "unknown": 0,
+    "vacuous": 0,
+    "invalid": 0,
+    "unsupported": 0,
+    "unavailable": 0,
+    "emitted": 0
+  },
+  "ok": true,
+  "exitCode": 0
+}

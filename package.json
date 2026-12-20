@@ -1,0 +1,71 @@
+{
+  "name": "ts2lean",
+  "version": "0.1.0",
+  "description": "Check TypeScript JSDoc contracts, null safety and timer cleanup with Lean 4",
+  "type": "module",
+  "bin": {
+    "ts2lean": "dist/npm-cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
+    "setup:scriptc": "node node_modules/scriptc/scripts/install-native.mjs",
+    "build:native": "node scripts/build-native.ts",
+    "build:native:all": "node scripts/build-native.ts all",
+    "check:release": "node scripts/check-release.ts",
+    "test": "npm run build && node --test test/verify.test.ts test/native.test.ts",
+    "test:native": "node --test test/native.test.ts",
+    "test:package": "node test/consumer.ts",
+    "prepack": "npm run build && npm run check:release",
+    "prepublishOnly": "npm run typecheck && npm test && npm run test:package",
+    "format": "prettier --write src scripts test \"examples/*.ts\" examples/tsconfig.json",
+    "test:all": "npm run typecheck && npm test && npm run check:release && npm run test:package"
+  },
+  "files": [
+    "dist",
+    "native/*/ts2lean",
+    "native/*/ts2lean.exe",
+    "native/*/manifest.json",
+    "skills/ts2lean",
+    "examples/*.ts",
+    "examples/tsconfig.json",
+    "formal/lean-toolchain",
+    "docs/language-support.md",
+    "docs/distribution.md",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "keywords": [
+    "lean4",
+    "typescript",
+    "contracts",
+    "formal-verification",
+    "codex-skill"
+  ],
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "typescript": "7.0.2"
+  },
+  "devDependencies": {
+    "@scriptc/runtime-darwin-arm64": "0.4.8",
+    "@scriptc/runtime-darwin-x64": "0.4.8",
+    "@scriptc/runtime-linux-arm64-gnu": "0.4.8",
+    "@scriptc/runtime-linux-x64-gnu": "0.4.8",
+    "@scriptc/runtime-win32-x64-msvc": "0.4.8",
+    "@types/node": "24.10.0",
+    "prettier": "3.6.2",
+    "scriptc": "0.4.8"
+  }
+}

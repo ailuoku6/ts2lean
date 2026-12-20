@@ -1,0 +1,17 @@
+.tslean/dev/F1.lean:6:31: error: Variable name `v0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'TSLean.F1_feasible' does not depend on any axioms
+.tslean/dev/F1.lean:11:25: error: Variable name `v0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _v0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'TSLean.F1_goal0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSLean.F1_goal1' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Command failed: ../TSNative/.verification/lean/bin/lean -DwarningAsError=true .tslean/dev/F1.lean

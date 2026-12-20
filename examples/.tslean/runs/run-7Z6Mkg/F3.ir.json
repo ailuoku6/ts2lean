@@ -1,0 +1,137 @@
+{
+  "schema": "tslean.ir/1",
+  "vars": [
+    {
+      "name": "early",
+      "kind": "boolean",
+      "values": [0, 1]
+    }
+  ],
+  "domain": ["or", ["=", ["var", 0], ["int", "0"]], ["=", ["var", 0], ["int", "1"]]],
+  "pre": ["true"],
+  "checks": [
+    {
+      "phase": "post",
+      "code": "RESOURCE_LIFECYCLE",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 8,
+        "column": 1
+      },
+      "events": [
+        {
+          "event": "acquire",
+          "id": 1,
+          "source": {
+            "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+            "line": 9,
+            "column": 18
+          }
+        },
+        {
+          "event": "release",
+          "id": 1,
+          "source": {
+            "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+            "line": 14,
+            "column": 5
+          }
+        }
+      ],
+      "exit": "return",
+      "goal": [
+        "implies",
+        ["and", ["=", ["int", "0"], ["int", "0"]], ["=", ["var", 0], ["int", "1"]]],
+        [
+          "released",
+          [
+            {
+              "event": "acquire",
+              "id": 1,
+              "source": {
+                "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+                "line": 9,
+                "column": 18
+              }
+            },
+            {
+              "event": "release",
+              "id": 1,
+              "source": {
+                "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+                "line": 14,
+                "column": 5
+              }
+            }
+          ]
+        ]
+      ]
+    },
+    {
+      "phase": "post",
+      "code": "RESOURCE_LIFECYCLE",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 8,
+        "column": 1
+      },
+      "events": [
+        {
+          "event": "acquire",
+          "id": 1,
+          "source": {
+            "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+            "line": 9,
+            "column": 18
+          }
+        },
+        {
+          "event": "release",
+          "id": 1,
+          "source": {
+            "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+            "line": 14,
+            "column": 5
+          }
+        }
+      ],
+      "exit": "return",
+      "goal": [
+        "implies",
+        ["not", ["and", ["=", ["int", "0"], ["int", "0"]], ["=", ["var", 0], ["int", "1"]]]],
+        [
+          "released",
+          [
+            {
+              "event": "acquire",
+              "id": 1,
+              "source": {
+                "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+                "line": 9,
+                "column": 18
+              }
+            },
+            {
+              "event": "release",
+              "id": 1,
+              "source": {
+                "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+                "line": 14,
+                "column": 5
+              }
+            }
+          ]
+        ]
+      ]
+    }
+  ],
+  "models": [
+    "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+    "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+    "Modules have completed initialization. No external mutation during synchronous execution.",
+    "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle.",
+    "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle.",
+    "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle."
+  ],
+  "kind": "resourceLifecycle"
+}

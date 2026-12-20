@@ -1,0 +1,63 @@
+export type Status =
+  | 'verified'
+  | 'counterexample'
+  | 'unknown'
+  | 'vacuous'
+  | 'invalid'
+  | 'unsupported'
+  | 'unavailable'
+  | 'emitted'
+export type SafetyCheck = 'nullSafety' | 'resourceLifecycle'
+export interface Options {
+  command?: 'check' | 'safety' | 'emit'
+  project?: string
+  files?: string[]
+  checks?: SafetyCheck[]
+  lean?: string
+  timeout?: number
+  out?: string
+}
+export interface Source {
+  file: string
+  line: number
+  column: number
+}
+export interface Diagnostic extends Partial<Source> {
+  code: string
+  message: string
+  proofId?: string
+}
+export interface Proof {
+  id: string
+  kind: SafetyCheck | 'business'
+  source: Source
+  assumptions: string[]
+  claims: string[]
+  status: Status
+  inputs?: { name: string; kind: string; values?: number[] }[]
+  model?: string[]
+  theorems?: string[]
+  witness?: Record<string, string | boolean>
+  violation?: {
+    code: string
+    source: Source
+    exit?: string
+    events?: { event: 'acquire' | 'release'; id: number; source: Source }[]
+  }
+  diagnostic?: Diagnostic
+  leanFile?: string
+  log?: string
+}
+export interface Report {
+  schema: 'ts2lean.report/1'
+  command: 'check' | 'safety' | 'emit'
+  project: string
+  tool: { version: string; typescript: string; lean: string }
+  compilerOptions: { strictNullChecks: boolean; skipLibCheck: boolean }
+  ok: boolean
+  coverage: Record<Status | 'selected', number>
+  proofs: Proof[]
+  diagnostics: Diagnostic[]
+  artifacts: string
+  exitCode: 0 | 1 | 3
+}

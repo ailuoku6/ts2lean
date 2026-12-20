@@ -1,0 +1,33 @@
+{
+  "schema": "tslean.ir/1",
+  "vars": [
+    {
+      "name": "early",
+      "kind": "boolean",
+      "values": [0, 1]
+    }
+  ],
+  "domain": ["or", ["=", ["var", 0], ["int", "0"]], ["=", ["var", 0], ["int", "1"]]],
+  "pre": ["true"],
+  "checks": [
+    {
+      "phase": "post",
+      "code": "NULL_SAFETY",
+      "source": {
+        "file": "/Users/ailuoku6/web_project/TSLean/examples/safety.ts",
+        "line": 8,
+        "column": 1
+      },
+      "goal": ["true"]
+    }
+  ],
+  "models": [
+    "Typed inputs. number is a finite safe integer. bigint has ideal unbounded storage.",
+    "Records are immutable plain data without accessors, proxies, prototype lookup or observable identity.",
+    "Modules have completed initialization. No external mutation during synchronous execution.",
+    "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle.",
+    "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle.",
+    "Standard DOM setInterval succeeds atomically. Synchronous owner ends at return or throw. clearInterval removes that handle."
+  ],
+  "kind": "nullSafety"
+}

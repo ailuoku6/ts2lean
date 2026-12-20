@@ -1,0 +1,193 @@
+import type { Options, Diagnostic, Source } from './public-types.js'
+import type { Target, Tag } from './types.js'
+import type { Checker, CompilerOptions } from 'typescript/unstable/sync'
+interface ProjectContext {
+  targets: Target[]
+  checker: Checker
+  diagnostics: Diagnostic[]
+  compilerOptions: CompilerOptions
+  config: string
+}
+import * as ts from 'typescript/unstable/ast'
+import { API } from 'typescript/unstable/sync'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+export const abs = (file: string) => resolve(file).replaceAll('\\', '/')
+export function at(node: ts.Node) {
+  const sf = node.getSourceFile()
+  return position(sf, node.getStart(sf))
+}
+function position(sf: ts.SourceFile, pos: number) {
+  const { line, character } = sf.getLineAndCharacterOfPosition(pos)
+  return { file: sf.fileName, line: line + 1, column: character + 1 }
+}
+export class Failure extends Error {
+  code: string
+  source: Source
+  constructor(node: ts.Node, code: string, message: string) {
+    super(message)
+    this.code = code
+    this.source = at(node)
+  }
+}
+export function requireModel(
+  test: unknown,
+  node: ts.Node,
+  message: string,
+  code = 'UNSUPPORTED_EXPRESSION',
+): asserts test {
+  if (!test) throw new Failure(node, code, message)
+}
+const tagsOf = (fn: ts.Node): Tag[] =>
+  ts.getJSDocTags(fn).map((node) => ({
+    tag: node.tagName.text,
+    text: ts.getTextOfJSDocComment(node.comment)?.trim() ?? '',
+    node,
+  }))
+const known = [
+  'requires',
+  'prove',
+  'domain',
+  'ensures',
+  'length',
+  'unroll',
+  'invariant',
+  'initial',
+  'decreases',
+  'modifies',
+  'external',
+]
+function open(api: API, config: string) {
+  const p = api.updateSnapshot({ openProjects: [config] }).getProject(config)
+  if (!p) throw Error('Cannot open ' + config)
+  return p
+}
+
+export function withProject<R>(options: Options, run: (project: ProjectContext) => R): R {
+  const config = abs(options.project ?? 'tsconfig.json')
+  if (!existsSync(config)) throw Error('Missing project ' + config)
+  const api = new API()
+  let virtual: API | undefined
+  try {
+    const { program, checker, compilerOptions } = open(api, config)
+    const diagnostics: Diagnostic[] = [
+      ...program.getConfigFileParsingDiagnostics(),
+      ...program.getProgramDiagnostics(),
+      ...program.getGlobalDiagnostics(),
+      ...program.getSyntacticDiagnostics(),
+      ...program.getSemanticDiagnostics(),
+    ].map((d) => {
+      const sf = d.fileName && program.getSourceFile(d.fileName)
+      return { code: 'TS' + d.code, message: d.text, ...(sf ? position(sf, d.pos ?? 0) : { file: config }) }
+    })
+    if (compilerOptions.noCheck)
+      diagnostics.push({ code: 'NO_CHECK', message: 'Disable noCheck to verify a project' })
+    if ((compilerOptions.strictNullChecks ?? compilerOptions.strict) === false)
+      diagnostics.push({
+        code: 'STRICT_NULL_CHECKS',
+        message: 'Enable strictNullChecks to retain nullable input types',
+      })
+    const selected = new Set((options.files ?? []).map(abs))
+    const targets: Target[] = [],
+      overlay = new Map<string, string>(),
+      seen = new Set()
+    const safety = options.command === 'safety'
+    for (const file of program.getSourceFileNames().slice().sort()) {
+      if (
+        (selected.size && !selected.has(file)) ||
+        /\.d\.[cm]?ts$/.test(file) ||
+        file.includes('/node_modules/')
+      )
+        continue
+      const sf = program.getSourceFile(file)
+      if (!sf || sf.isDeclarationFile || program.isSourceFileFromExternalLibrary(sf)) continue
+      seen.add(file)
+      let text = sf.text
+      function visit(fn: ts.Node): void {
+        const tags = tagsOf(fn).filter((t) => known.includes(t.tag))
+        const top = ts.isFunctionDeclaration(fn) && fn.parent === sf && fn.body && fn.name
+        if ((safety && top) || tags.length) {
+          const target: Target = {
+            fn,
+            tags,
+            name: 'name' in fn && fn.name ? (fn.name as ts.Node).getText(sf) : '@' + fn.pos,
+            source: at(fn),
+          }
+          targets.push(target)
+          if (!top) target.error = 'Only top-level named function implementations can be verified'
+          else if (tags.some((t) => !['requires', 'prove'].includes(t.tag)))
+            target.error = 'Unsupported verification tag'
+          else if (!safety && !tags.some((t) => t.tag === 'prove')) target.invalid = 'Missing @prove'
+          else if (tags.length) {
+            // A virtual copy supplies TS7's parser, contextual return type and symbol resolution.
+            // The original TS program remains the source of all project diagnostics.
+            const params = fn.parameters.map((p) => p.getText(sf)).join(',')
+            for (const tag of tags) {
+              if (safety && tag.tag === 'prove') continue
+              const name = '__ts2lean_' + targets.length + '_' + tags.indexOf(tag)
+              const type =
+                tag.tag === 'prove' ? '(r: ReturnType<typeof ' + fn.name.text + '>) => boolean' : 'boolean'
+              tag.start = text.length
+              text +=
+                '\nfunction ' + name + '(' + params + '): ' + type + ' { return (' + tag.text + '\n) }\n'
+              tag.end = text.length
+            }
+          }
+        }
+        fn.forEachChild(visit)
+      }
+      for (const st of sf.statements) visit(st)
+      if (text !== sf.text) overlay.set(file, text)
+    }
+    for (const file of selected)
+      if (!seen.has(file))
+        diagnostics.push({ code: 'FILE_NOT_IN_PROJECT', message: 'Not a project implementation file', file })
+    if (!diagnostics.length && overlay.size) {
+      virtual = new API({ fs: { readFile: (f) => overlay.get(f) } })
+      const v = open(virtual, config)
+      for (const file of overlay.keys()) {
+        const sf = v.program.getSourceFile(file)!
+        const errors = [...v.program.getSyntacticDiagnostics(file), ...v.program.getSemanticDiagnostics(file)]
+        for (const target of targets.filter((t) => t.source.file === file)) {
+          for (const tag of target.tags) {
+            if (tag.start === undefined) continue
+            const generated = sf.statements.filter(
+              (s): s is ts.FunctionDeclaration =>
+                ts.isFunctionDeclaration(s) && s.getStart(sf) >= tag.start! && s.getStart(sf) < tag.end!,
+            )
+            const stmt = generated[0]?.body?.statements?.[0]
+            const problem = errors.find(
+              (d) =>
+                d.pos !== undefined &&
+                d.pos >= tag.start! &&
+                d.pos < tag.end! &&
+                ![6133, 6198, 6192].includes(d.code),
+            )
+            if (
+              problem ||
+              generated.length !== 1 ||
+              !stmt ||
+              !ts.isReturnStatement(stmt) ||
+              generated[0].body!.statements.length !== 1 ||
+              !stmt.expression ||
+              !ts.isParenthesizedExpression(stmt.expression)
+            ) {
+              target.invalid = problem
+                ? 'TS' + problem.code + ' ' + problem.text
+                : 'Expected a complete contract expression'
+              target.errorAt = at(tag.node)
+              continue
+            }
+            tag.expr = stmt.expression.expression
+            tag.checker = v.checker
+          }
+        }
+      }
+    }
+    return run({ targets, checker, diagnostics, compilerOptions, config })
+  } finally {
+    virtual?.close()
+    api.close()
+  }
+}
