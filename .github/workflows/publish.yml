@@ -68,7 +68,15 @@ jobs:
           name: npm-candidate
           path: candidate
       - name: Publish tested package
-        run: npm publish "candidate/ts2lean-${VERSION}.tgz" --access public --tag "$NPM_TAG" --provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="./candidate/ts2lean-${VERSION}.tgz"
+          if [[ ! -s "$archive" ]]; then
+            echo "::error::Missing or empty npm candidate: $archive"
+            exit 1
+          fi
+          npm publish "$archive" --access public --tag "$NPM_TAG" --provenance
         env:
           VERSION: ${{ needs.validate-release.outputs.version }}
           NPM_TAG: ${{ needs.validate-release.outputs.npm-tag }}

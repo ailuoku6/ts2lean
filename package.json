@@ -1,6 +1,6 @@
 {
   "name": "ts2lean",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Check TypeScript JSDoc contracts, null safety and timer cleanup with Lean 4",
   "type": "module",
   "bin": {
