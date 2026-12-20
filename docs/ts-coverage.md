@@ -6,7 +6,7 @@
 
 下表记录业务逻辑的翻译能力。泛型、条件类型等在项目级的检查与证明边界见 [TypeScript 静态特性兼容方案](static-types.md)。
 
-ts2lean 0.1.0 已接入 TypeScript 7.0.2 和 Lean 4.33.1。下表的当前实现列记录已交付范围，目标适配列是原路线。详见[使用说明](../README.md)和[语言支持](language-support.md)。
+ts2lean 使用 TypeScript 7.0.2 和 Lean 4.33.1。下表的当前实现列记录已交付范围，目标适配列是原路线。详见[使用说明](../README.md)和[语言支持](language-support.md)。
 
 | TypeScript 场景 | ts2lean 当前实现 | TSNative 参考路径 | ts2lean 目标适配 |
 |---|---|---|---|

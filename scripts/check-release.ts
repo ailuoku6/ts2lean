@@ -10,12 +10,7 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
   version: string
   dependencies: { typescript: string }
 }
-const versionSource = readFileSync(join(root, 'src/version.ts'), 'utf8')
-if (
-  pkg.name !== 'ts2lean' ||
-  !versionSource.includes("'" + pkg.version + "'") ||
-  pkg.dependencies.typescript !== '7.0.2'
-)
+if (pkg.name !== 'ts2lean' || pkg.dependencies.typescript !== '7.0.2')
   throw Error('Package name or pinned version mismatch')
 const requested = process.argv[2]
 const selected = requested ? targets.filter((t) => t.id === requested) : targets

@@ -10,6 +10,7 @@ const help =
   version +
   '\n' +
   [
+    'ts2lean [--project tsconfig.json] [--file src/price.ts] [--json]   Check the current project',
     'ts2lean check [--project tsconfig.json] [--file src/price.ts] [--json]',
     'ts2lean safety [--check nullSafety,resourceLifecycle] [same options]',
     'ts2lean emit [same project options]   Generate business obligations only',
@@ -46,7 +47,7 @@ try {
   })
   if (extra.length || (action && command !== 'skill')) throw Error('Unexpected positional arguments')
   if (v.version) console.log(version)
-  else if (v.help || !command || command === 'help') console.log(help)
+  else if (v.help || command === 'help') console.log(help)
   else if (command === 'skill') {
     const src = fileURLToPath(new URL('../skills/ts2lean/', import.meta.url))
     if (!action || action === 'show') console.log(await readFile(join(src, 'SKILL.md'), 'utf8'))
@@ -68,7 +69,7 @@ try {
   } else {
     if (v.dir) throw Error('--dir is for skill install')
     const r = await verify({
-      command: command as Options['command'],
+      command: (command ?? 'check') as Options['command'],
       files: v.file,
       project: v.project,
       out: v.out,

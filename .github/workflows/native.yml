@@ -1,10 +1,20 @@
 name: native binaries
 on:
   push:
+    branches:
+      - '**'
+    tags-ignore:
+      - 'v*'
   pull_request:
   workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
 jobs:
   native:
+    name: Build and test ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
@@ -20,15 +30,93 @@ jobs:
           - os: windows-2025
             target: win32-x64
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
         with:
-          node-version: 24
-      - run: npm ci
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      # scriptc links Linux and Windows targets with Zig, even on native runners.
+      - name: Install Zig for scriptc
+        if: runner.os != 'macOS'
+        uses: vercel-labs/setup-zig@v1
+        with:
+          version: '0.16.0'
+      - name: Check Zig on PATH
+        if: runner.os != 'macOS'
+        run: zig version
+      - run: npm ci --ignore-scripts
       - run: npm run setup:scriptc
       - run: npm run typecheck
       - run: npm run build:native
       - run: node scripts/check-release.ts ${{ matrix.target }}
       - run: npm run test:native
-      - run: npm pack --dry-run
+      - uses: actions/upload-artifact@v6
+        with:
+          name: native-${{ matrix.target }}
+          path: native/${{ matrix.target }}
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    name: Run full tests and package candidate
+    needs: native
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install Lean 4.33.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y elan
+          toolchain="$(cat formal/lean-toolchain)"
+          elan toolchain install "$toolchain"
+          echo "ELAN_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-darwin-arm64
+          path: native/darwin-arm64
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-darwin-x64
+          path: native/darwin-x64
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-linux-arm64
+          path: native/linux-arm64
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-linux-x64
+          path: native/linux-x64
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-win32-x64
+          path: native/win32-x64
+      - name: Restore executable permissions
+        run: chmod +x native/darwin-arm64/ts2lean native/darwin-x64/ts2lean native/linux-arm64/ts2lean native/linux-x64/ts2lean native/win32-x64/ts2lean.exe
+      - name: Check Lean examples
+        run: |
+          lean -DwarningAsError=true formal/ContractUniversality.lean
+          lean -DwarningAsError=true formal/SafetyExamples.lean
+      - name: Test and retain the exact npm archive installed by the consumer
+        run: npm run test:all
+        env:
+          TS2LEAN_CANDIDATE_DIR: ${{ runner.temp }}/ts2lean-candidate
+      - uses: actions/upload-artifact@v6
+        with:
+          name: npm-candidate
+          path: ${{ runner.temp }}/ts2lean-candidate/*.tgz
+          if-no-files-found: error
+          retention-days: 7

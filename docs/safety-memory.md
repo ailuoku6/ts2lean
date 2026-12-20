@@ -1,6 +1,6 @@
 # 空值安全、资源生命周期与堆对象保留
 
-这是 [ts2lean 技术方案](technical-proposal.md) 的安全检查扩展草案。已有[手写 Lean 示例](../formal/SafetyExamples.lean)，0.1.0 已实现普通记录空值检查和同步 interval 退出时的清理检查。堆可达性、容量上界和一般资源模型仍为设计目标，实际命令见[使用说明](../README.md)。
+这是 [ts2lean 技术方案](technical-proposal.md) 的安全检查扩展草案。已有[手写 Lean 示例](../formal/SafetyExamples.lean)，当前实现支持普通记录空值检查和同步 interval 退出时的清理检查。堆可达性、容量上界和一般资源模型仍为设计目标，实际命令见[使用说明](../README.md)。
 
 ## 如何选择目标
 

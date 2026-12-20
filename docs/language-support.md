@@ -1,4 +1,4 @@
-# ts2lean 0.1.0 language support
+# ts2lean language support
 
 ts2lean is an early, conservative proof-of-concept. It runs the official TypeScript 7.0.2 Compiler API, lowers a deliberately small JavaScript semantic subset to Lean propositions and asks Lean 4.33.1 to check them. A TypeScript compiler success is separate from a Lean result. The translator rejects unmodeled operations encountered in the selected function. Unselected code has no proof status.
 
@@ -39,17 +39,19 @@ Loops, recursion, async functions, Promise semantics, arrays, generic runtime va
 
 `ts2lean safety --check resourceLifecycle` records timer acquisition and matching `clearInterval` calls. Each normal-return and explicit throw path gets a Lean obligation that no owned handle remains live. This is a synchronous ownership trace. The synchronous owner ends at function exit. Timer callbacks run outside the trace. A nonempty callback prevents nullSafety verification. The result says nothing about timer execution order, async cancellation, browser resources or process memory. Other resources are unsupported without a model.
 
-No 0.1.0 heap reachability or memory-capacity checker is implemented. `heapReachability` and `capacity` cannot be selected. GC timing, RSS and host roots are not proved.
+No heap reachability or memory-capacity checker is implemented. `heapReachability` and `capacity` cannot be selected. GC timing, RSS and host roots are not proved.
 
 ## CLI and reports
 
 ```sh
 npm install --save-dev ts2lean
 npx ts2lean doctor
-npx ts2lean check --project tsconfig.json --file src/pricing.ts --json
-npx ts2lean safety --project tsconfig.json --check nullSafety,resourceLifecycle
-npx ts2lean emit --project tsconfig.json
+npx ts2lean --file src/pricing.ts --json
+npx ts2lean safety --check nullSafety,resourceLifecycle
+npx ts2lean emit
 ```
+
+Running `npx ts2lean` without a subcommand runs `check` against `tsconfig.json` in the current working directory. `--project` can point to a different config. Only functions with `@prove` are business-proof targets, and a project can still have TypeScript diagnostics even when no functions are selected.
 
 Lean 4.33.1 must be installed separately. Set `TS2LEAN_LEAN=/path/to/lean` or pass `--lean`. The command rejects mismatched versions. The npm package does not bundle Lean.
 

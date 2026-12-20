@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 import { render, type RenderJob } from '../dist/render.js'
 import { version } from '../dist/version.js'
 
@@ -29,6 +31,30 @@ test('host scriptc executable forwards arguments and exit status', () => {
   const invalid = run(['check', '--timeout', '0', '--json'])
   assert.equal(invalid.status, 2)
   assert.equal(JSON.parse(invalid.stdout).diagnostics[0].code, 'CONFIG_ERROR')
+})
+
+test('CLI defaults to checking the current tsconfig project', () => {
+  const project = mkdtempSync(join(tmpdir(), 'ts2lean-cli-default-'))
+  try {
+    writeFileSync(join(project, 'src.ts'), 'export const value: number = "wrong"\n')
+    writeFileSync(
+      join(project, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { strict: true, noEmit: true }, include: ['src.ts'] }),
+    )
+    const cli = spawnSync(process.execPath, [resolve(root, 'dist/cli.js'), '--json'], {
+      cwd: project,
+      encoding: 'utf8',
+      env: process.env,
+      timeout: 30000,
+    })
+    assert.equal(cli.status, 1, cli.error?.message ?? cli.stderr)
+    const report = JSON.parse(cli.stdout)
+    assert.equal(report.command, 'check')
+    assert.equal(report.project, realpathSync(join(project, 'tsconfig.json')))
+    assert.ok(report.diagnostics.some((diagnostic: { code: string }) => diagnostic.code.startsWith('TS')))
+  } finally {
+    rmSync(project, { recursive: true, force: true })
+  }
 })
 
 test('native Lean output agrees with TypeScript on proof, trace and witness expressions', () => {

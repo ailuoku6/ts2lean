@@ -1,0 +1,74 @@
+name: Publish npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate-release:
+    name: Validate release tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      npm-tag: ${{ steps.version.outputs.npm-tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Match tag to package version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [[ "${GITHUB_REF_NAME#v}" != "$version" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
+            exit 1
+          fi
+          case "$version" in
+            *-beta.*) npm_tag=beta ;;
+            *-*) npm_tag=next ;;
+            *) npm_tag=latest ;;
+          esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "npm-tag=$npm_tag" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: Build and test the npm candidate
+    needs: validate-release
+    uses: ./.github/workflows/native.yml
+
+  publish:
+    name: Publish tested candidate to npm
+    needs: [validate-release, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: npm-candidate
+          path: candidate
+      - name: Publish tested package
+        run: npm publish "candidate/ts2lean-${VERSION}.tgz" --access public --tag "$NPM_TAG" --provenance
+        env:
+          VERSION: ${{ needs.validate-release.outputs.version }}
+          NPM_TAG: ${{ needs.validate-release.outputs.npm-tag }}

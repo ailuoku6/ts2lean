@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -10,7 +10,11 @@ assert.ok(npmCLI, 'Run this test with npm run test:package')
 const run = (file: string, args: string[], cwd = root) =>
   execFileSync(file, args, {
     cwd,
-    env: { ...process.env, npm_config_dry_run: 'false', npm_config_cache: process.env.npm_config_cache ?? join(root, '.npm-cache') },
+    env: {
+      ...process.env,
+      npm_config_dry_run: 'false',
+      npm_config_cache: process.env.npm_config_cache ?? join(root, '.npm-cache'),
+    },
     encoding: 'utf8',
     timeout: 120000,
     stdio: 'pipe',
@@ -69,7 +73,7 @@ writeFileSync(
   "import {verify, type Report} from 'ts2lean'\nexport const check = (): Promise<Report> => verify()\n",
 )
 run(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'])
-const r = JSON.parse(invoke('check', '--json'))
+const r = JSON.parse(invoke('--json'))
 assert.equal(r.coverage.verified, 2)
 assert.equal(r.ok, true)
 assert.equal(
@@ -96,4 +100,12 @@ assert.throws(
     )
   },
 )
+// CI publishes this exact archive only after the positive and negative proofs pass.
+const candidateDir = process.env.TS2LEAN_CANDIDATE_DIR
+if (candidateDir) {
+  assert.equal(pkg.id, 'ts2lean@' + process.env.npm_package_version)
+  assert.equal(pkg.filename, 'ts2lean-' + pkg.version + '.tgz')
+  mkdirSync(candidateDir, { recursive: true })
+  copyFileSync(join(root, pkg.filename), join(candidateDir, pkg.filename))
+}
 console.log('Consumer OK', pkg.id, doctor.typescript, root)

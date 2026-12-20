@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import { render } from './render.js'
-import { version } from './version.js'
 
 // scriptc compiles this entry with Node islands disabled on every target.
 // TS7's compiler API executes in a separate Node process on every platform.
@@ -10,7 +9,8 @@ const args = process.argv.slice(2)
 if (args.length === 1 && args[0] === '--internal-render') {
   process.stdout.write(render(JSON.parse(readFileSync(0, 'utf8'))))
 } else if (args.length === 1 && (args[0] === '--version' || args[0] === '-v')) {
-  console.log(version)
+  const packageJson = join(dirname(process.execPath), '..', '..', 'package.json')
+  console.log((JSON.parse(readFileSync(packageJson, 'utf8')) as { version: string }).version)
 } else {
   const root = join(dirname(process.execPath), '..', '..')
   const worker = join(root, 'dist', 'cli.js')

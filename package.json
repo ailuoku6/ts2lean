@@ -1,6 +1,6 @@
 {
   "name": "ts2lean",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Check TypeScript JSDoc contracts, null safety and timer cleanup with Lean 4",
   "type": "module",
   "bin": {
@@ -51,7 +51,7 @@
     "formal-verification",
     "codex-skill"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
@@ -67,5 +67,9 @@
     "@types/node": "24.10.0",
     "prettier": "3.6.2",
     "scriptc": "0.4.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ailuoku6/ts2lean.git"
   }
 }

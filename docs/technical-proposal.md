@@ -227,7 +227,7 @@ ts2lean emit --project tsconfig.json --file src/pricing.ts --out .ts2lean/genera
 {
   "schema": "ts2lean.report/1",
   "ok": true,
-  "tool": {"version": "0.1.0", "ir": "ts2lean.ir/1", "lean": "leanprover/lean4:v4.33.1"},
+  "tool": {"version": "<package.json version>", "ir": "ts2lean.ir/1", "lean": "leanprover/lean4:v4.33.1"},
   "project": "tsconfig.json",
   "proofs": [
     {
@@ -279,4 +279,4 @@ ts2lean emit --project tsconfig.json --file src/pricing.ts --out .ts2lean/genera
 
 ## 11. 与 TSNative 的对应
 
-沿用 TSNative 的 `@requires` 和 `@prove` 标签名，改用箭头绑定返回值。复用其源码诊断、覆盖报告及 Lean 公理检查。TSNative 的 `@domain` 等便利写法归入兼容导入。其有限展开策略可作为自动证明的一种方法。ts2lean 的递归规格不依赖固定的展开限制。本文定义目标协议。0.1.0 的实现范围与接口以[使用说明](../README.md)为准。
+沿用 TSNative 的 `@requires` 和 `@prove` 标签名，改用箭头绑定返回值。复用其源码诊断、覆盖报告及 Lean 公理检查。TSNative 的 `@domain` 等便利写法归入兼容导入。其有限展开策略可作为自动证明的一种方法。ts2lean 的递归规格不依赖固定的展开限制。本文定义目标协议，当前实现范围与接口以[使用说明](../README.md)为准。

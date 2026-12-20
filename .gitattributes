@@ -1,0 +1,4 @@
+# Hash the same source bytes on Windows and Unix build runners.
+*.ts text eol=lf
+native/*/ts2lean binary
+native/*/ts2lean.exe binary

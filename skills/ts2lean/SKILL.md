@@ -29,15 +29,17 @@ export function remaining(stock: bigint, requested: bigint): bigint {
 
 ## Run verification
 
-Use Node.js 24+ and keep the native executables with the package. Run the installed project binary via `npx --no-install ts2lean` or its absolute path. The examples below assume it is on PATH. Check `doctor --json` before a proof. Never execute the analyzed program just to test an annotation.
+Use Node.js 24+ and keep the native executables with the package. From the project root, run `npx ts2lean` to check the current `tsconfig.json`. The CLI defaults to the `check` command and selects project functions annotated with `@prove`. Add `--json` for a machine-readable report. Do not generate a JavaScript or TypeScript wrapper around the library API for routine verification. Use `--project path/to/tsconfig.json` only when the intended project config is elsewhere, and `--file src/example.ts` to select specific files. Check `npx ts2lean doctor --json` when Lean availability is unclear. Never execute the analyzed program just to test an annotation.
 
 ```sh
-ts2lean doctor
-ts2lean check --project tsconfig.json --file src/pricing.ts --json
-ts2lean check --project tsconfig.json --json
-ts2lean safety --project tsconfig.json --check nullSafety,resourceLifecycle
-ts2lean emit --project tsconfig.json
+npx ts2lean doctor
+npx ts2lean --file src/pricing.ts --json
+npx ts2lean --json
+npx ts2lean safety --check nullSafety,resourceLifecycle
+npx ts2lean emit
 ```
+
+The file-specific `check` example is equivalent to `npx ts2lean check --file src/pricing.ts --json`. The implicit project is the `tsconfig.json` in the command's working directory.
 
 - A proof is accepted only when the report says `verified`, all its Lean declarations passed the kernel, and the logged axiom report contains no forbidden axiom.
 - `counterexample` is a candidate checked by Lean. Explain the input and path, then change code or contract only in line with the user's stated rule.
