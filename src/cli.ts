@@ -13,9 +13,12 @@ const help =
     'ts2lean [--project tsconfig.json] [--file src/price.ts] [--json]   Check the current project',
     'ts2lean check [--project tsconfig.json] [--file src/price.ts] [--json]',
     'ts2lean safety [--check nullSafety,resourceLifecycle] [same options]',
+    'ts2lean safety --check heapReachability --target-object input',
+    'ts2lean safety --check capacity --max-live N [--resource acquire=release]',
     'ts2lean emit [same project options]   Generate business obligations only',
     'ts2lean doctor [--lean PATH] [--json]',
     'ts2lean skill [show|path|install] [--dir .agents/skills]',
+    'Proof options: --unroll N (0..32), --induct transition=initializer (repeatable)',
     'Options: --file repeatable, --timeout MS, --out DIR, --lean PATH or TS2LEAN_LEAN',
     'Exit codes: 0 success, 1 incomplete verification, 2 usage/config, 3 unavailable Lean',
   ].join('\n')
@@ -38,7 +41,12 @@ try {
       out: { type: 'string' },
       lean: { type: 'string' },
       timeout: { type: 'string' },
+      unroll: { type: 'string' },
+      induct: { type: 'string', multiple: true },
       check: { type: 'string' },
+      'target-object': { type: 'string' },
+      'max-live': { type: 'string' },
+      resource: { type: 'string', multiple: true },
       dir: { type: 'string' },
       json: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
@@ -68,7 +76,28 @@ try {
     process.exitCode = d.ok ? 0 : 3
   } else {
     if (v.dir) throw Error('--dir is for skill install')
+    if (v.unroll !== undefined && !/^(0|[1-9][0-9]?)$/.test(v.unroll)) throw Error('Unroll must be 0..32')
+    const induction = v.induct?.map((pair) => pair.split('='))
+    if (
+      induction &&
+      (induction.some((pair) => pair.length !== 2) ||
+        new Set(induction.map((p) => p[0])).size !== induction.length)
+    )
+      throw Error('Use --induct transition=initializer once per transition')
+    const resources = v.resource?.map((pair) => pair.split('='))
+    if (
+      resources &&
+      (resources.some((p) => p.length !== 2) || new Set(resources.map((p) => p[0])).size !== resources.length)
+    )
+      throw Error('Use --resource acquire=release once per acquisition')
+    if (v['max-live'] !== undefined && !/^(0|[1-9][0-9]*)$/.test(v['max-live']))
+      throw Error('Use a nonnegative integer for --max-live')
     const r = await verify({
+      targetObject: v['target-object'],
+      maxLive: v['max-live'] === undefined ? undefined : Number(v['max-live']),
+      resources: resources && Object.fromEntries(resources),
+      unroll: v.unroll === undefined ? undefined : Number(v.unroll),
+      induct: induction && Object.fromEntries(induction),
       command: (command ?? 'check') as Options['command'],
       files: v.file,
       project: v.project,

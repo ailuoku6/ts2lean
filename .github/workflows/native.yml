@@ -110,6 +110,7 @@ jobs:
         run: |
           lean -DwarningAsError=true formal/ContractUniversality.lean
           lean -DwarningAsError=true formal/SafetyExamples.lean
+          lean -DwarningAsError=true formal/Core.lean
       - name: Test and retain the exact npm archive installed by the consumer
         run: npm run test:all
         env:

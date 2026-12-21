@@ -26,11 +26,12 @@ const infix: Record<string, string> = {
 }
 export function print([op, a, b, c]: IR): string {
   switch (op) {
+    case 'liveCount':
     case 'released': {
       let live = '([] : List Nat)'
       for (const { event, id } of a)
         live = event === 'acquire' ? '(' + id + ' :: ' + live + ')' : '(List.erase ' + live + ' ' + id + ')'
-      return '(' + live + ' = [])'
+      return op === 'liveCount' ? '(Int.ofNat (List.length ' + live + '))' : '(' + live + ' = [])'
     }
     case 'int':
       return '(' + a + ' : Int)'
@@ -78,7 +79,7 @@ export function render(job: RenderJob): string {
       if (ir.length !== 2 || !Number.isInteger(a) || a < 0 || a >= job.count) throw Error('Invalid variable')
     } else if (op === 'true' || op === 'false') {
       if (ir.length !== 1) throw Error('Invalid boolean')
-    } else if (op === 'released') {
+    } else if (op === 'released' || op === 'liveCount') {
       if (!Array.isArray(a) || a.length > 4096) throw Error('Invalid trace')
       for (const e of a) {
         if (
@@ -129,7 +130,11 @@ export function render(job: RenderJob): string {
       if (names.length) formula = '∃ ' + names.join(' ') + ' : Int, ' + formula
       const values: string[] = []
       for (const x of goal.row) values.push('(' + x + ' : Int)')
-      tactic = (values.length ? 'refine ⟨' + values.join(', ') + ', ?_⟩\n  ' : '') + 'decide'
+      // The closed witness can exceed Lean's Decidable instance search budget
+      // for many alias constraints. Simplify the same goal before retrying.
+      tactic =
+        (values.length ? 'refine ⟨' + values.join(', ') + ', ?_⟩\n  ' : '') +
+        'first | decide | (simp <;> decide)'
     }
     source +=
       'theorem ' +

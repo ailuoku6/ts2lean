@@ -16,15 +16,19 @@ export type IR =
   | ['not', IR]
   | ['ite', IR, IR, IR]
   | ['released', Event[]]
+  | ['liveCount', Event[]]
   | ['+' | '-' | '*' | '/' | '%' | '<' | '>' | '<=' | '>=' | '=' | 'and' | 'or' | 'implies', IR, IR]
 export interface Variable {
   name: string
   kind: string
+  literals?: string[]
   values?: number[]
 }
-export type ScalarKind = 'number' | 'bigint' | 'boolean'
-export type FunctionNode = ts.FunctionDeclaration | ts.ArrowFunction
+export type ScalarKind = 'number' | 'bigint' | 'boolean' | 'string'
+export type FunctionNode = ts.FunctionDeclaration | ts.ArrowFunction | ts.MethodDeclaration
 export interface Scalar {
+  size?: IR
+  scale?: number
   kind: ScalarKind
   x: IR
   tag: IR
@@ -32,14 +36,40 @@ export interface Scalar {
 export type Value =
   | Scalar
   | { kind: 'absent'; tag: IR; x?: undefined }
-  | { kind: 'record'; tag: IR; fields: Map<string, Value>; x?: undefined }
-  | { kind: 'handle'; tag: IR; id: number; x?: undefined }
-  | { kind: 'closure'; fn: ts.ArrowFunction; captures: Map<string, Value>; tag?: undefined; x?: undefined }
+  | { kind: 'promise'; ok: IR; payload: Value; tag: IR; x?: undefined }
+  | { kind: 'array'; tag: IR; opaque?: boolean; size?: IR; items: Value[]; x?: undefined }
+  | {
+      kind: 'record'
+      tag: IR
+      fields: Map<string, Value>
+      sparse?: boolean
+      partial?: boolean
+      address?: IR
+      writableInput?: boolean
+      fresh?: boolean
+      target?: IR
+      methods?: Map<string, ts.MethodDeclaration>
+      x?: undefined
+    }
+  | { kind: 'handle'; tag: IR; id: number; release: string; x?: undefined }
+  | {
+      kind: 'closure'
+      fn: FunctionNode
+      cells?: Map<string, number>
+      captures: Map<string, Value>
+      tag?: undefined
+      x?: undefined
+    }
 export interface State {
+  heap?: Map<Map<string, Value>, Map<string, Value>>
+  cells?: Map<string, number>
+  store?: Map<number, Value>
+  mutable: Set<string>
   env: Map<string, Value>
   checker: Checker
+  deferred?: boolean
   path: IR
-  completion: 'normal' | 'return' | 'throw'
+  completion: 'normal' | 'return' | 'throw' | 'break' | 'continue'
   events: Event[]
   value?: Value
 }
@@ -51,7 +81,24 @@ export interface Check {
   events?: Event[]
   exit?: string
 }
+export interface Induction {
+  arity: number
+  invariant: IR
+  initial: IR[]
+  base: number
+  steps: { path: IR; next: IR[]; goal: number }[]
+}
+export interface Recurrence {
+  arity: number
+  rank: number
+  summary: IR
+  safety: IR[]
+  cases: { guard: IR; result: IR | { args: IR[]; add?: IR } }[]
+  boolean: boolean
+}
 export interface Model {
+  recurrences: Recurrence[]
+  induction?: Induction
   vars: Variable[]
   domain: IR
   pre: IR

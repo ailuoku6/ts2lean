@@ -1,6 +1,6 @@
 # 空值安全、资源生命周期与堆对象保留
 
-这是 [ts2lean 技术方案](technical-proposal.md) 的安全检查扩展草案。已有[手写 Lean 示例](../formal/SafetyExamples.lean)，当前实现支持普通记录空值检查和同步 interval 退出时的清理检查。堆可达性、容量上界和一般资源模型仍为设计目标，实际命令见[使用说明](../README.md)。
+这是 [ts2lean 技术方案](technical-proposal.md) 的安全检查扩展草案。已有[手写 Lean 示例](../formal/SafetyExamples.lean)，当前实现支持空值检查、同步计时器与显式资源配对、指定输入对象在退出根中的可达性，以及同时持有的句柄数上限。下文描述更一般的设计目标，实际支持范围见[语言支持表](language-support.md)。
 
 ## 如何选择目标
 
@@ -8,6 +8,7 @@
 
 ```sh
 ts2lean safety --project tsconfig.json --file src/page.ts --check nullSafety,resourceLifecycle
+ts2lean safety --project examples/tsconfig.json --file examples/ownership.ts --check heapReachability,capacity --target-object item --max-live 1
 ```
 
 按文件选择顶层函数及模块初始化，追踪实际依赖、闭包和回调。生命周期目标还要指定 owner（如页面实例）、结束事件及外部 API 模型。缺少这些信息时明确列出未覆盖目标。未选择的性质不计入通过数。业务命令 `check` 的契约选择规则保持原样。

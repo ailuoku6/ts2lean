@@ -32,6 +32,8 @@ assert.ok(!files.some((f) => f.endsWith('.ll') || f.startsWith('src/') || f.star
 for (const f of [
   'dist/npm-cli.js',
   'dist/index.d.ts',
+  'formal/Core.lean',
+  'examples/structural.ts',
   'skills/ts2lean/SKILL.md',
   'skills/ts2lean/references/language-support.md',
   'README.md',
@@ -98,6 +100,81 @@ assert.throws(
       failed.coverage.counterexample === 1 &&
       failed.proofs[0].violation.code === 'CONTRACT_FAILED'
     )
+  },
+)
+// Exercise the public CLI from the packed archive, including both generated
+// induction relations. Keep the example isolated from the consumer fixture.
+const demo = 'node_modules/ts2lean/examples/'
+// Project selection excludes files under node_modules, so run the installed
+// example in the consuming project's own source tree.
+copyFileSync(join(root, demo, 'contracts.ts'), join(root, 'contracts.ts'))
+const contracts = JSON.parse(invoke('--file', 'contracts.ts', '--induct', 'credit=openAccount', '--json'))
+assert.equal(contracts.coverage.verified, 3)
+assert.ok(
+  contracts.proofs.some((p: { theorems: string[] }) => p.theorems.some((t) => t.endsWith('_invariant'))),
+)
+assert.ok(contracts.proofs.some((p: { theorems: string[] }) => p.theorems.some((t) => t.endsWith('_tail0'))))
+for (const file of ['operations.ts', 'ownership.ts']) copyFileSync(join(root, demo, file), join(root, file))
+assert.equal(JSON.parse(invoke('--file', 'operations.ts', '--json')).coverage.verified, 3)
+const ownership = JSON.parse(
+  invoke(
+    'safety',
+    '--file',
+    'ownership.ts',
+    '--check',
+    'resourceLifecycle,heapReachability,capacity',
+    '--target-object',
+    'item',
+    '--max-live',
+    '1',
+    '--json',
+  ),
+)
+assert.equal(ownership.coverage.verified, 3)
+assert.throws(
+  () => invoke('safety', '--file', 'ownership.ts', '--check', 'capacity', '--max-live', '0', '--json'),
+  (e: unknown) => {
+    const error = e as { status: number; stdout: string }
+    return error.status === 1 && JSON.parse(error.stdout).proofs[0].violation.code === 'CAPACITY_EXCEEDED'
+  },
+)
+copyFileSync(join(root, demo, 'structural.ts'), join(root, 'structural.ts'))
+const structural = JSON.parse(invoke('--file', 'structural.ts', '--json'))
+assert.equal(structural.coverage.verified, 15)
+assert.ok(structural.proofs.some((p: { theorems: string[] }) => p.theorems.includes('TsCore.sound')))
+// Check the installed package also rejects the wrong filter, a bad ranking
+// function and a write outside the permitted frame.
+writeFileSync(
+  join(root, 'mutations.ts'),
+  `
+/** @prove r=>forall(r,x=>x>0n) */
+export function filter(xs:bigint[]){return xs.filter(x=>x<0n)}
+/** @requires n>=0n
+ * @prove r=>r===0n */
+export function count(n:bigint){
+ let i=n
+ /** @invariant i>=0n
+  * @decreases i */
+ while(i>0n){i++}
+ return i
+}
+/** @pure
+ * @prove r=>true */
+export function write(a:{v:bigint}){a.v++;return a.v}
+`,
+)
+assert.throws(
+  () => invoke('--file', 'mutations.ts', '--json'),
+  (e: unknown) => {
+    const error = e as { status: number; stdout: string }
+    const result = JSON.parse(error.stdout)
+    assert.equal(error.status, 1)
+    assert.deepEqual(
+      result.proofs.map((p: { status: string }) => p.status),
+      ['unknown', 'unknown', 'counterexample'],
+    )
+    assert.equal(result.proofs[2].violation.code, 'FRAME_VIOLATION')
+    return true
   },
 )
 // CI publishes this exact archive only after the positive and negative proofs pass.

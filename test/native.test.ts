@@ -67,6 +67,14 @@ test('native Lean output agrees with TypeScript on proof, trace and witness expr
         formula: ['ite', ['not', ['false']], ['=', ['%', ['var', 0], ['int', '3']], ['int', '0']], ['true']],
       },
       {
+        suffix: 'goal2',
+        formula: [
+          '<=',
+          ['liveCount', [{ event: 'acquire', id: 1, source: { file: 'x', line: 1, column: 1 } }]],
+          ['int', '2'],
+        ],
+      },
+      {
         suffix: 'feasible',
         formula: ['>=', ['var', 0], ['int', '-123456789012345678901234567890']],
         row: ['42'],

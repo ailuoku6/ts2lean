@@ -1,6 +1,6 @@
 {
   "name": "ts2lean",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Check TypeScript JSDoc contracts, null safety and timer cleanup with Lean 4",
   "type": "module",
   "bin": {
@@ -23,7 +23,8 @@
     "build:native": "node scripts/build-native.ts",
     "build:native:all": "node scripts/build-native.ts all",
     "check:release": "node scripts/check-release.ts",
-    "test": "npm run build && node --test test/verify.test.ts test/native.test.ts",
+    "test": "npm run build && node --test --test-concurrency=3 \"test/*.test.ts\"",
+    "test:p0": "npm run build && node --test --test-concurrency=3 \"test/p0-*.test.ts\"",
     "test:native": "node --test test/native.test.ts",
     "test:package": "node test/consumer.ts",
     "prepack": "npm run build && npm run check:release",
@@ -40,6 +41,7 @@
     "examples/*.ts",
     "examples/tsconfig.json",
     "formal/lean-toolchain",
+    "formal/Core.lean",
     "docs/language-support.md",
     "docs/distribution.md",
     "THIRD_PARTY_NOTICES.txt"

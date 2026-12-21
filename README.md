@@ -19,14 +19,14 @@
 - 可空对象访问前已经完成判空。
 - 同步创建的 `setInterval` 在正常返回和抛错路径上都被清理。
 
-当前支持同步且有限的 TypeScript 语义子集。循环、一般递归、异步调度、Promise、数组、可变堆和任意第三方 API 会被拒绝或报告为不支持。完整范围见[语言支持表](docs/language-support.md)。
+契约可以调用独立的纯函数，也可以比较两种算法。可以验证任意有限长度列表的部分纯回调、递归树、集合更新、部分 `bigint` 递归和循环、任意有限事件序列上的状态不变量，以及 Promise 成功或拒绝后的业务结果。还可单独检查退出时的对象保留和资源峰值。完整范围见[语言支持表](docs/language-support.md)。
 
 ## 安装
 
 需要 Node.js 24 或更高版本，以及单独安装的 Lean 4.33.1。
 
 ```sh
-npm install --save-dev ts2lean@beta
+npm install --save-dev ts2lean
 npx ts2lean doctor
 ```
 
@@ -147,7 +147,7 @@ npx ts2lean --json
 
 无子命令时默认执行 `check`，读取当前目录的 `tsconfig.json`。它选择项目中带有 `@prove` 的顶层具名函数。`--file` 可以重复。即使只选择单个文件，整个项目仍会进行 TypeScript 类型检查。也可以用 `--project path/to/tsconfig.json` 指定其他项目配置。
 
-### 空指针和同步资源清理
+### 空值、资源清理和内存保留
 
 ```sh
 npx ts2lean safety
@@ -155,7 +155,16 @@ npx ts2lean safety --check nullSafety
 npx ts2lean safety --check resourceLifecycle
 ```
 
-`nullSafety` 检查受支持的可空记录字段访问。TypeScript 非空断言 `!` 不会被当作安全证明。`resourceLifecycle` 检查同步 `setInterval`/`clearInterval` 的拥有关系，覆盖正常返回与显式抛错路径。它不代表浏览器所有资源或堆内存均安全。
+`nullSafety` 检查受支持的可空记录字段访问。TypeScript 非空断言 `!` 不会被当作安全证明。`resourceLifecycle` 跟踪同步函数里的 interval、timeout 及其清理，覆盖正常返回和显式抛错。可用 `--resource acquire=release` 声明一对外部资源函数。工具假定获取一定成功且产生新句柄，释放同步、幂等且不会抛错。查看报告里的 `model` 确认这些前提符合实际接口。
+
+[对象保留示例](examples/ownership.ts)在 `finally` 中清理定时器。下面的命令检查三个性质。每条退出路径都要清掉句柄，返回值、抛出值和存活的定时器回调不能再引用 `item`，整个过程中同时持有的句柄不能超过一个。
+
+```sh
+npx ts2lean safety --project examples/tsconfig.json --file examples/ownership.ts \
+  --check resourceLifecycle,heapReachability,capacity --target-object item --max-live 1
+```
+
+把上限改成 0 就能看到峰值反例。`heapReachability` 只跟踪指定入口和已建模的根，`capacity` 按句柄数量计量。调用者、模块缓存、宿主队列、GC 时机和进程内存都不在这两项结论中。
 
 ### 只生成证明文件
 
@@ -180,17 +189,64 @@ npx ts2lean emit --out .ts2lean/generated
 
 退出码为 `0` 表示所选目标全部通过，`1` 表示有反例、未证明或不支持，`2` 表示参数或配置错误，`3` 表示 Lean 或原生后端不可用。
 
+## 用参考算法和状态不变量校验实现
+
+[示例](examples/contracts.ts)使用相同的 `@requires` 和 `@prove`，分别验证循环与递归算法等价、账户余额不变量、三项求和。业务规则写在普通 TypeScript 函数里。证明策略通过参数选择。
+
+```sh
+npx ts2lean --project examples/tsconfig.json --file examples/contracts.ts --induct credit=openAccount --json
+```
+
+- `--induct credit=openAccount` 指定无参初始化函数。`credit` 的第一个参数是状态，所有 `@requires` 只引用状态。Lean 检查初始值、每个分支和任意有限次转移后的不变量。省略该参数时只验证单次调用。
+- 对部分 `bigint` 尾递归、递归求和和函数末尾的 `while` 循环，工具会尝试生成无界归纳证明。查看报告中以 `_tail0` 等结尾的定理。缺少终止性证明时不会采信推测出的结果。
+- 对已有明确输入上界的函数，可单独用 `--unroll 8` 展开循环和递归。Lean 必须证明合法输入不会触及上限。`unknown / UNROLL_LIMIT` 表示找到触及上限的路径，不能据此判断业务逻辑错误。
+- 对固定长度数组，使用元组或在前提开头写 `@requires values.length === 3`。把 `===` 换成 `<=` 可以覆盖从空数组到上限的所有长度。工具独立检查索引范围，并按照实际长度处理 `for...of` 和数组回调。
+
+Node API 对应 `verify({ induct: { credit: 'openAccount' } })` 或 `verify({ unroll: 8 })`。详见[支持范围与限制](docs/language-support.md)。
+
+## 验证任意长度的集合、循环和共享对象
+
+例如，业务要求过滤后的每个值都为正数，输入有正数时结果一定非空。可以直接写出这两条规则。
+
+```ts
+/**
+ * @prove r => forall(r, x => x > 0n)
+ * @prove r => iff(exists(xs, x => x > 0n), r.length > 0)
+ * @prove r => subset(r, xs)
+ */
+export function keep(xs: readonly bigint[]) {
+  return xs.filter(x => x > 0n)
+}
+```
+
+这三条契约对所有有限的稠密列表成立，包括空列表。`subset` 只检查成员归属。如果业务要求顺序和重复次数都保持一致，可用 `equal` 比较结果与参考列表。规格运算符仅在注解中提供，已有同名业务函数按原符号解析。
+
+[结构化验证示例](examples/structural.ts)还包含泛型复制、Map、Set、Record、递归树、分支循环、跨函数引理和对象别名。构建后在源码仓库运行
+
+```sh
+node dist/cli.js --project examples/tsconfig.json --file examples/structural.ts --json
+```
+
+- 在 `bigint` 局部变量上的 `while` 前写 `@invariant` 和 `@decreases`。Lean 检查初始值、每步保持、严格下降和退出结论。用 `@assert` 检查执行到指定语句时必须成立的条件。
+- 用 `@lemma` 标记有契约的直线型 `bigint` 函数。调用方必须满足它的前提。跨文件和 npm 依赖都需要 TypeScript 能解析到带函数体的源码，每次按当前源码重证。
+- 用 `@pure` 禁止写入输入对象，或用 `@modifies a.v` 允许写入指定字段。若 `a` 与 `b` 是同一对象，通过 `a` 的写入也会影响 `b`。后置条件中的参数保留入口值，`old(a.v)` 可显式读取入口快照。用返回值观察写入后的结果。
+- 结构化证明失败时可能得到 `unknown`。查看报告的 `contracts`、`dependencies`、`model` 和对应 Lean 日志。具体数据类型和可组合的写法见[语言支持表](docs/language-support.md#structural-and-modular-proofs)。
+
 ## 当前 TypeScript 支持范围
 
-目前支持 `bigint` 数学整数、安全整数 `number`、布尔值、空值联合类型、小型普通记录、算术和比较表达式、条件分支、局部不可变绑定、同步 `try/finally`、非递归辅助函数和不逃逸的纯闭包。数字模型会检查安全整数范围和整除。
+[业务示例](examples/operations.ts)包括 Promise 失败回退、带标签的联合事件和有界数组过滤。在仓库根目录运行 `npx ts2lean --project examples/tsconfig.json --file examples/operations.ts`。异步函数的 `@prove` 绑定兑现后的值。验证假定原生 Promise 最终完成，并检查成功、拒绝两条路径。未处理的拒绝会违反正常返回要求。
 
-循环、一般递归、异步函数、Promise、数组、可变堆、通用对象身份、外部调用及大多数宿主 API 不在支持范围内。语法能被 TypeScript 解析并不代表其运行语义已建模。详见[完整支持表](docs/language-support.md)。
+`number` 参数仍按安全整数建模。中间结果支持可精确表示的二进制分数，例如 `x / 2`。另有 `bigint`、字符串比较和长度、可选字段、`switch`、局部闭包共享变量、直接对象别名、具体泛型调用、简单类方法和经典 JSX 工厂调用。
+
+任意递归的自动终止判定、完整浮点运算、任意数组索引与可变遍历、任意共享堆、事件循环调度、通用 TSX 编译器和未经建模的外部调用仍不在支持范围内。语法能被 TypeScript 解析并不代表其运行语义已建模。详见[完整支持表](docs/language-support.md)。
 
 ## 可信边界
 
-Lean 证明的是 `ts2lean` 生成的数学命题。TypeScript 7.0.2 解析和类型检查、源码子集识别、函数逻辑到 IR 的转换及 Lean 代码生成器都属于可信计算基。当前没有完整的 TypeScript 到 Lean 语义保持定理，因此不能声称任意 TypeScript 程序已被形式化验证。重要结论应检查 `.ts2lean/runs/` 中生成的 IR、Lean 文件和日志。
+Lean 证明的是 `ts2lean` 生成的数学命题。[Core.lean](formal/Core.lean) 定义了赋值、断言、顺序、分支和循环的执行关系，证明验证条件成立时执行终止、结果唯一且满足后置条件。带不变量和下降度量的循环已接入这一定理。其他验证路径各自生成证明义务。TypeScript 7.0.2 解析和类型检查、源码子集识别、函数逻辑到 IR 的转换及 Lean 代码生成器都属于可信计算基。当前没有完整的 TypeScript 到 Lean 语义保持定理，因此不能声称任意 TypeScript 程序已被形式化验证。重要结论应检查 `.ts2lean/runs/` 中生成的 IR、Lean 文件和日志。
 
 ## CI 与源码开发
+
+`npm test` 包含 P0 正反例回归。使用 `npm run test:p0` 可以只运行这组测试。[分支清单和负例判定规则](docs/p0-testing.md)列出每项能力的测试入口，以及如何单独复查某条规则。
 
 普通使用无需安装 scriptc 或 Zig。npm 包包含 macOS arm64/x64、Linux glibc arm64/x64 和 Windows x64 原生后端。
 

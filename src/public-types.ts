@@ -7,13 +7,18 @@ export type Status =
   | 'unsupported'
   | 'unavailable'
   | 'emitted'
-export type SafetyCheck = 'nullSafety' | 'resourceLifecycle'
+export type SafetyCheck = 'nullSafety' | 'resourceLifecycle' | 'heapReachability' | 'capacity'
 export interface Options {
   command?: 'check' | 'safety' | 'emit'
   project?: string
   files?: string[]
   checks?: SafetyCheck[]
+  targetObject?: string
+  maxLive?: number
+  resources?: Record<string, string>
   lean?: string
+  unroll?: number
+  induct?: Record<string, string>
   timeout?: number
   out?: string
 }
@@ -31,11 +36,14 @@ export interface Proof {
   id: string
   kind: SafetyCheck | 'business'
   source: Source
+  induction?: { initial: string; invariants: string[] }
   assumptions: string[]
   claims: string[]
   status: Status
-  inputs?: { name: string; kind: string; values?: number[] }[]
+  inputs?: { name: string; kind: string; values?: number[]; literals?: string[] }[]
   model?: string[]
+  dependencies?: string[]
+  contracts?: { tag: string; text: string; source: Source }[]
   theorems?: string[]
   witness?: Record<string, string | boolean>
   violation?: {

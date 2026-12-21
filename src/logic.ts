@@ -23,10 +23,11 @@ function evalIR([op, a, b, c]: IR, env: bigint[]): bigint | boolean {
   const go = (t: IR) => evalIR(t, env)
   const integer = (t: IR) => go(t) as bigint
   switch (op) {
+    case 'liveCount':
     case 'released': {
       const live = new Set()
       for (const { event, id } of a) event === 'acquire' ? live.add(id) : live.delete(id)
-      return live.size === 0
+      return op === 'liveCount' ? BigInt(live.size) : live.size === 0
     }
     case 'int':
       return BigInt(a)
@@ -86,14 +87,21 @@ export function search(ir: Model) {
   for (const c of checks) collect(c.goal)
   constants.add(9007199254740991n)
   constants.add(-9007199254740991n)
-  const sets = vars.map((v) => (v.values ? v.values.map(BigInt) : [...constants].slice(0, 64)))
+  const sets = vars.map((v) =>
+    v.literals ? v.literals.map(BigInt) : v.values ? v.values.map(BigInt) : [...constants].slice(0, 64),
+  )
   let feasible: bigint[] | undefined
   let count = 0
   const row: bigint[] = []
   function visit(i: number): { row: bigint[]; index: number } | undefined {
     if (count >= 4096) return
+    if (vars[i]?.kind === 'utf16Length') {
+      row[i] = BigInt(decodeText(row[i - 1]).length)
+      return visit(i + 1)
+    }
     if (i < sets.length) {
       for (const x of sets[i]) {
+        if (vars[i].kind === 'string' && (x < 0n || x.toString(2).length > 4112)) continue
         row[i] = x
         const hit = visit(i + 1)
         if (hit) return hit
@@ -111,6 +119,15 @@ export function search(ir: Model) {
   return { feasible, hit }
 }
 
+function decodeText(id: bigint) {
+  let value = ''
+  while (id > 0n) {
+    id--
+    value = String.fromCharCode(Number(id % 65536n)) + value
+    id /= 65536n
+  }
+  return value
+}
 export function emit(ir: Model, id: number) {
   const { feasible, hit } = search(ir)
   const goals: Goal[] = []
@@ -121,11 +138,13 @@ export function emit(ir: Model, id: number) {
     const witnessValues = Object.fromEntries(
       ir.vars.map((v, i) => [
         v.name,
-        v.kind === 'tag'
-          ? ['present', 'null', 'undefined'][Number(hit.row[i])]
-          : v.kind === 'boolean'
-            ? hit.row[i] === 1n
-            : String(hit.row[i]),
+        v.kind === 'string'
+          ? decodeText(hit.row[i])
+          : v.kind === 'tag'
+            ? ['present', 'null', 'undefined'][Number(hit.row[i])]
+            : v.kind === 'boolean'
+              ? hit.row[i] === 1n
+              : String(hit.row[i]),
       ]),
     )
     goals.push({
@@ -133,7 +152,11 @@ export function emit(ir: Model, id: number) {
       formula: and(ir.domain, neg(issue.goal)),
       row: hit.row.map(String),
     })
-    expected = { status: 'counterexample', witness: witnessValues, issue }
+    expected = {
+      status: issue.code === 'UNROLL_LIMIT' ? 'unknown' : 'counterexample',
+      witness: witnessValues,
+      issue,
+    }
   } else {
     if (feasible) goals.push({ suffix: 'feasible', formula: domain, row: feasible.map(String) })
     else goals.push({ suffix: 'empty', formula: neg(domain) })

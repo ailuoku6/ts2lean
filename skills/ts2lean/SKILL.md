@@ -27,6 +27,9 @@ export function remaining(stock: bigint, requested: bigint): bigint {
 
 4. Give every `@prove` its own one-parameter arrow binder. It is a lexical variable that names the normal return value. Do not reserve `result`. Avoid assumptions that merely restate the desired result.
 
+5. For list or set membership, use `forall`, `exists` and `subset`. Use `equal` for list order and multiplicity. For annotated bigint loops, derive a preserved `@invariant` and a strictly descending `@decreases` measure. Check a local fact with `@assert`. See the packaged `examples/structural.ts`.
+6. Check source dependencies before using `@lemma`. Inspect the report's `contracts` and `dependencies`. Choose `@pure` or explicit `@modifies object.field` for compatible flat record inputs. Consider both equal and distinct addresses. Postcondition parameters denote entry values.
+
 ## Run verification
 
 Use Node.js 24+ and keep the native executables with the package. From the project root, run `npx ts2lean` to check the current `tsconfig.json`. The CLI defaults to the `check` command and selects project functions annotated with `@prove`. Add `--json` for a machine-readable report. Do not generate a JavaScript or TypeScript wrapper around the library API for routine verification. Use `--project path/to/tsconfig.json` only when the intended project config is elsewhere, and `--file src/example.ts` to select specific files. Check `npx ts2lean doctor --json` when Lean availability is unclear. Never execute the analyzed program just to test an annotation.
@@ -53,11 +56,13 @@ The file-specific `check` example is equivalent to `npx ts2lean check --file src
 
 For the precise accepted subset and model limits, read [language support](references/language-support.md).
 
-The current proof model handles required parameters that are safe-integer `number`, `bigint`, booleans, nullish unions and small plain immutable records. It supports straight-line expressions, branches, simple local constants, local non-escaping pure arrows, statically resolved non-recursive helpers and synchronous `setInterval` / `clearInterval` lifecycle traces. The checker is pinned to TypeScript 7.0.2 and Lean must be 4.33.1.
+Use the language support table for exact numeric limits, records and aliases, closures, bounded arrays and pure array callbacks, direct helpers, selected bigint recurrences, state induction, classes and classic TSX. Async postconditions bind the fulfilled value. Check rejection paths and report the eventual settlement assumption. Never infer fairness or cancellation.
 
-The current number model is the safe-integer subset. Unsupported floating point, open object identity, shared mutable heap, async scheduling, recursive proof semantics and most host effects must remain unsupported. Resource checks model synchronous acquisition and cleanup paths. Do not generalize their results to timers running over time, async disposal, browser GC, heap/RSS, or unmodeled resource APIs.
+Default safety checks cover null access and synchronous resource ownership. For explicit roots use `safety --check heapReachability --target-object item`. For peak handles use `safety --check capacity --max-live 1`. Use `--resource acquire=release` only with a justified external protocol. Report the assumed roots, handle unit, lifetime and excluded host effects. Avoid generalizing these checks to GC or process memory.
 
-Lean checks generated mathematics. The TS7 parser/checker, supported-subset translator, IR printer and source coverage logic are part of the trusted boundary. If a source feature is silently dropped or aliasing/evaluation order changes, results may be unsound. Inspect the generated obligations and relevant source span whenever a result is surprising. The CLI must report unsupported constructs rather than skip them.
+Lean checks generated mathematics. The Core soundness theorem covers generated commands in the annotated loop path. It does not establish translation correctness for arbitrary TypeScript. The TS7 parser/checker, supported-subset translator, IR printer and source coverage logic are part of the trusted boundary. If a source feature is silently dropped or aliasing/evaluation order changes, results may be unsound. Inspect the generated obligations and relevant source span whenever a result is surprising. The CLI must report unsupported constructs rather than skip them.
+
+Use `--induct step=initial` for state-only preconditions that must hold initially and after each transition. Check for the audited `_invariant` theorem. Use `--unroll N` only as a proof strategy for bounded inputs. A cutoff is `unknown`. Never narrow input domains, add fixed lengths or remove assertions just to make the solver succeed.
 
 ## Failure reporting
 

@@ -4,7 +4,8 @@ export type * from './public-types.js'
 import { version as typescript } from 'typescript'
 import path from 'node:path'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
-import { withProject, Failure } from './project.js'
+import { at, withProject, Failure } from './project.js'
+import { deduce, type Deduction } from './deduction.js'
 import { compile } from './compiler.js'
 import { inspectLean, leanToolchain, prove } from './lean.js'
 
@@ -19,6 +20,20 @@ export const doctor = async (lean = process.env.TS2LEAN_LEAN || 'lean') => ({
 export async function verify(options: Options = {}): Promise<Report> {
   const command = options.command ?? 'check'
   const lean = options.lean ?? (process.env.TS2LEAN_LEAN || 'lean')
+  if (
+    options.unroll !== undefined &&
+    (!Number.isInteger(options.unroll) || options.unroll < 0 || options.unroll > 32)
+  )
+    throw Error('Unroll must be 0..32')
+  if (
+    options.induct &&
+    (command === 'safety' ||
+      Object.entries(options.induct).some(
+        ([name, init]) =>
+          typeof init !== 'string' || ![name, init].every((x) => /^[a-zA-Z_$][\w$]*$/.test(x)),
+      ))
+  )
+    throw Error('Use named transition and initializer functions with check or emit')
   const timeout = options.timeout ?? 120000
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 600000)
     throw Error('Timeout must be 1..600000 ms')
@@ -29,15 +44,41 @@ export async function verify(options: Options = {}): Promise<Report> {
       ? [...new Set(options.checks ?? (['nullSafety', 'resourceLifecycle'] as const))]
       : ['business']
   if (
+    kinds.includes('capacity')
+      ? !Number.isSafeInteger(options.maxLive) || options.maxLive! < 0
+      : options.maxLive !== undefined
+  )
+    throw Error('Select capacity with a nonnegative --max-live')
+  if (
+    kinds.includes('heapReachability')
+      ? !options.targetObject || !/^[a-zA-Z_$][\w$]*$/.test(options.targetObject)
+      : options.targetObject !== undefined
+  )
+    throw Error('Select heapReachability with --target-object parameter')
+  if (options.resources) {
+    const names = Object.entries(options.resources).flat()
+    if (
+      command !== 'safety' ||
+      new Set(names).size !== names.length ||
+      names.some(
+        (x) =>
+          typeof x !== 'string' ||
+          !/^[a-zA-Z_$][\w$]*$/.test(x) ||
+          ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'].includes(x),
+      )
+    )
+      throw Error('Select distinct external acquisition and release functions with safety')
+  }
+  if (
     !kinds.length ||
     kinds.some(
       (x) =>
-        !['business', 'nullSafety', 'resourceLifecycle'].includes(x) ||
+        !['business', 'nullSafety', 'resourceLifecycle', 'capacity', 'heapReachability'].includes(x) ||
         (command === 'safety' && x === 'business'),
     )
   )
-    throw Error('Supported safety checks are nullSafety and resourceLifecycle')
-  const tasks: { ir: Model; p: Proof; id: number }[] = [],
+    throw Error('Supported safety checks are nullSafety, resourceLifecycle, capacity and heapReachability')
+  const tasks: { ir: Model | Deduction; p: Proof; id: number }[] = [],
     proofs: Proof[] = []
   const report: Report = {
     schema: 'ts2lean.report/1',
@@ -62,55 +103,74 @@ export async function verify(options: Options = {}): Promise<Report> {
       emitted: 0,
     },
   }
-  withProject({ ...options, command }, ({ targets, checker, diagnostics, config, compilerOptions }) => {
-    report.project = config
-    report.compilerOptions = {
-      strictNullChecks: compilerOptions.strictNullChecks ?? compilerOptions.strict ?? true,
-      skipLibCheck: !!compilerOptions.skipLibCheck,
-    }
-    report.diagnostics.push(...diagnostics)
-    for (const t of targets)
-      for (const kind of kinds) {
-        const p: Proof = {
-          status: 'unknown',
-          id:
-            path.relative(path.dirname(config), t.source.file).replaceAll('\\', '/') +
-            '#' +
-            t.name +
-            ':' +
-            kind,
-          kind,
-          source: t.source,
-          assumptions: t.tags.filter((t) => t.tag === 'requires').map((t) => t.text),
-          claims: kind === 'business' ? t.tags.filter((t) => t.tag === 'prove').map((t) => t.text) : [kind],
-        }
-        proofs.push(p)
-        if (diagnostics.length) {
-          p.status = 'invalid'
-          continue
-        }
-        try {
-          const ir = compile(t, checker, kind)
-          p.model = [...new Set(ir.models)]
-          p.inputs = ir.vars
-          tasks.push({ ir, p, id: proofs.length - 1 })
-        } catch (e) {
-          if (!(e instanceof Failure)) throw e
-          p.status =
-            e.code === 'INVALID_CONTRACT'
-              ? 'invalid'
-              : e.code === 'EXPANSION_LIMIT'
-                ? 'unknown'
-                : 'unsupported'
-          report.diagnostics.push({
-            proofId: p.id,
-            code: e.code,
-            message: e.message,
-            ...(t.errorAt ?? e.source),
-          })
-        }
+  withProject(
+    { ...options, command },
+    ({ targets, checker, diagnostics, config, compilerOptions, lemmas }) => {
+      report.project = config
+      report.compilerOptions = {
+        strictNullChecks: compilerOptions.strictNullChecks ?? compilerOptions.strict ?? true,
+        skipLibCheck: !!compilerOptions.skipLibCheck,
       }
-  })
+      report.diagnostics.push(...diagnostics)
+      for (const t of targets)
+        for (const kind of kinds) {
+          const p: Proof = {
+            status: 'unknown',
+            id:
+              path.relative(path.dirname(config), t.source.file).replaceAll('\\', '/') +
+              '#' +
+              t.name +
+              ':' +
+              kind,
+            kind,
+            source: t.source,
+            assumptions: t.tags.filter((t) => t.tag === 'requires').map((t) => t.text),
+            claims: kind === 'business' ? t.tags.filter((t) => t.tag === 'prove').map((t) => t.text) : [kind],
+          }
+          if (kind === 'business') {
+            const contracts = t.tags
+              .filter((t) =>
+                ['assert', 'pure', 'modifies', 'invariant', 'decreases', 'lemma'].includes(t.tag),
+              )
+              .map((t) => ({ tag: t.tag, text: t.text, source: at(t.node) }))
+            if (contracts.length) p.contracts = contracts
+          }
+          proofs.push(p)
+          if (diagnostics.length) {
+            p.status = 'invalid'
+            continue
+          }
+          try {
+            const ir =
+              (kind === 'business' ? deduce(t, checker, lemmas) : undefined) ??
+              compile(t, checker, kind, options.unroll, options, compilerOptions)
+            p.model = [...new Set(ir.models)]
+            p.inputs = ir.vars
+            if ('dependencies' in ir) p.dependencies = ir.dependencies
+            if ('induction' in ir && ir.induction)
+              p.induction = {
+                initial: t.tags.find((tag) => tag.tag === 'initial')!.text,
+                invariants: p.assumptions,
+              }
+            tasks.push({ ir, p, id: proofs.length - 1 })
+          } catch (e) {
+            if (!(e instanceof Failure)) throw e
+            p.status =
+              e.code === 'INVALID_CONTRACT'
+                ? 'invalid'
+                : e.code === 'EXPANSION_LIMIT'
+                  ? 'unknown'
+                  : 'unsupported'
+            report.diagnostics.push({
+              proofId: p.id,
+              code: e.code,
+              message: e.message,
+              ...(t.errorAt ?? e.source),
+            })
+          }
+        }
+    },
+  )
   if (!proofs.length && !report.diagnostics.length)
     report.diagnostics.push({ code: 'EMPTY_PROOF', message: 'No verification targets selected' })
   const parent = path.resolve(options.out ?? path.join(path.dirname(report.project), '.ts2lean', 'runs'))
@@ -135,7 +195,10 @@ export async function verify(options: Options = {}): Promise<Report> {
           p.diagnostic = {
             code: issue.code,
             ...issue.source,
-            message: 'Lean checked a witness violating ' + issue.code,
+            message:
+              issue.code === 'UNROLL_LIMIT'
+                ? 'Lean checked a path reaching the unfolding limit. Increase --unroll or use an inductive proof.'
+                : 'Lean checked a witness violating ' + issue.code,
           }
         } else if (diagnostic) p.diagnostic = { ...p.source, ...diagnostic }
         else if (p.status === 'vacuous')
