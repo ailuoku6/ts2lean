@@ -261,3 +261,31 @@ TS2LEAN_LEAN=/absolute/path/to/lean npm run test:all
 ```
 
 GitHub Actions 会在五个平台构建原生后端并运行原生测试，再运行 Lean 证明、TypeScript 和消费者测试。所有测试通过后才发布对应 npm 版本。发布方式见[平台与自动发布说明](docs/distribution.md)。
+
+## 领域验证扩展（Node API）
+
+框架、编译器或协议工具可以显式调用 `verifyExtension`。扩展负责把已解析的输入映射为 Lean 声明，列出模型假设和必须检查的定理。下例证明任意自然数计数器每次更新后都会增加。
+
+```ts
+import { verifyExtension, type ProofExtension } from 'ts2lean'
+
+const counter: ProofExtension<number> = {
+  apiVersion: 1,
+  id: 'example.counter',
+  generate(delta) {
+    if (!Number.isSafeInteger(delta) || delta < 0) throw Error('invalid delta')
+    return {
+      model: ['Natural-number counter with a fixed increment'],
+      source: `def next (x : Nat) := x + ${delta}
+theorem grows (x : Nat) : next x > x := by unfold next; omega`,
+      obligations: [{ theorem: 'grows' }],
+    }
+  },
+}
+const report = await verifyExtension(counter, 1)
+if (report.status !== 'verified') throw Error(report.diagnostic?.message ?? report.status)
+```
+
+把增量改为 0，`grows` 会证明失败。运行目录包含 `Extension.lean`、`report.json` 和实际执行时的 `lean.log`。用第三个参数传入 `{ command: 'emit' }` 只生成文件。无效扩展和转换错误会抛出异常，缺少工具返回 `unavailable`，Lean 未通过或公理审计失败返回 `unknown`。
+
+仅加载经过审查的扩展。扩展的 JavaScript 和生成的 Lean 都是受信任的代码，没有沙箱隔离。不要将未经检查的业务源码拼接到 Lean。宿主提供标准库、检查定理来自当前模块，并逐项审计公理。证明范围取决于扩展选择的定理和模型，输入提取的忠实性、定理覆盖范围仍由扩展作者负责。普通业务契约继续使用 `verify`。

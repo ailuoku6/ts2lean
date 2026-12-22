@@ -1,3 +1,5 @@
+export { verifyExtension } from './extension.js'
+export type { ExtensionUnit, ExtensionReport, ExtensionOptions, ProofExtension } from './extension.js'
 import type { Options, Proof, Report } from './public-types.js'
 import type { Kind, Model } from './types.js'
 export type * from './public-types.js'

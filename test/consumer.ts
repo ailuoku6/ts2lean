@@ -32,6 +32,8 @@ assert.ok(!files.some((f) => f.endsWith('.ll') || f.startsWith('src/') || f.star
 for (const f of [
   'dist/npm-cli.js',
   'dist/index.d.ts',
+  'dist/extension.js',
+  'dist/extension.d.ts',
   'formal/Core.lean',
   'examples/structural.ts',
   'skills/ts2lean/SKILL.md',
@@ -58,6 +60,17 @@ const invoke = (...args: string[]) =>
 const doctor = JSON.parse(invoke('doctor', '--json'))
 assert.equal(doctor.typescript, '7.0.2')
 assert.ok(doctor.ok)
+run(process.execPath, [
+  '--input-type=module',
+  '-e',
+  `
+  import {verifyExtension} from 'ts2lean'
+  const report = await verifyExtension({apiVersion:1, id:'sample', generate() {
+    return {model:['Sample'], source:'theorem localResult : True := by trivial', obligations:[{theorem:'localResult'}]}
+  }}, null)
+  if (report.status !== 'verified') throw Error(JSON.stringify(report))
+`,
+])
 invoke('skill', 'install')
 const skill = join(root, '.agents/skills/ts2lean')
 assert.ok(existsSync(join(skill, 'references/language-support.md')))

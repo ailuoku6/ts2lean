@@ -26,49 +26,8 @@ import { reachability } from './induction.js'
 import { emit } from './logic.js'
 
 const run = promisify(execFile)
-export const leanToolchain = 'leanprover/lean4:v4.33.1'
-export async function inspectLean(bin = 'lean') {
-  try {
-    const { stdout } = await run(bin, ['--version'], { timeout: 15000, maxBuffer: 1024 * 1024 })
-    const version = stdout.trim()
-    if (!/^Lean \(version 4\.33\.1(?:,|\s)/.test(version))
-      return {
-        ok: false,
-        code: 'LEAN_VERSION',
-        message: 'Expected ' + leanToolchain + ', received ' + version,
-        version,
-      }
-    return { ok: true, version }
-  } catch (error) {
-    const e = error as ProcessError
-    return {
-      ok: false,
-      code: 'LEAN_UNAVAILABLE',
-      message:
-        e.code === 'ENOENT'
-          ? 'Lean executable not found. Install ' + leanToolchain + ' or set TS2LEAN_LEAN.'
-          : e.message,
-    }
-  }
-}
-export function auditOutput(stdout: string, theorems: string[]): Diagnostic | null {
-  if (/(?:^|\n).*(?:error:|warning:)/.test(stdout))
-    return { code: 'LEAN_FAILED', message: 'Lean reported errors or warnings' }
-  for (const name of theorems) {
-    // #print axioms is emitted after every generated declaration.
-    const line = stdout.split(/\r?\n/).find((line) => line.startsWith("'" + name + "' "))
-    if (!line) return { code: 'LEAN_OUTPUT', message: 'Missing kernel axiom report for ' + name }
-    if (line.endsWith('does not depend on any axioms')) continue
-    const m = line.match(/depends on axioms: \[([^\]]*)\]$/)
-    if (!m) return { code: 'LEAN_OUTPUT', message: 'Unrecognized axiom report for ' + name }
-    const bad = m[1]
-      .split(',')
-      .map((x) => x.trim())
-      .filter((x) => !['propext', 'Quot.sound', 'Classical.choice'].includes(x))
-    if (bad.length) return { code: 'FORBIDDEN_AXIOM', message: 'Disallowed axioms ' + bad.join(', ') }
-  }
-  return null
-}
+import { auditOutput } from './extension.js'
+export { inspectLean, leanToolchain, auditOutput } from './extension.js'
 export async function prove(
   ir: Model | Deduction,
   id: number,
