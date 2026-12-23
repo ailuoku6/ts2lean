@@ -12,13 +12,14 @@ interface ProofResult {
   log?: string
   theorems?: string[]
   witness?: Record<string, string | boolean>
+  leanModule?: string
   issue?: Check
   diagnostic?: Diagnostic
 }
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
 import type { Deduction } from './deduction.js'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { finiteEvaluation } from './recursion.js'
@@ -42,14 +43,23 @@ export async function prove(
   let generated: Pick<ReturnType<typeof emit>, 'theorems' | 'expected'>
   if ('declarations' in ir) {
     const ns = 'ts2lean.F' + id
-    const header = ir.core
-      ? await readFile(new URL('../formal/Core.lean', import.meta.url), 'utf8')
-      : 'import Std\nset_option autoImplicit false'
-    source =
-      [header, 'namespace ' + ns, 'set_option maxHeartbeats 600000', ...ir.declarations, 'end ' + ns].join(
-        '\n\n',
-      ) + '\n'
+    const header =
+      ir.core || ir.program
+        ? await readFile(
+            new URL(ir.program ? '../formal/Certificate.lean' : '../formal/Core.lean', import.meta.url),
+            'utf8',
+          )
+        : 'import Std\nset_option autoImplicit false'
+    // Scope the embedded core by target so two independently checked files
+    // from this run can also be imported into a single downstream Lean proof.
+    const begin = 'namespace ' + ns
+    const prelude = ir.program ? header.replace('import Std', 'import Std\n' + begin) : header + '\n' + begin
+    source = [prelude, 'set_option maxHeartbeats 600000', ...ir.declarations, 'end ' + ns].join('\n\n') + '\n'
     const theorems = ir.theoremNames.map((name) => ns + '.' + name)
+    if (ir.program)
+      theorems.unshift(
+        ...['square_nonneg', 'compile_correct', 'link', 'sound'].map((n) => ns + '.TsCert.' + n),
+      )
     if (ir.core)
       theorems.unshift('TsCore.sound', 'TsCore.deterministic', 'TsCore.allResults', 'TsCore.foldInvariant')
     generated = { theorems, expected: { status: 'verified' } }
@@ -100,7 +110,15 @@ export async function prove(
   await writeFile(
     join(dir, 'F' + id + '.ir.json'),
     JSON.stringify(
-      { schema: 'declarations' in ir ? 'ts2lean.deduction/1' : 'ts2lean.ir/1', ...ir },
+      {
+        schema:
+          'declarations' in ir
+            ? ir.program
+              ? 'ts2lean.certificate-ir/1'
+              : 'ts2lean.deduction/1'
+            : 'ts2lean.ir/1',
+        ...ir,
+      },
       null,
       2,
     ) + '\n',
@@ -108,7 +126,9 @@ export async function prove(
   await writeFile(leanFile, source)
   if (emitOnly) return { status: 'emitted', leanFile, theorems: generated.theorems }
   try {
-    const { stdout, stderr } = await run(lean, ['-DwarningAsError=true', leanFile], {
+    const leanModule = 'program' in ir && ir.program ? join(dir, 'F' + id + '.olean') : undefined
+    const args = leanModule ? ['--root=' + dir, '-o', leanModule + '.pending'] : []
+    const { stdout, stderr } = await run(lean, ['-DwarningAsError=true', ...args, leanFile], {
       timeout,
       maxBuffer: 4 * 1024 * 1024,
       windowsHide: true,
@@ -116,24 +136,35 @@ export async function prove(
     await writeFile(log, stdout + stderr)
     const issue = auditOutput(stdout, generated.theorems)
     if (issue) return { status: 'unknown', leanFile, log, diagnostic: issue }
-    return { ...generated.expected, theorems: generated.theorems, leanFile, log }
+    if (leanModule) await rename(leanModule + '.pending', leanModule)
+    return {
+      ...generated.expected,
+      theorems: generated.theorems,
+      leanFile,
+      log,
+      ...(leanModule ? { leanModule } : {}),
+    }
   } catch (error) {
     const e = error as ProcessError
     const output = (e.stdout ?? '') + (e.stderr ?? '') + '\n' + e.message
     await writeFile(log, output)
     const unavailable = ['ENOENT', 'EACCES'].includes(e.code ?? '')
+    // Lean may insert a recovery declaration containing sorryAx after the
+    // original error. Point to the first failed certificate obligation.
+    const errors = 'program' in ir && ir.program ? output.match(/^.*?:\d+:\d+: error.*$/m) : null
     const code = unavailable
       ? 'LEAN_UNAVAILABLE'
       : e.killed
         ? 'LEAN_TIMEOUT'
-        : /sorryAx/.test(output)
+        : /sorryAx/.test(output) && !errors
           ? 'FORBIDDEN_AXIOM'
           : 'LEAN_FAILED'
+    const message = errors ? output.slice(errors.index, errors.index! + 2000) : output.slice(-8000)
     return {
       status: unavailable ? 'unavailable' : 'unknown',
       leanFile,
       log,
-      diagnostic: { code, message: output.slice(-8000) },
+      diagnostic: { code, message },
     }
   }
 }

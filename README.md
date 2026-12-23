@@ -262,6 +262,18 @@ TS2LEAN_LEAN=/absolute/path/to/lean npm run test:all
 
 GitHub Actions 会在五个平台构建原生后端并运行原生测试，再运行 Lean 证明、TypeScript 和消费者测试。所有测试通过后才发布对应 npm 版本。发布方式见[平台与自动发布说明](docs/distribution.md)。
 
+## 生成 Lean 翻译证书与跨函数证明
+
+在源码仓库构建后，运行下面的命令可以验证跨模块的平方距离、平行四边形恒等式和带符号整数除法。
+
+```sh
+node dist/cli.js certify --project examples/certify/tsconfig.json --json
+```
+
+`certify` 沿函数体和契约中的调用找到源码依赖，为每个函数生成 Lean 定义、翻译定理和契约证明。Lean 检查调用前提，工具逐项审计公理。首批支持纯 `bigint`、布尔值、局部绑定和赋值、分支及无环的跨文件调用。复杂定理可用 `--proofs file.json` 显式提供可信的 Lean 证明脚本，命题仍从 TS 契约生成。脚本会执行 Lean 代码，没有沙箱隔离。查看[证书设计、限制和完整示例](docs/certificates.md)。
+
+这条路径中的 Lean 定理证明了规范化类型化语义核心与生成 Lean 定义一致。TypeScript AST 提取、符号绑定和 AST 到核心的映射目前仍属于可信前端，报告会明确列出该边界。
+
 ## 领域验证扩展（Node API）
 
 框架、编译器或协议工具可以显式调用 `verifyExtension`。扩展负责把已解析的输入映射为 Lean 声明，列出模型假设和必须检查的定理。下例证明任意自然数计数器每次更新后都会增加。

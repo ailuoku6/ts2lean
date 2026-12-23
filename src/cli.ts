@@ -12,6 +12,7 @@ const help =
   [
     'ts2lean [--project tsconfig.json] [--file src/price.ts] [--json]   Check the current project',
     'ts2lean check [--project tsconfig.json] [--file src/price.ts] [--json]',
+    'ts2lean certify [--file src/math.ts] [--proofs trusted.json]   Check translations and contracts',
     'ts2lean safety [--check nullSafety,resourceLifecycle] [same options]',
     'ts2lean safety --check heapReachability --target-object input',
     'ts2lean safety --check capacity --max-live N [--resource acquire=release]',
@@ -36,6 +37,7 @@ try {
     args,
     allowPositionals: true,
     options: {
+      proofs: { type: 'string' },
       project: { type: 'string', short: 'p' },
       file: { type: 'string', multiple: true },
       out: { type: 'string' },
@@ -101,6 +103,7 @@ try {
       command: (command ?? 'check') as Options['command'],
       files: v.file,
       project: v.project,
+      proofFile: v.proofs,
       out: v.out,
       lean: v.lean,
       checks: v.check?.split(',') as SafetyCheck[] | undefined,

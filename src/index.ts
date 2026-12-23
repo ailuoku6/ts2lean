@@ -5,9 +5,10 @@ import type { Kind, Model } from './types.js'
 export type * from './public-types.js'
 import { version as typescript } from 'typescript'
 import path from 'node:path'
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { at, withProject, Failure } from './project.js'
 import { deduce, type Deduction } from './deduction.js'
+import { certify, sha256 } from './certify.js'
 import { compile } from './compiler.js'
 import { inspectLean, leanToolchain, prove } from './lean.js'
 
@@ -39,8 +40,25 @@ export async function verify(options: Options = {}): Promise<Report> {
   const timeout = options.timeout ?? 120000
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 600000)
     throw Error('Timeout must be 1..600000 ms')
-  if (!['check', 'safety', 'emit'].includes(command)) throw Error('Unknown verification command')
+  if (!['check', 'safety', 'emit', 'certify'].includes(command)) throw Error('Unknown verification command')
   if (command !== 'safety' && options.checks) throw Error('--check is only valid with safety')
+  const scripts = new Map<string, string>()
+  if (command === 'certify' && (options.induct || options.unroll !== undefined))
+    throw Error('certify does not use --induct or --unroll')
+  if (options.proofFile !== undefined) {
+    if (command !== 'certify') throw Error('--proofs requires certify')
+    const file = JSON.parse(await readFile(options.proofFile, 'utf8'))
+    if (!file || typeof file !== 'object' || Array.isArray(file)) throw Error('Expected a proof script map')
+    for (const [key, code] of Object.entries(file)) {
+      if (
+        typeof code !== 'string' ||
+        !code.trim() ||
+        /\b(?:axiom|sorry|admit|unsafe|native_decide|run_cmd|run_tac|import|theorem|def)\b|^\s*#/m.test(code)
+      )
+        throw Error('Expected Lean tactics for ' + key)
+      scripts.set(key, code)
+    }
+  }
   const kinds: Kind[] =
     command === 'safety'
       ? [...new Set(options.checks ?? (['nullSafety', 'resourceLifecycle'] as const))]
@@ -107,7 +125,7 @@ export async function verify(options: Options = {}): Promise<Report> {
   }
   withProject(
     { ...options, command },
-    ({ targets, checker, diagnostics, config, compilerOptions, lemmas }) => {
+    ({ targets, checker, diagnostics, config, compilerOptions, lemmas, certified }) => {
       report.project = config
       report.compilerOptions = {
         strictNullChecks: compilerOptions.strictNullChecks ?? compilerOptions.strict ?? true,
@@ -144,8 +162,10 @@ export async function verify(options: Options = {}): Promise<Report> {
           }
           try {
             const ir =
-              (kind === 'business' ? deduce(t, checker, lemmas) : undefined) ??
-              compile(t, checker, kind, options.unroll, options, compilerOptions)
+              command === 'certify'
+                ? certify(t, checker, certified, config, scripts)
+                : ((kind === 'business' ? deduce(t, checker, lemmas) : undefined) ??
+                  compile(t, checker, kind, options.unroll, options, compilerOptions))
             p.model = [...new Set(ir.models)]
             p.inputs = ir.vars
             if ('dependencies' in ir) p.dependencies = ir.dependencies
@@ -173,6 +193,17 @@ export async function verify(options: Options = {}): Promise<Report> {
         }
     },
   )
+  if (scripts.size && !report.diagnostics.length) {
+    const used = new Set(
+      tasks.flatMap(({ ir }) =>
+        'program' in ir && ir.program
+          ? ir.program.flatMap((d) => d.posts.map((_, i) => d.key + '#' + i))
+          : [],
+      ),
+    )
+    for (const key of scripts.keys())
+      if (!used.has(key)) throw Error('Proof script does not match a selected contract: ' + key)
+  }
   if (!proofs.length && !report.diagnostics.length)
     report.diagnostics.push({ code: 'EMPTY_PROOF', message: 'No verification targets selected' })
   const parent = path.resolve(options.out ?? path.join(path.dirname(report.project), '.ts2lean', 'runs'))
@@ -192,6 +223,24 @@ export async function verify(options: Options = {}): Promise<Report> {
         const { ir, p, id } = pending.shift()!
         const { issue, diagnostic, ...result } = await prove(ir, id, { dir, lean, timeout, emitOnly })
         Object.assign(p, result)
+        if ('declarations' in ir && ir.program) {
+          const ns = 'ts2lean.F' + id + '.'
+          p.certificate = {
+            schema: 'ts2lean.certificate/1',
+            semanticCore: ns + 'TsCert.compile_correct',
+            kernelChecked: p.status === 'verified',
+            leanSha256: sha256(await readFile(result.leanFile, 'utf8')),
+            functions: ir.program.map((f) => ({
+              id: f.id,
+              key: f.key,
+              source: f.source,
+              sha256: f.sha256,
+              definition: ns + f.id,
+              translation: ns + f.id + '_translation',
+              claims: f.posts.map((x, i) => ({ source: x.source, theorem: ns + f.id + '_correct' + i })),
+            })),
+          }
+        }
         if (issue) {
           p.violation = { code: issue.code, source: issue.source, events: issue.events, exit: issue.exit }
           p.diagnostic = {

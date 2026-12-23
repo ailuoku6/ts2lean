@@ -2,6 +2,7 @@ import type { Options, Diagnostic, Source } from './public-types.js'
 import type { Target, Tag } from './types.js'
 import type { Checker, CompilerOptions } from 'typescript/unstable/sync'
 interface ProjectContext {
+  certified: Map<string, Target>
   targets: Target[]
   lemmas: Map<string, Target>
   checker: Checker
@@ -119,6 +120,8 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
       seen = new Set()
     const requested = new Map(Object.entries(options.induct ?? {}))
     const safety = options.command === 'safety'
+    const certifying = options.command === 'certify'
+    const certified = new Map<string, Target>()
     const lemmas = new Map<string, Target>()
     const active: Target[] = []
     const inline = new Set<ts.Node>()
@@ -132,14 +135,18 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
         (!selected.size || selected.has(file)) &&
         !file.includes('/node_modules/') &&
         !program.isSourceFileFromExternalLibrary(sf)
-      if (!include && (safety || !sf.text.includes('@lemma'))) continue
+      if (!include && !certifying && (safety || !sf.text.includes('@lemma'))) continue
       if (include) seen.add(file)
       let text = sf.text
       function visit(fn: ts.Node): void {
         if (inline.has(fn)) return
         const tags = tagsOf(fn).filter((t) => known.includes(t.tag))
         const top = ts.isFunctionDeclaration(fn) && fn.parent === sf && fn.body && fn.name
-        if (!include && (!top || !tags.some((t) => t.tag === 'lemma'))) return
+        // Never discard annotations on an imported dependency. Only truly
+        // contract-free helpers may omit a business theorem.
+        if (certifying && top && !tags.length)
+          certified.set(keyOf(fn), { fn, tags, name: fn.name!.text, source: at(fn) })
+        if (!include && (!top || !(certifying ? tags.length : tags.some((t) => t.tag === 'lemma')))) return
         if ((safety && top) || tags.length) {
           const target: Target = {
             fn,
@@ -147,6 +154,7 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
             name: 'name' in fn && fn.name ? (fn.name as ts.Node).getText(sf) : '@' + fn.pos,
             source: at(fn),
           }
+          if (top && certifying) certified.set(keyOf(fn), target)
           targets.push(target)
           if (include) active.push(target)
           if (top && tags.some((t) => t.tag === 'lemma')) lemmas.set(keyOf(fn), target)
@@ -314,7 +322,7 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
         }
       }
     }
-    return run({ targets: active, lemmas, checker, diagnostics, compilerOptions, config })
+    return run({ targets: active, certified, lemmas, checker, diagnostics, compilerOptions, config })
   } finally {
     virtual?.close()
     api.close()

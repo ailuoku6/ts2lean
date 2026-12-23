@@ -1,0 +1,3 @@
+{
+  "division.ts#reconstruct#0": "exact decide_eq_true (Int.tdiv_mul_add_tmod x0 x1)"
+}

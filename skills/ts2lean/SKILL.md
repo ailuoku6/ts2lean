@@ -7,6 +7,10 @@ description: Draft, review, or refine TypeScript JSDoc contracts and run ts2lean
 
 Use ts2lean to turn a user's stated business rule into a source-aligned `@requires` precondition and one or more `@prove output => predicate` postconditions, then run Lean verification. Keep the rule's intended domain explicit. Never weaken an obligation just to obtain a green result. Do not add an unsupported assumption, a tautology, or a self-call to make the proof pass. Keep implementation changes within the user’s request. Explain any discrepancy between the code and the intended rule before proposing a correction.
 
+## Translation certificates and complex proofs
+
+Use `npx ts2lean certify --project path/to/tsconfig.json --json` when the user asks for a checked TypeScript-to-Lean translation, reusable Lean functions, cross-module proofs, or a translation certificate. This checks the normalized core for pure, acyclic bigint and boolean functions. TS parsing, name resolution and extraction remain trusted. Only pass reviewed proof files explicitly. Lean tactics execute without sandbox isolation. Inspect the generated Lean and report dependencies. You may provide `--proofs file.json` for exact `<project-relative-file>#<function>#<post-index>` proof keys when automatic arithmetic proof search is insufficient. The JSON supplies tactic bodies only. Keep the TS contracts unchanged, ensure every call precondition is established, and require the Lean axiom audit and a `verified` status.
+
 ## Learn the target and draft a contract
 
 1. Inspect the implementation, public types, call sites and project `tsconfig.json`. Check whether the requested property is already implied by the implementation or whether important cases are missing.
@@ -67,4 +71,3 @@ Use `--induct step=initial` for state-only preconditions that must hold initiall
 ## Failure reporting
 
 Summaries should identify the target function, status, exact assumptions and the next useful evidence. Never describe the entire project as proven if only annotated or selected functions were checked. Distinguish TS compiler errors, a Lean counterexample, an uncompleted proof and an unsupported semantic model.
-

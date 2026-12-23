@@ -38,6 +38,7 @@ export interface Deduction {
   vars: Variable[]
   dependencies: string[]
   core: boolean
+  program?: import('./certify.js').Definition[]
 }
 function codeType(sort: string): string {
   if (sort === 'Text') return 'Int'

@@ -35,6 +35,11 @@ for (const f of [
   'dist/extension.js',
   'dist/extension.d.ts',
   'formal/Core.lean',
+  'formal/Certificate.lean',
+  'docs/certificates.md',
+  'examples/certify/main.ts',
+  'examples/certify/Combined.lean',
+  'examples/certify/proofs.json',
   'examples/structural.ts',
   'skills/ts2lean/SKILL.md',
   'skills/ts2lean/references/language-support.md',
@@ -190,6 +195,26 @@ assert.throws(
     return true
   },
 )
+// Exercise the installed CLI, the packaged Lean core and the math proof script.
+mkdirSync(join(root, 'certify'))
+for (const name of ['algebra.ts', 'distance.ts', 'division.ts', 'main.ts', 'proofs.json']) {
+  copyFileSync(join(root, demo, 'certify', name), join(root, 'certify', name))
+}
+copyFileSync(join(root, 'tsconfig.json'), join(root, 'certify', 'tsconfig.json'))
+const certified = JSON.parse(
+  invoke('certify', '--project', 'certify/tsconfig.json', '--proofs', 'certify/proofs.json', '--json'),
+)
+assert.equal(certified.coverage.verified, 6)
+assert.ok(
+  certified.proofs.every((p: { certificate: { kernelChecked: boolean } }) => p.certificate.kernelChecked),
+)
+const combined = execFileSync(
+  process.env.TS2LEAN_LEAN || 'lean',
+  ['-DwarningAsError=true', join(root, demo, 'certify/Combined.lean')],
+  { cwd: root, encoding: 'utf8', timeout: 30000, env: { ...process.env, LEAN_PATH: certified.artifacts } },
+)
+assert.match(combined, /'diagonal' depends on axioms/)
+assert.doesNotMatch(combined, /sorryAx/)
 // CI publishes this exact archive only after the positive and negative proofs pass.
 const candidateDir = process.env.TS2LEAN_CANDIDATE_DIR
 if (candidateDir) {

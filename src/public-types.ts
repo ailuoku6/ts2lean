@@ -7,9 +7,25 @@ export type Status =
   | 'unsupported'
   | 'unavailable'
   | 'emitted'
+export interface TranslationCertificate {
+  schema: 'ts2lean.certificate/1'
+  functions: {
+    id: string
+    key: string
+    source: Source
+    sha256: string
+    definition: string
+    translation: string
+    claims: { source: Source; theorem: string }[]
+  }[]
+  leanSha256: string
+  semanticCore: string
+  kernelChecked: boolean
+}
 export type SafetyCheck = 'nullSafety' | 'resourceLifecycle' | 'heapReachability' | 'capacity'
 export interface Options {
-  command?: 'check' | 'safety' | 'emit'
+  command?: 'check' | 'safety' | 'emit' | 'certify'
+  proofFile?: string
   project?: string
   files?: string[]
   checks?: SafetyCheck[]
@@ -54,11 +70,13 @@ export interface Proof {
   }
   diagnostic?: Diagnostic
   leanFile?: string
+  leanModule?: string
   log?: string
+  certificate?: TranslationCertificate
 }
 export interface Report {
   schema: 'ts2lean.report/1'
-  command: 'check' | 'safety' | 'emit'
+  command: 'check' | 'safety' | 'emit' | 'certify'
   project: string
   tool: { version: string; typescript: string; lean: string }
   compilerOptions: { strictNullChecks: boolean; skipLibCheck: boolean }

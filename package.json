@@ -1,6 +1,6 @@
 {
   "name": "ts2lean",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Check TypeScript JSDoc contracts, null safety and timer cleanup with Lean 4",
   "type": "module",
   "bin": {
@@ -39,9 +39,14 @@
     "native/*/manifest.json",
     "skills/ts2lean",
     "examples/*.ts",
+    "examples/certify/*.ts",
+    "examples/certify/*.lean",
+    "examples/certify/*.json",
+    "docs/certificates.md",
     "examples/tsconfig.json",
     "formal/lean-toolchain",
     "formal/Core.lean",
+    "formal/Certificate.lean",
     "docs/language-support.md",
     "docs/distribution.md",
     "THIRD_PARTY_NOTICES.txt"
