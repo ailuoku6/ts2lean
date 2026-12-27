@@ -74,7 +74,7 @@ function evalIR([op, a, b, c]: IR, env: bigint[]): bigint | boolean {
 
 // Bounded search only supplies candidates. Lean independently checks witnesses.
 // Absence of a counterexample never discharges a universal obligation.
-export function search(ir: Model) {
+export function search(ir: Model, interval?: [number, number]) {
   const { vars, domain, pre, checks } = ir
   const constants = new Set([0n, 1n, -1n, 2n, -2n])
   function collect(t: IR | Event[]) {
@@ -84,6 +84,7 @@ export function search(ir: Model) {
     } else for (const child of t.slice(1)) if (Array.isArray(child)) collect(child as IR)
   }
   collect(pre)
+  collect(domain)
   for (const c of checks) collect(c.goal)
   constants.add(9007199254740991n)
   constants.add(-9007199254740991n)
@@ -115,6 +116,16 @@ export function search(ir: Model) {
     const index = checks.findIndex((c) => !evalIR(c.goal, row))
     if (index !== -1) return { row: row.slice(), index }
   }
+  // A depth-first search can exhaust its budget before the first item
+  // changes. Try both uniform endpoints for numeric batches first. The
+  // original domain and Lean witness check still apply to every candidate.
+  if (interval && vars.length && vars.every((v) => v.kind === 'number')) {
+    for (const endpoint of interval) {
+      for (let i = 0; i < vars.length; i++) row[i] = BigInt(endpoint)
+      const hit = visit(vars.length)
+      if (hit) return { feasible, hit }
+    }
+  }
   const hit = visit(0)
   return { feasible, hit }
 }
@@ -128,8 +139,8 @@ function decodeText(id: bigint) {
   }
   return value
 }
-export function emit(ir: Model, id: number) {
-  const { feasible, hit } = search(ir)
+export function emit(ir: Model, id: number, interval?: [number, number]) {
+  const { feasible, hit } = search(ir, interval)
   const goals: Goal[] = []
   const domain = and(ir.domain, ir.pre)
   let expected: { status: Status; witness?: Record<string, string | boolean>; issue?: Check }

@@ -1,4 +1,4 @@
-// ts2lean extension API v1 (MIT). Keep the runner independent of domain-specific compilers.
+// Internal runner for compiled model and lowering obligations.
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -10,11 +10,6 @@ export interface ExtensionUnit {
   source: string
   obligations: readonly { theorem: string; origin?: Source }[]
   model: readonly string[]
-}
-export interface ProofExtension<Input> {
-  apiVersion: 1
-  id: string
-  generate(input: Input): ExtensionUnit | Promise<ExtensionUnit>
 }
 export interface ExtensionOptions {
   command?: 'check' | 'emit'
@@ -33,6 +28,7 @@ export interface ExtensionReport {
   model: ExtensionUnit['model']
   obligations: ExtensionUnit['obligations']
   diagnostic?: Diagnostic
+  rules?: { sha256: string; violations: string[]; ok: boolean }
 }
 
 interface ProcessError extends Error {
@@ -90,7 +86,7 @@ export function auditOutput(stdout: string, theorems: string[]): Diagnostic | nu
   return null
 }
 
-// The generator is trusted executable code, never auto-loaded from project input.
+// Only the pinned library path accepts reviewed Lean declarations from the host.
 // Reject common mistakes here. Lean checks locality, declaration kind and dependencies.
 function renderUnit(unit: ExtensionUnit) {
   if (!Array.isArray(unit.obligations) || !unit.obligations.length) throw Error('Empty extension proof')
@@ -137,33 +133,26 @@ function renderUnit(unit: ExtensionUnit) {
   }
 }
 
-/** Explicit opt-in for trusted domain compilers. Generation errors reject the call.
- * Only a successful Lean invocation and complete axiom audit can produce verified. */
-export async function verifyExtension<Input>(
-  extension: ProofExtension<Input>,
-  input: Input,
-  options: ExtensionOptions = {},
+export async function verifyUnit(
+  id: string,
+  unit: ExtensionUnit,
+  options: ExtensionOptions,
+  rules?: { data: string; sha256: string; violations: string[] },
 ): Promise<ExtensionReport> {
   const { command = 'check', timeout = 120000, lean = process.env.TS2LEAN_LEAN || 'lean' } = options
-  if (
-    extension.apiVersion !== 1 ||
-    typeof extension.id !== 'string' ||
-    !/^[a-zA-Z][\w.-]*$/.test(extension.id)
-  )
-    throw Error('Invalid extension id or API version')
   if (command !== 'check' && command !== 'emit') throw Error('Expected check or emit')
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 600000)
     throw Error('Timeout must be 1..600000 ms')
-  const unit = structuredClone(await extension.generate(input))
   const { names, source } = renderUnit(unit)
   const out = resolve(options.out ?? '.ts2lean/extensions')
   await mkdir(out, { recursive: true })
   const artifacts = await mkdtemp(join(out, 'run-'))
   const leanFile = join(artifacts, 'Extension.lean')
   await writeFile(leanFile, source)
+  if (rules) await writeFile(join(artifacts, 'rules.json'), rules.data)
   const report: ExtensionReport = {
     schema: 'ts2lean.extension/1',
-    extension: extension.id,
+    extension: id,
     toolchain: leanToolchain,
     status: 'unknown',
     artifacts,
@@ -173,6 +162,12 @@ export async function verifyExtension<Input>(
   }
   async function finish(status: ExtensionReport['status'], diagnostic?: Diagnostic) {
     report.status = status
+    if (rules)
+      report.rules = {
+        sha256: rules.sha256,
+        violations: status === 'verified' ? rules.violations : [],
+        ok: status === 'verified' && rules.violations.length === 0,
+      }
     if (diagnostic) report.diagnostic = diagnostic
     await writeFile(join(artifacts, 'report.json'), JSON.stringify(report, null, 2) + '\n')
     return report

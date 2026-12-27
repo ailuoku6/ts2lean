@@ -1,7 +1,7 @@
 import Std
 set_option autoImplicit false
 
-/- A normalized, typed core for pure TS bigint and boolean programs.
+/- A typed core for normalized TS certificate programs.
    Local variables use Lean binders. Calls bind their arguments, check the
    callee's precondition and then run its body. Division truncates toward
    zero. The source interpreter fails on division by zero or a failed check. -/
@@ -55,6 +55,11 @@ def run {α : Type} (e : Expr α) : Option α := match e with
   | .bind a body => (run a).bind (fun x => run (body x))
   | .branch p t f => (run p).bind (fun x => if x then run t else run f)
   | .check p body => if p then run body else none
+
+def tsAwait (settled : Option α) (success : α → Expr β) (failure : Expr β) : Expr β :=
+  match settled with
+  | some x => success x
+  | none => failure
 
 -- Compilation separates a total expression from its path-sensitive domain.
 def value {α : Type} (e : Expr α) : α := match e with
@@ -112,4 +117,82 @@ theorem square_nonneg (x : Int) : 0 ≤ x * x := by
 #print axioms compile_correct
 #print axioms link
 #print axioms sound
+
+-- Fuel here is derived from a proved decreasing natural rank, not a test budget.
+-- A true guard at zero fuel is a mandatory failure.
+def iterateE (guard : α → Expr Bool) (step : α → Expr α) (exit : α → Expr β) :
+    Nat → α → Expr β
+  | 0, x => .branch (guard x) (.check false (exit x)) (exit x)
+  | n+1, x => .branch (guard x) (.bind (step x) (iterateE guard step exit n)) (exit x)
+
+theorem iterate_correct (guard : α → Expr Bool) (step : α → Expr α) (exit : α → Expr β)
+    (inv : α → Prop) (rank : α → Nat) (out : β)
+    (ok : ∀ x, inv x → safe (guard x))
+    (advance : ∀ x, inv x → value (guard x) = true →
+      safe (step x) ∧ inv (value (step x)) ∧ rank (value (step x)) < rank x)
+    (stop : ∀ x, inv x → value (guard x) = false → safe (exit x) ∧ value (exit x) = out)
+    (fuel : Nat) (x : α) (h : inv x) (bound : rank x ≤ fuel) :
+    run (iterateE guard step exit fuel x) = some out := by
+  induction fuel generalizing x with
+  | zero =>
+    rw [iterateE, run, link _ _ (ok x h) rfl]
+    cases hg : value (guard x) with
+    | true => have := (advance x h hg).2.2; omega
+    | false => exact (compile_correct _ _).mpr (stop x h hg)
+  | succ n ih =>
+    rw [iterateE, run, link _ _ (ok x h) rfl]
+    cases hg : value (guard x) with
+    | false => exact (compile_correct _ _).mpr (stop x h hg)
+    | true =>
+      obtain ⟨hs, hi, hr⟩ := advance x h hg
+      simp only [Option.bind_some, if_true, run, link _ _ hs rfl]
+      exact ih _ hi (by omega)
+#print axioms iterate_correct
+
+-- The event interpreter executes the source expression at every step.
+def replay (step : α → β → Expr α) (state : α) : List β → Option α
+  | [] => some state
+  | e :: es => (run (step state e)).bind (fun next => replay step next es)
+
+theorem replay_correct (step : α → β → Expr α) (target : α → β → α) (inv : α → Prop)
+    (preserve : ∀ s e, inv s → run (step s e) = some (target s e) ∧ inv (target s e))
+    (s : α) (events : List β) (h : inv s) :
+    replay step s events = some (events.foldl target s) ∧ inv (events.foldl target s) := by
+  induction events generalizing s with
+  | nil => exact ⟨rfl,h⟩
+  | cons e es ih =>
+    have p := preserve s e h
+    rw [replay, p.1]
+    exact ih _ p.2
+#print axioms replay_correct
+
+-- Local bindings are immutable addresses. Each use is checked against
+-- the live set and the statically selected slot before erasing the access.
+inductive Access where
+  | fresh (slot : Nat)
+  | alias (slot source : Nat)
+  | use (slot expected : Nat)
+  | release (slot : Nat)
+
+def ownership (ops : List Access) (refs : List (Nat × Nat) := []) (live : List Nat := []) : Bool :=
+  match ops with
+  | [] => live.isEmpty
+  | .fresh k :: xs => !(refs.lookup k).isSome && ownership xs ((k,k)::refs) (k::live)
+  | .alias k i :: xs =>
+    match refs.lookup i with
+    | none => false
+    | some a => !(refs.lookup k).isSome && live.contains a && ownership xs ((k,a)::refs) live
+  | .use k expected :: xs =>
+    match refs.lookup k with
+    | none => false
+    | some a => a == expected && live.contains a && ownership xs refs live
+  | .release k :: xs =>
+    match refs.lookup k with
+    | none => false
+    | some a => live.contains a && ownership xs refs (live.erase a)
+
+theorem ownership_erasure (ops : List Access) (body : Expr α) (x : α) :
+    run (.check (ownership ops) body) = some x ↔ ownership ops = true ∧ run body = some x := by
+  cases h : ownership ops <;> simp [run]
+#print axioms ownership_erasure
 end TsCert

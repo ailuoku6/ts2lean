@@ -1,3 +1,5 @@
+import type { SymbolicRules } from './symbolic-types.js'
+import type { RuleSet, BusinessRule } from './rules.js'
 export type Status =
   | 'verified'
   | 'counterexample'
@@ -24,8 +26,12 @@ export interface TranslationCertificate {
 }
 export type SafetyCheck = 'nullSafety' | 'resourceLifecycle' | 'heapReachability' | 'capacity'
 export interface Options {
+  symbolic?: SymbolicRules
   command?: 'check' | 'safety' | 'emit' | 'certify'
+  /** Explicit data manifests, bound relative to the tsconfig directory. */
+  rules?: RuleSet | readonly RuleSet[]
   proofFile?: string
+  compose?: boolean
   project?: string
   files?: string[]
   checks?: SafetyCheck[]
@@ -72,6 +78,17 @@ export interface Proof {
   leanFile?: string
   leanModule?: string
   log?: string
+  symbolic?: { extension: string; id: string; domain?: [number, number]; unroll?: number }
+  rule?: {
+    extension: string
+    declaration: BusinessRule
+    sha256: string
+    scope: 'normalized'
+    theorem?: string
+    history?: string
+    events?: Source[]
+    mappingIndices?: number[]
+  }
   certificate?: TranslationCertificate
 }
 export interface Report {
@@ -83,7 +100,16 @@ export interface Report {
   ok: boolean
   coverage: Record<Status | 'selected', number>
   proofs: Proof[]
+  ruleSources?: { file: string; sha256: string }[]
   diagnostics: Diagnostic[]
+  composition?: {
+    theorem: string
+    claims: string[]
+    leanFile: string
+    leanModule: string
+    leanSha256: string
+    log: string
+  }
   artifacts: string
   exitCode: 0 | 1 | 3
 }

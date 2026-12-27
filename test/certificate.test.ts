@@ -207,7 +207,7 @@ declare function external(x:bigint):bigint
 /** @prove r => true */
 export function recursive(x:bigint):bigint{return recursive(x)}
 /** @prove r => true */
-export function unsupported(x:number){return x}
+export function unsupported(x:string){return x}
 /** @prove r => true */
 export function missing(x:bigint){return external(x)}
 `,

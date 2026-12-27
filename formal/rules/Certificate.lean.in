@@ -1,0 +1,91 @@
+-- Appended to RuleKernel.lean after importing the fresh algebra.ts#twice module.
+namespace RuleDemo
+open RuleKernel ts2lean.F1 ts2lean.F1.TsCert
+
+def backend : Backend (Expr Bool) := ⟨safe, value⟩
+
+theorem typed_batch (r : Rule (Expr Bool)) :
+    (∀ g ∈ splitGoals r, VC backend g) ↔ Holds run r :=
+  batch_correct (fun a v => compile_correct a v) r
+
+-- Bind the two tests to the executed body, without assuming it returns.
+def spec : Rule (Expr Bool) :=
+  contract f0_pre_src fun x =>
+    .both (.test (.bind (f0_src x) (f0_post0_src x)))
+          (.test (.bind (f0_src x) (f0_post1_src x)))
+
+theorem verified : Holds run spec := by
+  apply (typed_batch spec).mp
+  simp only [spec, contract, splitGoals, List.singleton_append, List.forall_mem_cons,
+    List.not_mem_nil, false_implies, implies_true, and_true, VC, backend]
+  constructor
+  · obtain ⟨x,h⟩ := f0_feasible
+    exact ⟨x,(compile_correct _ _).mp ((f0_pre_link x).trans (congrArg some h))⟩
+  · intro x
+    refine ⟨f0_pre_safe x, ?_⟩
+    intro hx
+    have h : f0_pre x = true := ((compile_correct _ _).mp (f0_pre_link x)).2.symm.trans hx
+    constructor
+    · apply (compile_correct _ _).mp
+      rw [run, f0_translation x h, Option.bind_some, f0_post0_link x h, f0_spec0 x h]
+    · apply (compile_correct _ _).mp
+      rw [run, f0_translation x h, Option.bind_some, f0_post1_link x h, f0_spec1 x h]
+
+-- Tie this demo to the reviewed mathematical specification independently
+-- of what the emitted postconditions happen to say.
+theorem intended (x : Int) (hx : 0 ≤ x) :
+    ∃ y, run (f0_src x) = some y ∧ y ≥ x ∧ y = x + x := by
+  have pre : run (f0_pre_src x) = some true := by
+    rw [f0_pre_link]
+    simp [f0_pre, hx]
+  have h := ((contract_correct _ _ _).mp verified).2.2 x pre
+  simp only [Holds, run, Option.bind_eq_some_iff] at h
+  obtain ⟨⟨y,hy,h0⟩,⟨z,hz,h1⟩⟩ := h
+  have same := Option.some.inj (hz.symm.trans hy)
+  subst z
+  exact ⟨y,hy,by simpa [f0_post0_src, run, Op.ready, Op.apply] using h0,
+    by simpa [f0_post1_src, run, Op.ready, Op.apply] using h1⟩
+
+theorem guard_failure :
+    ¬ Holds run (.guarded (.check false (.val false)) (.test (.val true))) := by
+  simp [Holds, run]
+
+#print axioms typed_batch
+#print axioms verified
+#print axioms intended
+#print axioms guard_failure
+end RuleDemo
+
+namespace RuleDemo
+open RuleKernel ts2lean.F1 ts2lean.F1.TsCert
+
+-- A separate source interpretation pins both the domain and observation.
+inductive Check where
+  | eligible (x : Int)
+  | above (x : Int)
+  | exactSum (x : Int)
+
+def meaning : Check → Option Bool
+  | .eligible x => some (decide (x ≥ 0))
+  | .above x => some (decide (x + x ≥ x))
+  | .exactSum x => some (decide (x + x = x + x))
+
+def translate : Check → Expr Bool
+  | .eligible x => f0_pre_src x
+  | .above x => .bind (f0_src x) (f0_post0_src x)
+  | .exactSum x => .bind (f0_src x) (f0_post1_src x)
+
+theorem local_link (a : Check) : run (translate a) = meaning a := by
+  cases a <;> simp [translate, meaning, f0_pre_src, f0_src, f0_post0_src,
+    f0_post1_src, run, Op.apply, Op.ready] <;> split <;> simp_all
+
+def policy : Rule Check :=
+  contract Check.eligible fun x => .both (.test (.above x)) (.test (.exactSum x))
+
+theorem end_to_end : Holds meaning policy :=
+  (pipeline meaning run translate local_link backend (fun a v => compile_correct a v) policy).mp
+    ((typed_batch spec).mpr verified)
+
+#print axioms local_link
+#print axioms end_to_end
+end RuleDemo

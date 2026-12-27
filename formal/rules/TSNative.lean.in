@@ -1,0 +1,99 @@
+-- Checked in the same environment as TSNative's existing framework definitions.
+-- These are bridges to existing models, not a TSNative-to-IR frontend.
+namespace NativeBridge
+
+theorem projected_protocol (xs : List Event) : safe (xs.foldl projectEvent {}) := by
+  apply RuleKernel.history projectEvent step Eq safe safe _ preserves _ {} {} rfl (by simp [safe]) xs
+  · intro s t e h
+    subst t
+    exact eventAgreement s e
+  · intro s t h
+    subst t
+    exact id
+
+theorem settled (rt : Jobs.Runtime) (s : Jobs.Loop) (i : Nat) (v : Jobs.Outcome)
+    (xs : List Jobs.Event) (h : s.promises i = .done v) :
+    (xs.foldl (Jobs.stepJob rt) s).promises i = .done v := by
+  let inv := fun t : Jobs.Loop => t.promises i = .done v
+  exact RuleKernel.history (Jobs.stepJob rt) (Jobs.stepJob rt) Eq inv inv
+    (fun _ _ _ e => by rw [e]) (fun t e => Jobs.stableTurn rt e t i v)
+    (fun _ _ e => by rw [e]; exact id) s s rfl h xs
+
+-- The output of each lowering contains enough information to classify
+-- this source property. Proofs require the real domain lemmas.
+theorem lifetime_projection (env : Ownership.Env) (live : List Nat) :
+    ∃ q : Resources.Trace → Prop, ∀ src,
+      q (Ownership.lower env src) ↔ Ownership.eval env live src = some [] := by
+  apply (RuleKernel.factors_iff (Ownership.lower env) _).mpr
+  intro a b eq
+  rw [← Ownership.preserves, ← Ownership.preserves, eq]
+
+theorem erased_identity_impossible :
+    ¬ ∃ q : Nat → Prop, ∀ i j : Nat,
+      q i ↔ Resources.run [] [.acquire i, .release j] = some [] := by
+  rintro ⟨q,h⟩
+  have ok := (h 0 0).mpr (by decide)
+  have bad := (h 0 1).mp ok
+  rw [Resources.wrongHandle 0 1 (by decide)] at bad
+  contradiction
+
+theorem compiler_projection {α : Type} (sem : Translation.Semantics α)
+    (p : List α → Prop) :
+    ∃ q : List Translation.Target → Prop, ∀ t,
+      q (Translation.compile t []) ↔ p (Translation.interpret sem t) := by
+  apply (RuleKernel.factors_iff (fun t => Translation.compile t []) _).mpr
+  intro a b eq
+  have ha := Translation.preserves sem a
+  rw [eq, Translation.preserves] at ha
+  have same := congrArg List.reverse (Option.some.inj ha)
+  simp only [List.reverse_reverse] at same
+  rw [same]
+
+theorem discovery_projection (i : Nat) :
+    ∃ q : List Nat → Prop, ∀ input : Dirty.Graph × List Nat,
+      q (Dirty.discover input.1 input.2) ↔ Dirty.Reach input.1 input.2 i := by
+  apply (RuleKernel.factors_iff (fun t : Dirty.Graph × List Nat => Dirty.discover t.1 t.2) _).mpr
+  intro a b eq
+  rw [← Dirty.exactDiscovery, ← Dirty.exactDiscovery, eq]
+
+theorem invoice (a b c d e f : Int)
+    (ha : 0 ≤ a ∧ a ≤ 100) (hb : 0 ≤ b ∧ b ≤ 100)
+    (hc : 0 ≤ c ∧ c ≤ 100) (hd : 0 ≤ d ∧ d ≤ 100)
+    (he : 0 ≤ e ∧ e ≤ 100) (hf : 0 ≤ f ∧ f ≤ 100) :
+    0 ≤ a*b + c*d + e*f ∧ a*b + c*d + e*f ≤ 30000 := by
+  have h1 := Business.product a b 0 100 0 100 ha hb
+  have h2 := Business.product c d 0 100 0 100 hc hd
+  have h3 := Business.product e f 0 100 0 100 he hf
+  simp at h1 h2 h3
+  omega
+
+end NativeBridge
+
+namespace NativeBridge
+-- Distinct encodings that both satisfy Blocks give the same answer.
+theorem layout_equivalent (h a b : Layout.Index) (n x da db : Nat)
+    (ha : Layout.Blocks h a n) (hb : Layout.Blocks h b n)
+    (wa : n < 2^da) (wb : n < 2^db) :
+    Replay.search a n x da 0 0 = Replay.search b n x db 0 0 := by
+  obtain ⟨ia,pa,ma⟩ := Layout.searchCorrect h a n x da ha wa
+  obtain ⟨ib,pb,mb⟩ := Layout.searchCorrect h b n x db hb wb
+  exact Nat.le_antisymm (mb _ ia pa) (ma _ ib pb)
+
+-- A single collapsed zero class cannot answer SameValue correctly.
+theorem zero_projection_impossible {T : Type} (encode : JS.Value → T)
+    (merge : encode (.number 0) = encode (.number 0x8000000000000000)) :
+    ¬ ∃ q : T → T → Bool, ∀ x y, q (encode x) (encode y) = JS.sameValue x y := by
+  rintro ⟨q,h⟩
+  have good := h (.number 0) (.number 0)
+  have bad := h (.number 0) (.number 0x8000000000000000)
+  rw [← merge, good, JS.signedZero.1] at bad
+  exact (by decide : JS.sameValue (.number 0) (.number 0) ≠ false) bad
+
+-- A model checking only completions cannot certify cancellation.
+theorem missing_cancel_observation :
+    let ok : Ownership.Policy := ⟨true,true,true⟩
+    let bad : Ownership.Policy := ⟨true,false,true⟩
+    Ownership.deliveredCount ok true [.complete] = Ownership.deliveredCount bad true [.complete] ∧
+    Ownership.deliveredCount ok true [.cancel] ≠ Ownership.deliveredCount bad true [.cancel] := by
+  decide
+end NativeBridge

@@ -270,34 +270,39 @@ GitHub Actions 会在五个平台构建原生后端并运行原生测试，再�
 node dist/cli.js certify --project examples/certify/tsconfig.json --json
 ```
 
-`certify` 沿函数体和契约中的调用找到源码依赖，为每个函数生成 Lean 定义、翻译定理和契约证明。Lean 检查调用前提，工具逐项审计公理。首批支持纯 `bigint`、布尔值、局部绑定和赋值、分支及无环的跨文件调用。复杂定理可用 `--proofs file.json` 显式提供可信的 Lean 证明脚本，命题仍从 TS 契约生成。脚本会执行 Lean 代码，没有沙箱隔离。查看[证书设计、限制和完整示例](docs/certificates.md)。
+`certify` 沿函数体和契约中的调用找到源码依赖，为每个函数生成 Lean 定义、翻译定理和契约证明。Lean 检查调用前提，工具逐项审计公理。可验证安全整数、只读数据、受限循环和尾递归、局部别名、已结算 Promise 及串行事件。用 `--compose` 合并多入口证明。编译器可以通过 `verifyLowering` 验证有序树到栈指令的转换。复杂定理可用 `--proofs file.json` 显式提供可信的 Lean 证明脚本，命题仍从 TS 契约生成。脚本会执行 Lean 代码，没有沙箱隔离。查看[证书设计、限制和完整示例](docs/certificates.md)。
 
 这条路径中的 Lean 定理证明了规范化类型化语义核心与生成 Lean 定义一致。TypeScript AST 提取、符号绑定和 AST 到核心的映射目前仍属于可信前端，报告会明确列出该边界。
 
-## 领域验证扩展（Node API）
+## 用 defineRules 维护独立的业务规则
 
-框架、编译器或协议工具可以显式调用 `verifyExtension`。扩展负责把已解析的输入映射为 Lean 声明，列出模型假设和必须检查的定理。下例证明任意自然数计数器每次更新后都会增加。
+业务函数可以保持原样，单独用 TS 纯函数写规格，用 [defineRules](docs/rules.md) 关联实现和规则。支持函数契约、状态机归纳、标量结果等价性、受限 TSX 页面事件，以及量词和组合条件。可使用[声明式 TS](examples/rules/policy.ts) 或 [JSON](examples/rules/rules.json)。在仓库构建后执行
 
-```ts
-import { verifyExtension, type ProofExtension } from 'ts2lean'
-
-const counter: ProofExtension<number> = {
-  apiVersion: 1,
-  id: 'example.counter',
-  generate(delta) {
-    if (!Number.isSafeInteger(delta) || delta < 0) throw Error('invalid delta')
-    return {
-      model: ['Natural-number counter with a fixed increment'],
-      source: `def next (x : Nat) := x + ${delta}
-theorem grows (x : Nat) : next x > x := by unfold next; omega`,
-      obligations: [{ theorem: 'grows' }],
-    }
-  },
-}
-const report = await verifyExtension(counter, 1)
-if (report.status !== 'verified') throw Error(report.diagnostic?.message ?? report.status)
+```sh
+node dist/npm-cli.js certify --project examples/rules/tsconfig.json --rules examples/rules/policy.ts --compose
 ```
 
-把增量改为 0，`grows` 会证明失败。运行目录包含 `Extension.lean`、`report.json` 和实际执行时的 `lean.log`。用第三个参数传入 `{ command: 'emit' }` 只生成文件。无效扩展和转换错误会抛出异常，缺少工具返回 `unavailable`，Lean 未通过或公理审计失败返回 `unknown`。
+已有 `@domain`、`@length` 的源码可用 `ts2lean check --rules symbolic.json`。框架适配器可使用 `verifyModelRules` 验证所有权、依赖图、工作队列和编译结果。详见[规则及模型输入](docs/rules.md)。
 
-仅加载经过审查的扩展。扩展的 JavaScript 和生成的 Lean 都是受信任的代码，没有沙箱隔离。不要将未经检查的业务源码拼接到 Lean。宿主提供标准库、检查定理来自当前模块，并逐项审计公理。证明范围取决于扩展选择的定理和模型，输入提取的忠实性、定理覆盖范围仍由扩展作者负责。普通业务契约继续使用 `verify`。
+安装后在自己的项目运行 `npx ts2lean certify --rules rules.json`。CLI 静态读取规则声明，不执行应用代码。既有 JSDoc 仍单独检查。Lean 核验规范化语义上的规则和实际执行结果，框架映射及其调度假设需要审阅。
+
+## 领域模型（Node API）
+
+框架将业务数据转换为结构化规则，ts2lean 负责生成证明义务并调用 Lean。例如，验证一个限制为 10 项的缓存。
+
+```ts
+import { defineRules, verifyModelRules } from 'ts2lean'
+
+const cache = defineRules({
+  apiVersion: 1,
+  mode: 'model',
+  id: 'example.cache',
+  rules: [{ kind: 'capacity', id: 'bounded', limit: 10, guarded: true }],
+})
+const report = await verifyModelRules(cache)
+if (!report.rules?.ok) throw Error(JSON.stringify(report.diagnostic ?? report.rules))
+```
+
+将 `guarded` 改为 false，Lean 会核验超界见证，业务检查失败。使用 `{ command: 'emit' }` 只生成文件。运行目录包含 `rules.json`、`Extension.lean`、`report.json` 和实际执行时的 `lean.log`。
+
+此版本移除了自定义证明生成回调。原有扩展应改用声明式规则。需要复用领域定理时，可通过 `library` 显式提供经过审查的 Lean 源码、固定摘要和定理清单。Lean 代码运行没有沙箱，禁止从业务注解中拼接声明。模型输入的完整性仍由提取方负责。

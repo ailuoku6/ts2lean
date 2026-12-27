@@ -1,3 +1,4 @@
+import { selections } from './symbolic-rules.js'
 import type { Checker, Symbol, CompilerOptions } from 'typescript/unstable/sync'
 import { recurrence, summarize } from './recursion.js'
 import { stateVector, specialize } from './induction.js'
@@ -47,6 +48,7 @@ export function compile(
   // Only a leading, total length guard can narrow an array before evaluating
   // the remaining preconditions. No implicit restriction on array lengths.
   const bounds = new Set<string>()
+  const inputLimit = selections.has(target) ? 64 : 32
   const lengths = new Map<string, number>()
   const requires = tags.filter((t) => t.tag === 'requires')
   for (const tag of requires) {
@@ -63,14 +65,21 @@ export function compile(
     )
       break
     const length = Number(n.right.text)
-    if (!Number.isInteger(length) || length > 32) break
+    if (!Number.isInteger(length) || length > inputLimit) break
     if (lengths.has(n.left.expression.text)) break
     if (n.operatorToken.kind === ts.SyntaxKind.LessThanEqualsToken) bounds.add(n.left.expression.text)
     lengths.set(n.left.expression.text, length)
   }
-  const { vars, env, domain: inputDomain } = inputs(fn, checker, lengths, bounds)
+  const { vars, env, domain: inputDomain } = inputs(fn, checker, lengths, bounds, inputLimit)
   const frame = kind === 'business' ? frames(fn, env, vars, tags) : undefined
-  const domain = and(inputDomain, frame?.domain ?? yes)
+  let domain = and(inputDomain, frame?.domain ?? yes)
+  const range = selections.get(target)?.domain
+  if (range) {
+    need(!tags.some((t) => t.tag === 'initial'), fn, 'Use explicit state guards for induction')
+    for (const [i, v] of vars.entries())
+      if (v.kind === 'number')
+        domain = and(domain, ['<=', int(range[0]), ['var', i]], ['<=', ['var', i], int(range[1])])
+  }
   const asyncTarget = !!fn.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword)
   const promises = asyncTarget || [...env.values()].some((v) => v.kind === 'promise')
   need(

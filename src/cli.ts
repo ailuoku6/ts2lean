@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util'
 import { resolve, join } from 'node:path'
+import { readRules } from './rule-file.js'
 import { mkdir, cp, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { Options, SafetyCheck } from './public-types.js'
@@ -12,7 +13,10 @@ const help =
   [
     'ts2lean [--project tsconfig.json] [--file src/price.ts] [--json]   Check the current project',
     'ts2lean check [--project tsconfig.json] [--file src/price.ts] [--json]',
-    'ts2lean certify [--file src/math.ts] [--proofs trusted.json]   Check translations and contracts',
+    'ts2lean check --rules symbolic.json    Select annotated declarations with local domains and lengths',
+    'ts2lean certify [--file src/math.ts] [--proofs trusted.json] [--compose]   Check translations and contracts',
+    'ts2lean certify --rules rules.json [--compose]   Check JSON or declarative .ts rule sets (repeatable)',
+    'ts2lean certify [--induct transition=initializer] [--resource acquire=release]',
     'ts2lean safety [--check nullSafety,resourceLifecycle] [same options]',
     'ts2lean safety --check heapReachability --target-object input',
     'ts2lean safety --check capacity --max-live N [--resource acquire=release]',
@@ -38,6 +42,8 @@ try {
     allowPositionals: true,
     options: {
       proofs: { type: 'string' },
+      rules: { type: 'string', multiple: true },
+      compose: { type: 'boolean' },
       project: { type: 'string', short: 'p' },
       file: { type: 'string', multiple: true },
       out: { type: 'string' },
@@ -55,6 +61,10 @@ try {
       version: { type: 'boolean', short: 'v' },
     },
   })
+  if (v.rules && command && command !== 'certify' && command !== 'check')
+    throw Error('--rules requires certify or check')
+  if (command === 'check' && v.rules && (v.rules.length !== 1 || !v.rules[0].endsWith('.json')))
+    throw Error('check expects one symbolic JSON manifest')
   if (extra.length || (action && command !== 'skill')) throw Error('Unexpected positional arguments')
   if (v.version) console.log(version)
   else if (v.help || command === 'help') console.log(help)
@@ -100,10 +110,13 @@ try {
       resources: resources && Object.fromEntries(resources),
       unroll: v.unroll === undefined ? undefined : Number(v.unroll),
       induct: induction && Object.fromEntries(induction),
-      command: (command ?? 'check') as Options['command'],
+      rules: command === 'check' ? undefined : v.rules && (await Promise.all(v.rules.map(readRules))),
+      symbolic: command === 'check' && v.rules ? JSON.parse(await readFile(v.rules[0], 'utf8')) : undefined,
+      command: (command ?? (v.rules ? 'certify' : 'check')) as Options['command'],
       files: v.file,
       project: v.project,
       proofFile: v.proofs,
+      compose: v.compose,
       out: v.out,
       lean: v.lean,
       checks: v.check?.split(',') as SafetyCheck[] | undefined,

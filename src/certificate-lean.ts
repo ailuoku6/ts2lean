@@ -1,11 +1,56 @@
+import type { Policy } from './rule-ir.js'
+import { typeOf, range, project, witness as sample } from './certificate-data.js'
 import type { Definition, Term } from './certify.js'
 
+const trace = (t: Extract<Term, { kind: 'region' }>) =>
+  '[' + t.ops.map((op) => '.' + op.join(' ')).join(',') + ']'
 // Two renderings. The source term retains strict argument evaluation and
 // checked calls. No result is taken from the target when interpreting a call.
 function source(t: Term): string {
   switch (t.kind) {
+    case 'region':
+      return '(.check (ownership ' + trace(t) + ') ' + source(t.body) + ')'
+    case 'domain':
+      return '(.val (decide (' + t.predicates.join(' ∧ ') + ')))'
+    case 'array':
+    case 'record': {
+      const refs = t.values.map((_, i) => 'p' + i)
+      const packed =
+        t.kind === 'record' ? '(' + refs.concat('()').join(',') + ')' : '[' + refs.join(',') + ']'
+      return t.values.reduceRight(
+        (body, a, i) =>
+          '(.bind ' + source(a) + ' (fun (p' + i + ' : ' + typeOf(a.sort) + ') => ' + body + '))',
+        '(.val ' + packed + ')',
+      )
+    }
+    case 'field':
+      return '(.bind ' + source(t.a) + ' (fun obj => .val obj' + project(t.i) + '))'
+    case 'length':
+      return '(.bind ' + source(t.a) + ' (fun xs => .val (Int.ofNat xs.length)))'
+    case 'read':
+      return (
+        '(.bind ' +
+        source(t.a) +
+        ' (fun xs => .bind ' +
+        source(t.index) +
+        ' (fun idx => .check (decide (0 ≤ idx ∧ idx < Int.ofNat xs.length)) (.val (xs[idx.toNat]?.getD ' +
+        sample(t.sort, 0) +
+        ')))))'
+      )
+    case 'settle':
+      return (
+        '(.bind ' +
+        source(t.a) +
+        ' (fun settled => tsAwait settled (fun ' +
+        t.name +
+        ' => ' +
+        source(t.yes) +
+        ') ' +
+        source(t.no) +
+        '))'
+      )
     case 'literal':
-      return `(.val (${t.text} : ${t.sort}))`
+      return `(.val (${t.text} : ${typeOf(t.sort)}))`
     case 'variable':
       return `(.val ${t.text})`
     case 'binary': {
@@ -24,16 +69,19 @@ function source(t: Term): string {
         '>=': 'ge',
         '===': t.a.sort === 'Bool' ? 'iffB' : 'eq',
       }
-      return `(.bin .${op[t.op]} ${a} ${b})`
+      const result = `(.bin .${op[t.op]} ${a} ${b})`
+      if (t.sort !== 'Number') return result
+      const exact = t.op === '/' ? 'Int.tmod left right = 0 ∧ ' : ''
+      return `(.bind ${a} (fun left => .bind ${b} (fun right => .bind (.bin .${op[t.op]} (.val left) (.val right)) (fun z => .check (decide (${exact}${range('z')})) (.val z)))))`
     }
     case 'if':
       return `(.branch ${source(t.test)} ${source(t.yes)} ${source(t.no)})`
     case 'let':
-      return `(.bind ${source(t.arg)} (fun (${t.name} : ${t.arg.sort}) => ${source(t.body)}))`
+      return `(.bind ${source(t.arg)} (fun (${t.name} : ${typeOf(t.arg.sort)}) => ${source(t.body)}))`
     case 'call': {
       const refs = t.args.map((_, i) => 'a' + i).join(' ')
       return t.args.reduceRight(
-        (s, arg, i) => `(.bind ${source(arg)} (fun (a${i} : ${arg.sort}) => ${s}))`,
+        (s, arg, i) => `(.bind ${source(arg)} (fun (a${i} : ${typeOf(arg.sort)}) => ${s}))`,
         `(${t.callee}_call ${refs})`,
       )
     }
@@ -42,6 +90,32 @@ function source(t: Term): string {
 
 function native(t: Term): string {
   switch (t.kind) {
+    case 'region':
+      return native(t.body)
+    case 'domain':
+      return '(decide (' + t.predicates.join(' ∧ ') + '))'
+    case 'array':
+      return '[' + t.values.map(native).join(',') + ']'
+    case 'record':
+      return '(' + t.values.map(native).concat('()').join(',') + ')'
+    case 'field':
+      return '(' + native(t.a) + ')' + project(t.i)
+    case 'length':
+      return '(Int.ofNat (' + native(t.a) + ').length)'
+    case 'read':
+      return '((' + native(t.a) + ')[(' + native(t.index) + ').toNat]?.getD ' + sample(t.sort, 0) + ')'
+    case 'settle':
+      return (
+        '(match ' +
+        native(t.a) +
+        ' with | some ' +
+        t.name +
+        ' => ' +
+        native(t.yes) +
+        ' | none => ' +
+        native(t.no) +
+        ')'
+      )
     case 'literal':
       return t.sort === 'Bool' ? t.text : `(${t.text} : Int)`
     case 'variable':
@@ -85,6 +159,18 @@ function native(t: Term): string {
 function facts(term: Term, program: Definition[], out: string[], lets = ''): void {
   const go = (t: Term) => facts(t, program, out, lets)
   switch (term.kind) {
+    case 'record':
+    case 'array':
+      term.values.forEach(go)
+      break
+    case 'read':
+      go(term.index)
+      go(term.a)
+      break
+    case 'field':
+    case 'length':
+      go(term.a)
+      break
     case 'let':
       go(term.arg)
       facts(term.body, program, out, lets + `let ${term.name} := ${native(term.arg)}; `)
@@ -110,6 +196,37 @@ function facts(term: Term, program: Definition[], out: string[], lets = ''): voi
   }
 }
 
+// Only generated binders, checked terms and fixed constructors enter Lean.
+function policyTree(p: Policy, ty: string): string {
+  const leaf = (t: Term) => '(fun (result : ' + ty + ') => ' + source(t) + ')'
+  switch (p.kind) {
+    case 'test':
+      return '(.test ' + leaf(p.atom) + ')'
+    case 'all':
+    case 'any':
+      return p.items
+        .map((x) => policyTree(x, ty))
+        .reduceRight(
+          (right, left) => '(.' + (p.kind === 'all' ? 'both' : 'either') + ' ' + left + ' ' + right + ')',
+        )
+    case 'when':
+      return '(.guarded ' + leaf(p.guard) + ' ' + policyTree(p.then, ty) + ')'
+    case 'forall':
+    case 'exists':
+      return (
+        '(.' +
+        (p.kind === 'forall' ? 'every' : 'witness') +
+        ' (fun (' +
+        p.name +
+        ' : ' +
+        p.type +
+        ') => ' +
+        policyTree(p.body, ty) +
+        '))'
+      )
+  }
+}
+
 export function generateProofs(program: Definition[], proofs: Map<string, string>) {
   const declarations = [
     'open TsCert',
@@ -124,15 +241,15 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
     )
     theoremNames.push(name)
   }
-  const rules = ['safe', 'value', 'Op.ready', 'Op.apply']
+  const rules = ['safe', 'value', 'Op.ready', 'Op.apply', 'tsAwait']
   const summaries: string[] = []
   const functions: string[] = []
   for (const d of program) {
     // Printed Lean is tied to the exact input snapshot used for this definition.
     declarations.push('-- ' + d.id + ' source SHA-256 ' + d.sha256)
     const f = d.id,
-      ty = d.body.sort
-    const bind = d.args.map((a, i) => `(x${i} : ${a})`).join(' ')
+      ty = typeOf(d.body.sort)
+    const bind = d.args.map((a, i) => `(x${i} : ${typeOf(a)})`).join(' ')
     const args = d.args.map((_, i) => 'x' + i).join(' ')
     const pre = `(${f}_pre ${args})`,
       src = `(${f}_src ${args})`,
@@ -140,15 +257,20 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
     const hp = `(h : ${pre} = true)`
     const define = (name: string, t: Term, extra = '') => {
       declarations.push(
-        `def ${name}_src ${bind} ${extra} : Expr ${t.sort} := ${source(t)}`,
-        `def ${name} ${bind} ${extra} : ${t.sort} := ${native(t)}`,
+        `def ${name}_src ${bind} ${extra} : Expr ${typeOf(t.sort)} := ${source(t)}`,
+        `def ${name} ${bind} ${extra} : ${typeOf(t.sort)} := ${native(t)}`,
       )
     }
     define(f + '_pre', d.pre)
-    define(f, d.body)
+    if (!d.iteration) define(f, d.body)
     d.posts.forEach((post, i) => define(f + '_post' + i, post.term, `(result : ${ty})`))
+    const cases = d.args
+      .map((s, i) => (typeof s === 'object' && 'promise' in s ? 'cases x' + i : undefined))
+      .filter(Boolean)
+      .join(' <;> ')
+    const hints: string[] = []
     const auto = (terms: Term[], defs: string[], script?: string) => {
-      const lines: string[] = []
+      const lines: string[] = [...hints]
       for (const t of terms) facts(t, program, lines)
       if (script)
         return [...lines, 'simp only [' + [...defs, ...summaries].join(', ') + '] at *', script].join('\n')
@@ -159,7 +281,14 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
       const expand = functions.length
         ? `\n| (simp [${[simp, ...functions].join(', ')}] at * <;> (${finish}))`
         : ''
-      return [...lines, `first\n| (simp [${simp}] at * <;> (${finish}))${expand}`].filter(Boolean).join('\n')
+      return [
+        ...lines,
+        cases
+          ? cases + ' <;> (simp [' + simp + '] at * <;> (' + finish + '))'
+          : `first\n| (simp [${simp}] at * <;> (${finish}))${expand}`,
+      ]
+        .filter(Boolean)
+        .join('\n')
     }
     const preSrc = `(${f}_pre_src ${args})`
     theorem(f + '_pre_safe', `${bind} : safe ${preSrc}`, auto([d.pre], [f + '_pre_src']))
@@ -169,19 +298,78 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
       `exact link _ _ (${f}_pre_safe ${args}) rfl`,
     )
     if (d.args.length) {
-      const witness = (i: number) =>
-        d.args.map((a) => (a === 'Int' ? String(i) : i ? 'true' : 'false')).join(', ')
+      const witness = (i: number) => d.args.map((a) => sample(a, i)).join(', ')
       theorem(
         f + '_feasible',
         `: ∃ ${bind}, ${pre} = true`,
         `first\n| exact ⟨${witness(0)}, by decide⟩\n| exact ⟨${witness(1)}, by decide⟩\n| (simp [${[f + '_pre', ...functions].join(', ')}] <;> first | omega | grind)`,
       )
     } else theorem(f + '_feasible', `: ${pre} = true`, 'decide')
-    theorem(f + '_safe', `${bind} ${hp} : safe ${src}`, auto([d.body], [f + '_src', f + '_pre']))
+    for (const [i, b] of (d.products ?? []).entries()) {
+      const name = f + '_bounds' + i
+      const range = (idx: number) => `(${b.min} ≤ x${idx} ∧ x${idx} ≤ ${b.max})`
+      theorem(
+        name,
+        `${bind} ${hp} : ${range(b.left)} ∧ ${range(b.right)}`,
+        auto([d.pre], [f + '_pre', ...functions]),
+      )
+      hints.push(
+        `have product${i} := RuleCert.product_range x${b.left} x${b.right} (${b.min}) (${b.max}) (${name} ${args} h).1 (${name} ${args} h).2`,
+      )
+    }
+    if (d.iteration) {
+      const it = d.iteration
+      const wrap = (t: Term) => '(fun (state : Int) => ' + source(t) + ')'
+      const start = source(it.start),
+        guard = wrap(it.guard),
+        step = wrap(it.step),
+        exit = wrap(it.exit)
+      const rank = '(fun (state : Int) => (' + native(it.rank) + ').toNat)'
+      const domain = it.start.sort === 'Number' ? range('state') + ' ∧ ' : ''
+      const inv =
+        '(fun (state : Int) => ' +
+        domain +
+        'safe ' +
+        source(it.inv) +
+        ' ∧ value ' +
+        source(it.inv) +
+        ' = true ∧ safe ' +
+        source(it.rank) +
+        ')'
+      declarations.push(
+        `def ${f}_src ${bind} : Expr ${ty} := .bind ${start} (fun state => iterateE ${guard} ${step} ${exit} (${rank} state) state)`,
+        `def ${f} ${bind} : ${ty} := ${native(d.body)}`,
+      )
+      theorem(
+        f + '_iteration',
+        `${bind} ${hp} : run ${src} = some ${fn}`,
+        `have hs : safe ${start} := by
+  ${auto([it.start], [f + '_pre']).replaceAll('\n', '\n  ')}
+unfold ${f}_src
+rw [run, link _ _ hs rfl, Option.bind_some]
+apply iterate_correct ${guard} ${step} ${exit} ${inv} ${rank} ${fn}
+all_goals intros <;> simp [${[f, f + '_pre', ...rules, ...functions, ...summaries].join(', ')}] at * <;> first | rfl | omega | grind`,
+      )
+    }
+    if (d.body.kind === 'region') {
+      theorem(f + '_ownership', ': ownership ' + trace(d.body) + ' = true', 'decide')
+      rules.push(f + '_ownership')
+    }
+    theorem(
+      f + '_safe',
+      `${bind} ${hp} : safe ${src}`,
+      d.iteration
+        ? `exact ((compile_correct _ _).mp (${f}_iteration ${args} h)).1`
+        : auto([d.body], [f + '_src', f + '_pre']),
+    )
     theorem(
       f + '_translation',
       `${bind} ${hp} : run ${src} = some ${fn}`,
-      `exact link _ _ (${f}_safe ${args} h) rfl`,
+      d.iteration
+        ? `exact ${f}_iteration ${args} h`
+        : cases
+          ? `apply link _ _ (${f}_safe ${args} h)\n${cases} <;> rfl`
+          : `exact link _ _ (${f}_safe ${args} h) rfl`,
     )
     d.posts.forEach(({ term }, i) => {
       const name = f + '_post' + i
@@ -208,13 +396,104 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
       )
       summaries.push(name)
     })
+    if (d.policy) {
+      const policy = '(' + f + '_policy ' + args + ')'
+      declarations.push(
+        'def ' +
+          f +
+          '_policy ' +
+          bind +
+          ' : RuleKernel.Rule (' +
+          ty +
+          ' → Expr Bool) := ' +
+          policyTree(d.policy, ty),
+      )
+      theorem(
+        f + '_vc',
+        bind +
+          ' ' +
+          hp +
+          ' : RuleKernel.VC RuleCert.backend (RuleKernel.lower (fun p => p ' +
+          fn +
+          ') ' +
+          policy +
+          ')',
+        auto(
+          [],
+          [
+            f + '_policy',
+            'RuleKernel.lower',
+            'RuleKernel.VC',
+            'RuleCert.backend',
+            f + '_pre',
+            f,
+            ...functions,
+          ],
+        ),
+      )
+      theorem(
+        f + '_checked',
+        bind + ' : RuleCert.Checked ' + preSrc + ' ' + src + ' ' + policy,
+        'exact RuleCert.checked (' +
+          f +
+          '_pre_link ' +
+          args +
+          ') (' +
+          f +
+          '_translation ' +
+          args +
+          ') (' +
+          f +
+          '_vc ' +
+          args +
+          ')',
+      )
+    }
+    if (d.seed) {
+      const st = typeOf(d.args[0]),
+        ev = typeOf(d.args[1])
+      const pred = `(fun (s : ${st}) => ∀ e : ${ev}, ${f}_pre s e = true)`
+      const init = native(d.seed)
+      const solve = `simp [${[f, f + '_pre', ...functions, ...rules, ...summaries].join(', ')}] at * <;> first | rfl | omega | grind`
+      theorem(
+        f + '_initial',
+        `: run ${source(d.seed)} = some ${init} ∧ ${pred} ${init}`,
+        `constructor
+· apply link _ _ _ rfl
+  ${solve}
+· intro e
+  ${solve}`,
+      )
+      theorem(
+        f + '_invariant',
+        `(events : List ${ev}) : replay ${f}_src ${init} events = some (events.foldl ${f} ${init}) ∧ ${pred} (events.foldl ${f} ${init})`,
+        `apply replay_correct ${f}_src ${f} ${pred} _ _ _ ${f}_initial.2
+intro s e h
+constructor
+· exact ${f}_translation s e (h e)
+· intro next
+  have prior := h e
+  ${solve}`,
+      )
+      if (d.policy) {
+        declarations.push(
+          `def ${f}_history : Prop := ∀ events : List ${ev}, replay ${f}_src ${init} events = some (events.foldl ${f} ${init}) ∧ ${pred} (events.foldl ${f} ${init})`,
+        )
+        theorem(f + '_history_ok', ': ' + f + '_history', 'exact ' + f + '_invariant')
+      }
+    }
+    if (d.iteration) continue
     declarations.push(`def ${f}_call ${bind} : Expr ${ty} := .bind ${preSrc} (fun ok => .check ok ${src})`)
     theorem(
       f + '_call_safe',
       `${bind} : safe (${f}_call ${args}) ↔ ${pre} = true`,
       `simp only [${f}_call, safe]\nchange (safe ${preSrc} ∧ ${pre} = true ∧ safe ${src}) ↔ _\nexact ⟨fun h => h.2.1, fun h => ⟨${f}_pre_safe ${args}, h, ${f}_safe ${args} h⟩⟩`,
     )
-    theorem(f + '_call_value', `${bind} : value (${f}_call ${args}) = ${fn}`, 'rfl')
+    theorem(
+      f + '_call_value',
+      `${bind} : value (${f}_call ${args}) = ${fn}`,
+      cases ? cases + ' <;> rfl' : 'rfl',
+    )
     rules.push(f + '_call_safe', f + '_call_value')
     summaries.push(f + '_pre')
     functions.push(f)

@@ -1,7 +1,11 @@
+import { normalize, selections } from './symbolic-rules.js'
 import type { Options, Diagnostic, Source } from './public-types.js'
 import type { Target, Tag } from './types.js'
 import type { Checker, CompilerOptions } from 'typescript/unstable/sync'
+import type { RuleRef } from './rules.js'
 interface ProjectContext {
+  resolveRule: (ref: RuleRef) => Target | undefined
+  ruleSources: Map<string, ts.SourceFile>
   certified: Map<string, Target>
   targets: Target[]
   lemmas: Map<string, Target>
@@ -13,7 +17,7 @@ interface ProjectContext {
 import * as ts from 'typescript/unstable/ast'
 import { API, SymbolFlags } from 'typescript/unstable/sync'
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { resolve, dirname } from 'node:path'
 
 export const abs = (file: string) => resolve(file).replaceAll('\\', '/')
 export function at(node: ts.Node) {
@@ -114,6 +118,7 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
         code: 'STRICT_NULL_CHECKS',
         message: 'Enable strictNullChecks to retain nullable input types',
       })
+    const ruleSources = new Map<string, ts.SourceFile>()
     const selected = new Set((options.files ?? []).map(abs))
     const targets: Target[] = [],
       overlay = new Map<string, string>(),
@@ -131,6 +136,7 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
       if (/\.d\.[cm]?ts$/.test(file)) continue
       const sf = program.getSourceFile(file)
       if (!sf || sf.isDeclarationFile) continue
+      if (options.symbolic && !program.isSourceFileFromExternalLibrary(sf)) ruleSources.set(file, sf)
       const include =
         (!selected.size || selected.has(file)) &&
         !file.includes('/node_modules/') &&
@@ -142,6 +148,17 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
         if (inline.has(fn)) return
         const tags = tagsOf(fn).filter((t) => known.includes(t.tag))
         const top = ts.isFunctionDeclaration(fn) && fn.parent === sf && fn.body && fn.name
+        if (
+          options.symbolic &&
+          include &&
+          tags.length &&
+          !tags.some((t) => t.tag === 'lemma') &&
+          (!top ||
+            !options.symbolic.rules.some(
+              (r) => abs(resolve(dirname(config), r.file)) === file && r.name === top.text,
+            ))
+        )
+          return
         // Never discard annotations on an imported dependency. Only truly
         // contract-free helpers may omit a business theorem.
         if (certifying && top && !tags.length)
@@ -154,6 +171,13 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
             name: 'name' in fn && fn.name ? (fn.name as ts.Node).getText(sf) : '@' + fn.pos,
             source: at(fn),
           }
+          if (options.symbolic && top && ts.isFunctionDeclaration(fn)) {
+            const matched = options.symbolic.rules.filter(
+              (r) => abs(resolve(dirname(config), r.file)) === file && r.name === top.text,
+            )
+            if (matched.length > 1) throw Error('Duplicate symbolic target ' + top.text)
+            if (matched.length) normalize(target, fn, matched[0], checker)
+          }
           if (top && certifying) certified.set(keyOf(fn), target)
           targets.push(target)
           if (include) active.push(target)
@@ -165,8 +189,8 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
           else if (tags.length) {
             // A virtual copy supplies TS7's parser, contextual return type and symbol resolution.
             // The original TS program remains the source of all project diagnostics.
-            if (include && requested.has(target.name)) {
-              const init = requested.get(target.name)!
+            const init = selections.get(target)?.rule.initial ?? requested.get(target.name)
+            if (include && init !== undefined) {
               tags.push({ tag: 'initial', text: init + '()', node: tags[0].node })
             }
             const names: string[] = []
@@ -228,7 +252,9 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
                   : tag.tag === 'initial'
                     ? stateType
                     : tag.tag === 'decreases'
-                      ? 'bigint'
+                      ? certifying
+                        ? 'bigint | number'
+                        : 'bigint'
                       : 'boolean'
               const extra = Object.entries(intrinsicTypes).filter(
                 ([key]) =>
@@ -265,6 +291,13 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
       }
       for (const st of sf.statements) visit(st)
       if (text !== sf.text) overlay.set(file, text)
+    }
+    for (const rule of options.symbolic?.rules ?? []) {
+      if (active.filter((t) => selections.get(t)?.rule === rule).length !== 1)
+        diagnostics.push({
+          code: 'RULE_TARGET',
+          message: 'Expected exactly one selected declaration for ' + rule.id,
+        })
     }
     for (const name of requested.keys()) {
       if (active.filter((t) => t.name === name).length !== 1)
@@ -322,7 +355,39 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
         }
       }
     }
-    return run({ targets: active, certified, lemmas, checker, diagnostics, compilerOptions, config })
+
+    function resolveRule(ref: RuleRef) {
+      const sf = program.getSourceFile(abs(resolve(dirname(config), ref.file)))
+      if (!sf || sf.isDeclarationFile) return
+      ruleSources.set(sf.fileName, sf)
+      const module = checker.getSymbolAtLocation(sf)
+      if (!module) return
+      let sym = checker.getExportsOfModule(module).find((s) => s.name === ref.export)
+      const aliases = new Set<number>()
+      while (sym && sym.flags & SymbolFlags.Alias) {
+        if (aliases.has(sym.id)) return
+        aliases.add(sym.id)
+        for (const declaration of sym.declarations) {
+          const file = declaration.resolve()?.getSourceFile()
+          if (file) ruleSources.set(file.fileName, file)
+        }
+        sym = checker.getImmediateAliasedSymbol(sym)
+      }
+      const decl = sym?.valueDeclaration?.resolve()
+      if (!decl || sym!.declarations.length !== 1) return
+      return certified.get(keyOf(decl))
+    }
+    return run({
+      resolveRule,
+      ruleSources,
+      targets: active,
+      certified,
+      lemmas,
+      checker,
+      diagnostics,
+      compilerOptions,
+      config,
+    })
   } finally {
     virtual?.close()
     api.close()

@@ -138,11 +138,12 @@ export function inputs(
   checker: Checker,
   lengths: Map<string, number>,
   bounds: Set<string>,
+  inputLimit = 32,
 ) {
   const vars: Variable[] = [],
     domains: IR[] = []
   function variable(name: string, kind: string, values?: number[]): IR {
-    need(vars.length < 32, fn, 'Too many symbolic inputs')
+    need(vars.length < inputLimit, fn, 'Too many symbolic inputs')
     const x: IR = ['var', vars.length]
     vars.push({ name, kind, values })
     if (values) domains.push(values.map((v) => eq(x, int(v))).reduce(or))
@@ -260,12 +261,12 @@ export function inputs(
           need(
             types.length === 1 && tag === zero,
             n,
-            'Non-null arrays require a leading @requires ' + name + '.length === N or <= N (0..32)',
+            'Non-null arrays require a leading @requires ' + name + '.length === N or <= N',
             'UNSUPPORTED_TYPE',
           )
         }
         const size = tuple ? types.length : length!
-        need(size <= 32, n, 'At most 32 array elements')
+        need(size <= inputLimit, n, 'At most ' + inputLimit + ' array elements')
         return {
           kind: 'array',
           size:

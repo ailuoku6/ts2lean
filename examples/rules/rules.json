@@ -1,0 +1,31 @@
+{
+  "apiVersion": 1,
+  "id": "shop",
+  "rules": [
+    {
+      "kind": "contract",
+      "id": "stock",
+      "target": { "file": "orders.ts", "export": "remaining" },
+      "requires": { "file": "spec.ts", "export": "valid" },
+      "ensures": [
+        { "file": "spec.ts", "export": "nonnegative" },
+        { "file": "spec.ts", "export": "exact" }
+      ]
+    },
+    {
+      "kind": "machine",
+      "id": "counter",
+      "init": { "file": "orders.ts", "export": "empty" },
+      "step": { "file": "orders.ts", "export": "step" },
+      "invariant": { "file": "spec.ts", "export": "invariant" },
+      "stepEnsures": [{ "file": "spec.ts", "export": "reset" }]
+    },
+    {
+      "kind": "equivalent",
+      "id": "refactor",
+      "requires": { "file": "spec.ts", "export": "valid" },
+      "source": { "file": "spec.ts", "export": "reference" },
+      "target": { "file": "orders.ts", "export": "remaining" }
+    }
+  ]
+}

@@ -1,5 +1,19 @@
-export { verifyExtension } from './extension.js'
-export type { ExtensionUnit, ExtensionReport, ExtensionOptions, ProofExtension } from './extension.js'
+export {
+  verifyModelRules,
+  type ModelRules,
+  type ModelRule,
+  type LifetimeEvent,
+  type TrustedLibrary,
+} from './model-rules.js'
+export type { SymbolicRule, SymbolicRules } from './symbolic-types.js'
+import { symbolicRules } from './symbolic-types.js'
+import { selections } from './symbolic-rules.js'
+export * from './rules.js'
+export { readRules } from './rule-file.js'
+import { defineRules, type RuleRef, type RuleSet } from './rules.js'
+import type { BoundRule } from './rule-ir.js'
+import type { Target } from './types.js'
+export type { ExtensionReport, ExtensionOptions } from './extension.js'
 import type { Options, Proof, Report } from './public-types.js'
 import type { Kind, Model } from './types.js'
 export type * from './public-types.js'
@@ -8,7 +22,8 @@ import path from 'node:path'
 import { readFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { at, withProject, Failure } from './project.js'
 import { deduce, type Deduction } from './deduction.js'
-import { certify, sha256 } from './certify.js'
+import { compose } from './composition.js'
+import { certify, sha256, type Certified } from './certify.js'
 import { compile } from './compiler.js'
 import { inspectLean, leanToolchain, prove } from './lean.js'
 
@@ -21,7 +36,28 @@ export const doctor = async (lean = process.env.TS2LEAN_LEAN || 'lean') => ({
   ...(await inspectLean(lean)),
 })
 export async function verify(options: Options = {}): Promise<Report> {
-  const command = options.command ?? 'check'
+  const command = options.command ?? (options.rules !== undefined ? 'certify' : 'check')
+  if (options.symbolic !== undefined) {
+    if (command !== 'check' || options.rules || options.induct || options.unroll !== undefined)
+      throw Error('Use symbolic rules with check and declaration-local bounds')
+    options = { ...options, symbolic: symbolicRules(options.symbolic) }
+  }
+  const sets: RuleSet[] = []
+  if (options.rules !== undefined) {
+    if (command !== 'certify') throw Error('Use rules with certify')
+    if (options.proofFile || options.induct)
+      throw Error('Use declarative rules separately from proof scripts and --induct')
+    const input: readonly RuleSet[] = Array.isArray(options.rules)
+      ? options.rules
+      : [options.rules as RuleSet]
+    if (!input.length) throw Error('Empty rule set list')
+    for (const raw of input) {
+      if (raw && 'mode' in raw) throw Error('Use verify({symbolic}) or verifyModelRules for this mode')
+      const set = defineRules(raw)
+      if (sets.some((x) => x.id === set.id)) throw Error('Duplicate rule set ' + set.id)
+      sets.push(set)
+    }
+  }
   const lean = options.lean ?? (process.env.TS2LEAN_LEAN || 'lean')
   if (
     options.unroll !== undefined &&
@@ -42,9 +78,9 @@ export async function verify(options: Options = {}): Promise<Report> {
     throw Error('Timeout must be 1..600000 ms')
   if (!['check', 'safety', 'emit', 'certify'].includes(command)) throw Error('Unknown verification command')
   if (command !== 'safety' && options.checks) throw Error('--check is only valid with safety')
+  if (options.compose && command !== 'certify') throw Error('Use --compose with certify')
   const scripts = new Map<string, string>()
-  if (command === 'certify' && (options.induct || options.unroll !== undefined))
-    throw Error('certify does not use --induct or --unroll')
+  if (command === 'certify' && options.unroll !== undefined) throw Error('certify does not use --unroll')
   if (options.proofFile !== undefined) {
     if (command !== 'certify') throw Error('--proofs requires certify')
     const file = JSON.parse(await readFile(options.proofFile, 'utf8'))
@@ -78,7 +114,7 @@ export async function verify(options: Options = {}): Promise<Report> {
   if (options.resources) {
     const names = Object.entries(options.resources).flat()
     if (
-      command !== 'safety' ||
+      (command !== 'safety' && command !== 'certify') ||
       new Set(names).size !== names.length ||
       names.some(
         (x) =>
@@ -87,7 +123,7 @@ export async function verify(options: Options = {}): Promise<Report> {
           ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'].includes(x),
       )
     )
-      throw Error('Select distinct external acquisition and release functions with safety')
+      throw Error('Select distinct external acquisition and release functions with safety or certify')
   }
   if (
     !kinds.length ||
@@ -123,16 +159,55 @@ export async function verify(options: Options = {}): Promise<Report> {
       emitted: 0,
     },
   }
+  const snapshots = new Map<string, string>()
   withProject(
     { ...options, command },
-    ({ targets, checker, diagnostics, config, compilerOptions, lemmas, certified }) => {
+    ({
+      resolveRule,
+      ruleSources,
+      targets,
+      checker,
+      diagnostics,
+      config,
+      compilerOptions,
+      lemmas,
+      certified,
+    }) => {
       report.project = config
       report.compilerOptions = {
         strictNullChecks: compilerOptions.strictNullChecks ?? compilerOptions.strict ?? true,
         skipLibCheck: !!compilerOptions.skipLibCheck,
       }
       report.diagnostics.push(...diagnostics)
-      for (const t of targets)
+      const entries: { t: Target; binding?: BoundRule; extension?: string }[] = targets.map((t) => ({ t }))
+      for (const set of sets)
+        for (const rule of set.rules) {
+          const ref = rule.kind === 'machine' ? rule.step : rule.target
+          const t = resolveRule(ref)
+          const file = path.resolve(path.dirname(config), ref.file)
+          if (!t || (options.files?.length && !options.files.some((x) => path.resolve(x) === file))) {
+            report.diagnostics.push({
+              code: 'RULE_TARGET',
+              file,
+              message: set.id + '/' + rule.id + ': missing, overloaded or unselected target ' + ref.export,
+            })
+            continue
+          }
+          // A selected re-export still carries its implementation's own obligations.
+          if (t.tags.length && !entries.some((e) => e.t === t && !e.binding)) entries.push({ t })
+          const resolve = (ref: RuleRef) => {
+            const d = resolveRule(ref)
+            if (!d)
+              throw new Failure(
+                t.fn,
+                'INVALID_CONTRACT',
+                'Cannot resolve rule export ' + ref.file + '#' + ref.export,
+              )
+            return d
+          }
+          entries.push({ t, binding: { rule, resolve, mappings: set.mappings }, extension: set.id })
+        }
+      for (const { t, binding, extension } of entries)
         for (const kind of kinds) {
           const p: Proof = {
             status: 'unknown',
@@ -146,6 +221,30 @@ export async function verify(options: Options = {}): Promise<Report> {
             source: t.source,
             assumptions: t.tags.filter((t) => t.tag === 'requires').map((t) => t.text),
             claims: kind === 'business' ? t.tags.filter((t) => t.tag === 'prove').map((t) => t.text) : [kind],
+          }
+          const selection = selections.get(t)
+          if (selection) {
+            const { rule, domain, unroll } = selection
+            p.symbolic = { extension: options.symbolic!.id, id: rule.id, domain, unroll }
+            if (domain) p.assumptions.unshift('@domain ' + domain.join(' '))
+          }
+          if (binding) {
+            const rule = binding.rule
+            p.id += ':' + extension + '/' + rule.id
+            p.rule = {
+              extension: extension!,
+              declaration: rule,
+              sha256: sha256(JSON.stringify({ rule, mappings: binding.mappings })),
+              scope: 'normalized',
+            }
+            const pre =
+              rule.kind === 'machine'
+                ? rule.invariant
+                : rule.kind === 'pageInvariant'
+                  ? rule.predicate
+                  : rule.requires
+            p.assumptions = pre ? [pre.file + '#' + pre.export] : []
+            p.claims = [JSON.stringify(rule)]
           }
           if (kind === 'business') {
             const contracts = t.tags
@@ -163,15 +262,25 @@ export async function verify(options: Options = {}): Promise<Report> {
           try {
             const ir =
               command === 'certify'
-                ? certify(t, checker, certified, config, scripts)
-                : ((kind === 'business' ? deduce(t, checker, lemmas) : undefined) ??
-                  compile(t, checker, kind, options.unroll, options, compilerOptions))
+                ? certify(t, checker, certified, config, scripts, options.resources, binding)
+                : ((kind === 'business' && !selection ? deduce(t, checker, lemmas) : undefined) ??
+                  compile(t, checker, kind, selection?.unroll ?? options.unroll, options, compilerOptions))
             p.model = [...new Set(ir.models)]
             p.inputs = ir.vars
             if ('dependencies' in ir) p.dependencies = ir.dependencies
             if ('induction' in ir && ir.induction)
               p.induction = {
                 initial: t.tags.find((tag) => tag.tag === 'initial')!.text,
+                invariants: p.assumptions,
+              }
+            if ('program' in ir && ir.program?.at(-1)?.seed)
+              p.induction = {
+                initial:
+                  binding?.rule.kind === 'machine'
+                    ? JSON.stringify(binding.rule.init)
+                    : binding?.rule.kind === 'pageInvariant'
+                      ? 'hook initializer'
+                      : t.tags.find((x) => x.tag === 'initial')!.text,
                 invariants: p.assumptions,
               }
             tasks.push({ ir, p, id: proofs.length - 1 })
@@ -191,6 +300,7 @@ export async function verify(options: Options = {}): Promise<Report> {
             })
           }
         }
+      for (const [file, sf] of ruleSources) snapshots.set(file, sha256(sf.text))
     },
   )
   if (scripts.size && !report.diagnostics.length) {
@@ -221,10 +331,25 @@ export async function verify(options: Options = {}): Promise<Report> {
     async function worker() {
       while (pending.length) {
         const { ir, p, id } = pending.shift()!
-        const { issue, diagnostic, ...result } = await prove(ir, id, { dir, lean, timeout, emitOnly })
+        const { issue, diagnostic, ...result } = await prove(ir, id, {
+          dir,
+          lean,
+          timeout,
+          emitOnly,
+          interval: p.symbolic?.domain,
+        })
         Object.assign(p, result)
         if ('declarations' in ir && ir.program) {
           const ns = 'ts2lean.F' + id + '.'
+          if (p.rule) {
+            const root = ir.program.at(-1)!
+            p.rule.theorem = ns + root.id + '_checked'
+            if (root.events) {
+              p.rule.events = root.events
+              p.rule.mappingIndices = root.mappingIndices
+            }
+            if (root.seed) p.rule.history = ns + root.id + '_invariant'
+          }
           p.certificate = {
             schema: 'ts2lean.certificate/1',
             semanticCore: ns + 'TsCert.compile_correct',
@@ -279,7 +404,54 @@ export async function verify(options: Options = {}): Promise<Report> {
     !report.diagnostics.length &&
     proofs.length > 0 &&
     proofs.every((p) => p.status === (emitOnly ? 'emitted' : 'verified'))
+  if (options.symbolic)
+    await writeFile(path.join(dir, 'rules.json'), JSON.stringify(options.symbolic, null, 2))
+  if (sets.length || options.symbolic) {
+    if (sets.length) await writeFile(path.join(dir, 'rules.json'), JSON.stringify(sets, null, 2) + '\n')
+    for (const p of proofs)
+      for (const f of p.certificate?.functions ?? []) snapshots.set(f.source.file, f.sha256)
+    report.ruleSources = [...snapshots].map(([file, sha256]) => ({ file, sha256 }))
+    for (const [file, digest] of snapshots) {
+      const current = await readFile(file, 'utf8').catch(() => undefined)
+      if (current === undefined || sha256(current.replace(/^\uFEFF/, '')) !== digest) {
+        report.ok = false
+        report.diagnostics.push({
+          code: 'STALE_RULE_INPUT',
+          file,
+          message: 'Source changed during rule verification',
+        })
+      }
+    }
+  }
+  if (report.ok && options.compose) {
+    try {
+      report.composition = await compose(
+        report,
+        tasks.map(({ id, ir }) => ({ id, ir: ir as Certified })),
+        lean,
+        timeout,
+      )
+    } catch (e) {
+      report.ok = false
+      report.diagnostics.push({ code: 'COMPOSITION_FAILED', message: (e as Error).message })
+    }
+  }
   report.exitCode = report.ok ? 0 : report.coverage.unavailable ? 3 : 1
   await writeFile(path.join(dir, 'report.json'), JSON.stringify(report, null, 2) + '\n')
   return report
 }
+
+export { loweringUnit, verifyLowering, type LoweringPair } from './transforms.js'
+export const certificateFeatures = [
+  'safeInteger',
+  'data',
+  'iteration',
+  'composition',
+  'region',
+  'settled',
+  'events',
+  'lowering',
+  'rules',
+  'modelRules',
+  'symbolicRules',
+] as const

@@ -36,6 +36,13 @@ for (const f of [
   'dist/extension.d.ts',
   'formal/Core.lean',
   'formal/Certificate.lean',
+  'formal/RuleKernel.lean',
+  'formal/RuleCertificate.lean',
+  'formal/Lifetimes.lean',
+  'formal/ProductRange.lean',
+  'docs/rules.md',
+  'examples/rules/policy.ts',
+  'examples/rules/rules.json',
   'docs/certificates.md',
   'examples/certify/main.ts',
   'examples/certify/Combined.lean',
@@ -69,11 +76,15 @@ run(process.execPath, [
   '--input-type=module',
   '-e',
   `
-  import {verifyExtension} from 'ts2lean'
-  const report = await verifyExtension({apiVersion:1, id:'sample', generate() {
-    return {model:['Sample'], source:'theorem localResult : True := by trivial', obligations:[{theorem:'localResult'}]}
-  }}, null)
-  if (report.status !== 'verified') throw Error(JSON.stringify(report))
+  import * as sdk from 'ts2lean'
+  import assert from 'node:assert/strict'
+  assert.deepEqual(Object.keys(sdk).filter(k => k.startsWith('verify')).sort(),
+    ['verify','verifyLowering','verifyModelRules'])
+  const rules = sdk.defineRules({apiVersion:1, mode:'model', id:'sample',
+    rules:[{kind:'capacity', id:'bounded', limit:10, guarded:true}]})
+  const report = await sdk.verifyModelRules(rules)
+  if (!report.rules?.ok) throw Error(JSON.stringify(report))
+
 `,
 ])
 invoke('skill', 'install')
@@ -90,7 +101,18 @@ writeFileSync(
 )
 writeFileSync(
   join(root, 'api.ts'),
-  "import {verify, type Report} from 'ts2lean'\nexport const check = (): Promise<Report> => verify()\n",
+  `import {defineRules, verify, verifyModelRules, type Report, type SymbolicRules, type ModelRules} from 'ts2lean'
+const symbolic: SymbolicRules = defineRules({
+  mode: 'symbolic', apiVersion: 1, id: 'app',
+  rules: [{ id: 'invoice', file: 'app.ts', name: 'invoice', syntax: 'expression' }]
+})
+const model: ModelRules = defineRules({
+  mode: 'model', apiVersion: 1, id: 'sdk',
+  rules: [{ id: 'cache', kind: 'capacity', limit: 5, guarded: true }]
+})
+export const check = (): Promise<Report> => verify({ symbolic })
+export const checkModel = () => verifyModelRules(model)
+`,
 )
 run(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'])
 const r = JSON.parse(invoke('--json'))
@@ -215,6 +237,22 @@ const combined = execFileSync(
 )
 assert.match(combined, /'diagonal' depends on axioms/)
 assert.doesNotMatch(combined, /sorryAx/)
+const rulesDir = join(root, demo, 'rules')
+const rules = JSON.parse(
+  invoke(
+    'certify',
+    '--project',
+    join(rulesDir, 'tsconfig.json'),
+    '--rules',
+    join(rulesDir, 'policy.ts'),
+    '--compose',
+    '--out',
+    join(root, 'rule-proofs'),
+    '--json',
+  ),
+)
+assert.equal(rules.coverage.verified, 3)
+assert.ok(rules.proofs.every((p: { rule: { theorem: string } }) => p.rule.theorem.endsWith('_checked')))
 // CI publishes this exact archive only after the positive and negative proofs pass.
 const candidateDir = process.env.TS2LEAN_CANDIDATE_DIR
 if (candidateDir) {

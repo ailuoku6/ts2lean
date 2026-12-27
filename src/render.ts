@@ -63,7 +63,7 @@ export function render(job: RenderJob): string {
     job.id < 0 ||
     !Number.isInteger(job.count) ||
     job.count < 0 ||
-    job.count > 32 ||
+    job.count > 64 ||
     !Array.isArray(job.goals) ||
     job.goals.length > 64000
   )
