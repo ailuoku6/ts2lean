@@ -23,17 +23,20 @@ permissions:
 
 jobs:
   native:
-    name: Build and test ${{ matrix.target }}
+    name: Build ${{ matrix.label }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-24.04
             target: linux-x64
+            label: Linux x64 + macOS ARM64/x64
           - os: ubuntu-24.04-arm
             target: linux-arm64
+            label: Linux ARM64
           - os: windows-2025
             target: win32-x64
+            label: Windows x64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -56,34 +59,48 @@ jobs:
       - run: npm run build:native
       - run: node scripts/check-release.ts ${{ matrix.target }}
       - run: npm run test:native
-      - uses: actions/upload-artifact@v6
+      - name: Upload native-${{ matrix.target }}
+        uses: actions/upload-artifact@v6
         with:
           name: native-${{ matrix.target }}
           path: native/${{ matrix.target }}
           if-no-files-found: error
           retention-days: 7
 
-      - name: Cross-compile and validate both macOS binaries
+      - name: Prepare Zig linker for macOS
         if: matrix.target == 'linux-x64'
         env:
-          SCRIPTC_CHECKER: tsgo
           SCRIPTC_LINKER: ${{ runner.temp }}/zig-cc
         run: |
           # scriptc expects one executable path and supplies the macOS target flags.
           printf '%s\n' '#!/bin/sh' 'exec zig cc "$@"' > "$SCRIPTC_LINKER"
           chmod +x "$SCRIPTC_LINKER"
-          for target in darwin-arm64 darwin-x64; do
-            npm run build:native -- "$target"
-            node scripts/check-release.ts "$target"
-          done
-      - uses: actions/upload-artifact@v6
+      - name: Cross-compile macOS ARM64
+        if: matrix.target == 'linux-x64'
+        env: &macos-cross-env
+          SCRIPTC_CHECKER: tsgo
+          SCRIPTC_LINKER: ${{ runner.temp }}/zig-cc
+        run: npm run build:native -- darwin-arm64
+      - name: Validate macOS ARM64
+        if: matrix.target == 'linux-x64'
+        run: node scripts/check-release.ts darwin-arm64
+      - name: Upload native-darwin-arm64
+        uses: actions/upload-artifact@v6
         if: matrix.target == 'linux-x64'
         with:
           name: native-darwin-arm64
           path: native/darwin-arm64
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-artifact@v6
+      - name: Cross-compile macOS x64
+        if: matrix.target == 'linux-x64'
+        env: *macos-cross-env
+        run: npm run build:native -- darwin-x64
+      - name: Validate macOS x64
+        if: matrix.target == 'linux-x64'
+        run: node scripts/check-release.ts darwin-x64
+      - name: Upload native-darwin-x64
+        uses: actions/upload-artifact@v6
         if: matrix.target == 'linux-x64'
         with:
           name: native-darwin-x64
@@ -92,7 +109,7 @@ jobs:
           retention-days: 7
 
   test-macos:
-    name: Test ${{ matrix.target }} on macOS
+    name: Verify macOS binaries (release or manual)
     if: inputs.test_macos
     needs: native
     strategy:
@@ -115,13 +132,15 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - uses: actions/download-artifact@v7
+      - name: Download native-${{ matrix.target }}
+        uses: actions/download-artifact@v7
         with:
           name: native-${{ matrix.target }}
           path: native/${{ matrix.target }}
       - run: chmod +x native/${{ matrix.target }}/ts2lean
       - run: node scripts/check-release.ts ${{ matrix.target }}
-      - run: npm run test:native
+      - name: Run native tests on ${{ matrix.target }}
+        run: npm run test:native
 
   # The caller waits for both packaging and any requested macOS tests.
   package:
