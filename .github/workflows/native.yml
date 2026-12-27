@@ -7,7 +7,16 @@ on:
       - 'v*'
   pull_request:
   workflow_dispatch:
+    inputs:
+      test_macos:
+        description: Run both cross-compiled binaries on macOS
+        type: boolean
+        default: false
   workflow_call:
+    inputs:
+      test_macos:
+        type: boolean
+        required: true
 
 permissions:
   contents: read
@@ -19,10 +28,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            target: darwin-arm64
-          - os: macos-15-intel
-            target: darwin-x64
           - os: ubuntu-24.04
             target: linux-x64
           - os: ubuntu-24.04-arm
@@ -39,14 +44,11 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      # scriptc links Linux and Windows targets with Zig, even on native runners.
       - name: Install Zig for scriptc
-        if: runner.os != 'macOS'
         uses: vercel-labs/setup-zig@v1
         with:
           version: '0.16.0'
       - name: Check Zig on PATH
-        if: runner.os != 'macOS'
         run: zig version
       - run: npm ci --ignore-scripts
       - run: npm run setup:scriptc
@@ -61,6 +63,67 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Cross-compile and validate both macOS binaries
+        if: matrix.target == 'linux-x64'
+        env:
+          SCRIPTC_CHECKER: tsgo
+          SCRIPTC_LINKER: ${{ runner.temp }}/zig-cc
+        run: |
+          # scriptc expects one executable path and supplies the macOS target flags.
+          printf '%s\n' '#!/bin/sh' 'exec zig cc "$@"' > "$SCRIPTC_LINKER"
+          chmod +x "$SCRIPTC_LINKER"
+          for target in darwin-arm64 darwin-x64; do
+            npm run build:native -- "$target"
+            node scripts/check-release.ts "$target"
+          done
+      - uses: actions/upload-artifact@v6
+        if: matrix.target == 'linux-x64'
+        with:
+          name: native-darwin-arm64
+          path: native/darwin-arm64
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v6
+        if: matrix.target == 'linux-x64'
+        with:
+          name: native-darwin-x64
+          path: native/darwin-x64
+          if-no-files-found: error
+          retention-days: 7
+
+  test-macos:
+    name: Test ${{ matrix.target }} on macOS
+    if: inputs.test_macos
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: darwin-arm64
+          - os: macos-15-intel
+            target: darwin-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - uses: actions/download-artifact@v7
+        with:
+          name: native-${{ matrix.target }}
+          path: native/${{ matrix.target }}
+      - run: chmod +x native/${{ matrix.target }}/ts2lean
+      - run: node scripts/check-release.ts ${{ matrix.target }}
+      - run: npm run test:native
+
+  # The caller waits for both packaging and any requested macOS tests.
   package:
     name: Run full tests and package candidate
     needs: native
