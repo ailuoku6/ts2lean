@@ -59,8 +59,8 @@ scriptc 0.4.8 在 Linux 上生成 macOS 14.0 目标参数。CI 用临时脚本�
 
 分支推送、PR 和发布标签共用 `.github/workflows/native.yml`。Linux x64、Linux ARM64 和 Windows x64 分别构建并运行本机测试。Linux x64 还会交叉构建两个 macOS 目标，校验 Mach-O 格式、架构和 manifest。三个构建任务都使用 Zig 0.16.0。如果遇到 `SC3004: spawnSync zig ENOENT`，请确认当前终端的 PATH 能找到 Zig。
 
-分支推送和 PR 不占用 macOS runner。手动运行 `native binaries` 时可以勾选 `test_macos`，发布工作流始终开启此选项。两台 Mac 分别下载 Linux 构建的 ARM64 和 Intel 产物，恢复执行权限、校验 manifest 并运行 `npm run test:native`，不重新编译原生程序。
+分支推送、PR、手动运行和 npm 发布都只使用 Linux 和 Windows runner。CI 在 Linux 上静态校验两个 macOS 产物，不执行 Mach-O 文件，因此无法验证它们在 macOS 上的实际运行行为。
 
-Linux 汇总任务与可选的 macOS 测试并行运行。它下载五个目标的产物、恢复执行权限，检查 Lean 文件并运行 `npm run test:all`。消费者测试在独立目录安装 tarball，验证正常证明及反例。CI 保存这份原始 tarball 为 `npm-candidate`。发布工作流等待汇总任务和两项 macOS 测试全部通过后，才使用 OIDC 将该文件发布到 npm。
+三个构建任务全部成功后，Linux 汇总任务下载五个目标的产物、恢复执行权限，检查 Lean 文件并运行 `npm run test:all`。消费者测试在独立目录安装 tarball，验证正常证明及反例。CI 保存这份原始 tarball 为 `npm-candidate`。发布工作流等待汇总任务通过后，才使用 OIDC 将该文件发布到 npm。
 
 发布使用 npm Trusted Publishing 和 GitHub Actions OIDC，无需在仓库保存 npm token。首次使用前，在 npm 包设置中为 `ailuoku6/ts2lean` 注册 GitHub Actions Trusted Publisher，工作流文件名填 `publish.yml`，环境留空。配置完成后，推送与新版本对应的 `v<package.json version>` 标签即可触发发布。

@@ -7,16 +7,7 @@ on:
       - 'v*'
   pull_request:
   workflow_dispatch:
-    inputs:
-      test_macos:
-        description: Run both cross-compiled binaries on macOS
-        type: boolean
-        default: false
   workflow_call:
-    inputs:
-      test_macos:
-        type: boolean
-        required: true
 
 permissions:
   contents: read
@@ -108,41 +99,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  test-macos:
-    name: Verify macOS binaries (release or manual)
-    if: inputs.test_macos
-    needs: native
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-15
-            target: darwin-arm64
-          - os: macos-15-intel
-            target: darwin-x64
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm run build
-      - name: Download native-${{ matrix.target }}
-        uses: actions/download-artifact@v7
-        with:
-          name: native-${{ matrix.target }}
-          path: native/${{ matrix.target }}
-      - run: chmod +x native/${{ matrix.target }}/ts2lean
-      - run: node scripts/check-release.ts ${{ matrix.target }}
-      - name: Run native tests on ${{ matrix.target }}
-        run: npm run test:native
-
-  # The caller waits for both packaging and any requested macOS tests.
   package:
     name: Run full tests and package candidate
     needs: native

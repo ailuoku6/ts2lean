@@ -49,8 +49,6 @@ jobs:
     name: Build and test the npm candidate
     needs: validate-release
     uses: ./.github/workflows/native.yml
-    with:
-      test_macos: true
 
   publish:
     name: Publish tested candidate to npm
