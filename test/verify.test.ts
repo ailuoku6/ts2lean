@@ -974,3 +974,24 @@ export function conflict(a:{x:bigint}){return a.x}
   )
   assert.ok(r.diagnostics.some((d) => d.code === 'EXPANSION_LIMIT'))
 })
+
+test('proof cache reuses audited artifacts and invalidates on source changes', async () => {
+  const p = fixture('/** @prove r=>r===n */ export function same(n:bigint){return n}')
+  const out = join(dirname(p.project), 'artifacts')
+  const opts = { ...p, out }
+  const first = await verify(opts)
+  const firstProof = first.proofs[0]
+  assert.equal(firstProof.status, 'verified')
+  assert.equal(firstProof.cache?.hit, false)
+  const second = await verify(opts)
+  assert.equal(second.proofs[0].cache?.hit, true)
+  assert.equal(second.proofs[0].cache?.sourceArtifacts, dirname(firstProof.leanFile!))
+  assert.equal(second.proofs[0].leanFile, firstProof.leanFile)
+  writeFileSync(
+    join(dirname(p.project), 'main.ts'),
+    '/** @prove r=>r===n+1n */ export function same(n:bigint){return n}',
+  )
+  const changed = await verify(opts)
+  assert.equal(changed.proofs[0].cache?.hit, false)
+  assert.notEqual(changed.proofs[0].cache?.key, firstProof.cache?.key)
+})

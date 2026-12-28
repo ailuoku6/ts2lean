@@ -13,10 +13,12 @@ interface ProjectContext {
   diagnostics: Diagnostic[]
   compilerOptions: CompilerOptions
   config: string
+  inputDigest: string
 }
 import * as ts from 'typescript/unstable/ast'
 import { API, SymbolFlags } from 'typescript/unstable/sync'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { resolve, dirname } from 'node:path'
 
 export const abs = (file: string) => resolve(file).replaceAll('\\', '/')
@@ -101,6 +103,14 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
   let virtual: API | undefined
   try {
     const { program, checker, compilerOptions } = open(api, config)
+    const inputHash = createHash('sha256')
+    inputHash.update(readFileSync(config, 'utf8'))
+    inputHash.update(JSON.stringify(compilerOptions))
+    for (const file of program.getSourceFileNames().slice().sort()) {
+      const sf = program.getSourceFile(file)
+      if (sf) inputHash.update('\0' + file + '\0' + sf.text)
+    }
+    const inputDigest = inputHash.digest('hex')
     const diagnostics: Diagnostic[] = [
       ...program.getConfigFileParsingDiagnostics(),
       ...program.getProgramDiagnostics(),
@@ -387,6 +397,7 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
       diagnostics,
       compilerOptions,
       config,
+      inputDigest,
     })
   } finally {
     virtual?.close()

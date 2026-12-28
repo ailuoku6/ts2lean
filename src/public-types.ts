@@ -62,6 +62,8 @@ export interface Proof {
   assumptions: string[]
   claims: string[]
   status: Status
+  strategy?: 'scalar' | 'structural' | 'certificate'
+  cache?: { hit: boolean; key: string; sourceArtifacts?: string }
   inputs?: { name: string; kind: string; values?: number[]; literals?: string[] }[]
   model?: string[]
   dependencies?: string[]

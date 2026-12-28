@@ -23,22 +23,14 @@
 
 ## 安装
 
-需要 Node.js 24 或更高版本，以及单独安装的 Lean 4.33.1。
+需要 Node.js 24 或更高版本。首次运行 `ts2lean` 或 `ts2lean doctor` 时，如果没有找到 Lean 4.33.1，工具会按当前平台从 Lean 官方 GitHub Release 下载并校验完整工具链。不同平台的压缩包约 559–576 MB，下载后缓存在用户目录，后续运行复用。`emit` 不需要 Lean，也不会触发下载。
 
 ```sh
 npm install --save-dev ts2lean
 npx ts2lean doctor
 ```
 
-推荐使用 [elan](https://github.com/leanprover/elan) 安装固定的 Lean 版本。
-
-```sh
-elan toolchain install leanprover/lean4:v4.33.1
-export TS2LEAN_LEAN="$(elan which --toolchain leanprover/lean4:v4.33.1 lean)"
-npx ts2lean doctor
-```
-
-`doctor` 应显示 TypeScript 7.0.2 和 Lean 4.33.1。也可以通过 `--lean /absolute/path/to/lean` 指定 Lean 路径。
+若要使用已有 Lean，可通过 `TS2LEAN_LEAN` 或 `--lean /absolute/path/to/lean` 指定。缓存目录默认是 `~/.cache/ts2lean/lean`，Windows 默认是 `%LOCALAPPDATA%\ts2lean\lean`，也可用 `TS2LEAN_LEAN_CACHE` 覆盖。下载内容会按发布时固定的 SHA-256 校验，且只接受 Lean 4.33.1。
 
 项目需要包含目标文件的 `tsconfig.json`。建议开启严格类型检查。
 
@@ -133,7 +125,7 @@ verified        src/inventory.ts#remaining:business
 
 一个输出为 `counterexample` 的反例不是“测试样例碰巧失败”。工具会生成相应的 Lean 存在性定理，并要求 Lean 检查反例确实满足输入域且违反对应性质。
 
-JSON 报告会包含函数和契约文本、反例输入、源码位置、生成的 `.lean` 文件、公理审计日志和覆盖统计。默认产物位于 `.ts2lean/runs/run-*/`，建议把 `.ts2lean/` 加入项目忽略文件。
+JSON 报告会包含函数和契约文本、反例输入、源码位置、生成的 `.lean` 文件、公理审计日志和覆盖统计。默认产物位于 `.ts2lean/runs/run-*/`，建议把 `.ts2lean/` 加入项目忽略文件。每个证明目标会标注所用策略（`scalar`、`structural` 或 `certificate`）。证明缓存位于 `.ts2lean/runs/cache/`，缓存摘要绑定项目源码和依赖、解析后的 TypeScript 选项、命令、规则、ts2lean/TypeScript/Lean 版本及证明 IR。命中后报告的 `cache.sourceArtifacts` 指向原 Lean 产物目录，`leanFile` 与日志仍指向可审计的旧文件。Lean 版本变化会生成新摘要并重新运行证明。
 
 ## 常用命令
 

@@ -15,26 +15,35 @@ import type { BoundRule } from './rule-ir.js'
 import type { Target } from './types.js'
 export type { ExtensionReport, ExtensionOptions } from './extension.js'
 import type { Options, Proof, Report } from './public-types.js'
-import type { Kind, Model } from './types.js'
+import type { Kind } from './types.js'
 export type * from './public-types.js'
 import { version as typescript } from 'typescript'
 import path from 'node:path'
 import { readFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { at, withProject, Failure } from './project.js'
-import { deduce, type Deduction } from './deduction.js'
 import { compose } from './composition.js'
-import { certify, sha256, type Certified } from './certify.js'
-import { compile } from './compiler.js'
+import { sha256, type Certified } from './certify.js'
+import { lowerFrontendTarget, type ProofIR } from './frontend.js'
 import { inspectLean, leanToolchain, prove } from './lean.js'
+import { resolveLeanToolchain } from './lean-bootstrap.js'
 
 import { version } from './version.js'
 export { version }
 const tools = { version, typescript, lean: leanToolchain }
-export const doctor = async (lean = process.env.TS2LEAN_LEAN || 'lean') => ({
-  ...tools,
-  ts2leanVersion: version,
-  ...(await inspectLean(lean)),
-})
+export const doctor = async (lean?: string) => {
+  try {
+    const executable = lean ?? process.env.TS2LEAN_LEAN ?? (await resolveLeanToolchain())
+    return { ...tools, ts2leanVersion: version, ...(await inspectLean(executable)) }
+  } catch (error) {
+    return {
+      ...tools,
+      ts2leanVersion: version,
+      ok: false,
+      code: 'LEAN_DOWNLOAD_FAILED',
+      message: 'Could not install Lean ' + leanToolchain + '. ' + (error as Error).message,
+    }
+  }
+}
 export async function verify(options: Options = {}): Promise<Report> {
   const command = options.command ?? (options.rules !== undefined ? 'certify' : 'check')
   if (options.symbolic !== undefined) {
@@ -58,7 +67,7 @@ export async function verify(options: Options = {}): Promise<Report> {
       sets.push(set)
     }
   }
-  const lean = options.lean ?? (process.env.TS2LEAN_LEAN || 'lean')
+  let lean = options.lean ?? process.env.TS2LEAN_LEAN
   if (
     options.unroll !== undefined &&
     (!Number.isInteger(options.unroll) || options.unroll < 0 || options.unroll > 32)
@@ -134,7 +143,7 @@ export async function verify(options: Options = {}): Promise<Report> {
     )
   )
     throw Error('Supported safety checks are nullSafety, resourceLifecycle, capacity and heapReachability')
-  const tasks: { ir: Model | Deduction; p: Proof; id: number }[] = [],
+  const tasks: { ir: ProofIR; p: Proof; id: number }[] = [],
     proofs: Proof[] = []
   const report: Report = {
     schema: 'ts2lean.report/1',
@@ -160,6 +169,7 @@ export async function verify(options: Options = {}): Promise<Report> {
     },
   }
   const snapshots = new Map<string, string>()
+  let projectInputDigest = ''
   withProject(
     { ...options, command },
     ({
@@ -169,11 +179,13 @@ export async function verify(options: Options = {}): Promise<Report> {
       checker,
       diagnostics,
       config,
+      inputDigest,
       compilerOptions,
       lemmas,
       certified,
     }) => {
       report.project = config
+      projectInputDigest = inputDigest
       report.compilerOptions = {
         strictNullChecks: compilerOptions.strictNullChecks ?? compilerOptions.strict ?? true,
         skipLibCheck: !!compilerOptions.skipLibCheck,
@@ -260,11 +272,22 @@ export async function verify(options: Options = {}): Promise<Report> {
             continue
           }
           try {
-            const ir =
-              command === 'certify'
-                ? certify(t, checker, certified, config, scripts, options.resources, binding)
-                : ((kind === 'business' && !selection ? deduce(t, checker, lemmas) : undefined) ??
-                  compile(t, checker, kind, selection?.unroll ?? options.unroll, options, compilerOptions))
+            const { ir, strategy } = lowerFrontendTarget({
+              command,
+              kind,
+              target: t,
+              checker,
+              lemmas,
+              certified,
+              config,
+              scripts,
+              resources: options.resources,
+              binding,
+              selection: selection ? { unroll: selection.unroll } : undefined,
+              unroll: options.unroll,
+              options,
+              compilerOptions,
+            })
             p.model = [...new Set(ir.models)]
             p.inputs = ir.vars
             if ('dependencies' in ir) p.dependencies = ir.dependencies
@@ -283,6 +306,7 @@ export async function verify(options: Options = {}): Promise<Report> {
                       : t.tags.find((x) => x.tag === 'initial')!.text,
                 invariants: p.assumptions,
               }
+            p.strategy = strategy
             tasks.push({ ir, p, id: proofs.length - 1 })
           } catch (e) {
             if (!(e instanceof Failure)) throw e
@@ -321,7 +345,19 @@ export async function verify(options: Options = {}): Promise<Report> {
   const dir = await mkdtemp(path.join(parent, 'run-'))
   report.artifacts = dir
   const emitOnly = command === 'emit'
-  const tool = tasks.length && !emitOnly ? await inspectLean(lean) : null
+  let tool: Awaited<ReturnType<typeof inspectLean>> | null = null
+  if (tasks.length && !emitOnly) {
+    try {
+      lean ??= await resolveLeanToolchain()
+      tool = await inspectLean(lean)
+    } catch (error) {
+      tool = {
+        ok: false,
+        code: 'LEAN_DOWNLOAD_FAILED',
+        message: 'Could not install Lean ' + leanToolchain + '. ' + (error as Error).message,
+      }
+    }
+  }
   if (tool && !tool.ok) {
     for (const { p } of tasks) p.status = 'unavailable'
     report.diagnostics.push({ code: tool.code!, message: tool.message! })
@@ -331,14 +367,77 @@ export async function verify(options: Options = {}): Promise<Report> {
     async function worker() {
       while (pending.length) {
         const { ir, p, id } = pending.shift()!
-        const { issue, diagnostic, ...result } = await prove(ir, id, {
-          dir,
-          lean,
-          timeout,
-          emitOnly,
-          interval: p.symbolic?.domain,
-        })
-        Object.assign(p, result)
+        const strategy = p.strategy ?? 'scalar'
+        const cacheKey = sha256(
+          JSON.stringify({
+            schema: 'ts2lean.proof-cache/1',
+            input: projectInputDigest,
+            ir,
+            strategy,
+            proofSlot: id,
+            command,
+            options: {
+              unroll: options.unroll,
+              induct: options.induct,
+              checks: options.checks,
+              resources: options.resources,
+              maxLive: options.maxLive,
+              targetObject: options.targetObject,
+              symbolic: options.symbolic,
+              rules: sets,
+              proofScripts: [...scripts],
+            },
+            tool: { ts2lean: version, typescript, lean: tool?.version ?? 'emit', backend: 'lean-kernel' },
+          }),
+        )
+        const cacheDir = path.join(parent, 'cache')
+        const cacheFile = path.join(cacheDir, cacheKey + '.json')
+        let cached: Proof | undefined
+        if (!emitOnly) {
+          try {
+            const value = JSON.parse(await readFile(cacheFile, 'utf8')) as { proof?: Proof }
+            if (
+              value.proof &&
+              ['verified', 'counterexample', 'vacuous', 'emitted'].includes(value.proof.status) &&
+              value.proof.leanFile
+            ) {
+              await readFile(value.proof.leanFile)
+              cached = value.proof
+            }
+          } catch {}
+        }
+        if (cached) {
+          const old = cached.leanFile ? path.dirname(cached.leanFile) : undefined
+          Object.assign(p, cached, {
+            cache: { hit: true, key: cacheKey, ...(old ? { sourceArtifacts: old } : {}) },
+          })
+        } else {
+          const { issue, diagnostic, ...result } = await prove(ir, id, {
+            dir,
+            lean: lean!,
+            timeout,
+            emitOnly,
+            interval: p.symbolic?.domain,
+          })
+          Object.assign(p, result, { cache: { hit: false, key: cacheKey } })
+          if (issue) {
+            p.violation = { code: issue.code, source: issue.source, events: issue.events, exit: issue.exit }
+            p.diagnostic = {
+              code: issue.code,
+              ...issue.source,
+              message:
+                issue.code === 'UNROLL_LIMIT'
+                  ? 'Lean checked a path reaching the unfolding limit. Increase --unroll or use an inductive proof.'
+                  : 'Lean checked a witness violating ' + issue.code,
+            }
+          } else if (diagnostic) p.diagnostic = { ...p.source, ...diagnostic }
+          else if (p.status === 'vacuous')
+            p.diagnostic = {
+              ...p.source,
+              code: 'VACUOUS_PRECONDITION',
+              message: 'No input satisfies the precondition',
+            }
+        }
         if ('declarations' in ir && ir.program) {
           const ns = 'ts2lean.F' + id + '.'
           if (p.rule) {
@@ -354,7 +453,7 @@ export async function verify(options: Options = {}): Promise<Report> {
             schema: 'ts2lean.certificate/1',
             semanticCore: ns + 'TsCert.compile_correct',
             kernelChecked: p.status === 'verified',
-            leanSha256: sha256(await readFile(result.leanFile, 'utf8')),
+            leanSha256: sha256(await readFile(p.leanFile!, 'utf8')),
             functions: ir.program.map((f) => ({
               id: f.id,
               key: f.key,
@@ -366,23 +465,10 @@ export async function verify(options: Options = {}): Promise<Report> {
             })),
           }
         }
-        if (issue) {
-          p.violation = { code: issue.code, source: issue.source, events: issue.events, exit: issue.exit }
-          p.diagnostic = {
-            code: issue.code,
-            ...issue.source,
-            message:
-              issue.code === 'UNROLL_LIMIT'
-                ? 'Lean checked a path reaching the unfolding limit. Increase --unroll or use an inductive proof.'
-                : 'Lean checked a witness violating ' + issue.code,
-          }
-        } else if (diagnostic) p.diagnostic = { ...p.source, ...diagnostic }
-        else if (p.status === 'vacuous')
-          p.diagnostic = {
-            ...p.source,
-            code: 'VACUOUS_PRECONDITION',
-            message: 'No input satisfies the precondition',
-          }
+        if (!cached && ['verified', 'counterexample', 'vacuous', 'emitted'].includes(p.status)) {
+          await mkdir(cacheDir, { recursive: true })
+          await writeFile(cacheFile, JSON.stringify({ proof: p }, null, 2) + '\n')
+        }
       }
     }
     await Promise.all([worker(), worker()])
@@ -428,7 +514,7 @@ export async function verify(options: Options = {}): Promise<Report> {
       report.composition = await compose(
         report,
         tasks.map(({ id, ir }) => ({ id, ir: ir as Certified })),
-        lean,
+        lean!,
         timeout,
       )
     } catch (e) {

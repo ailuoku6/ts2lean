@@ -93,7 +93,7 @@ npx ts2lean emit
 
 Running `npx ts2lean` without a subcommand runs `check` against `tsconfig.json` in the current working directory. `--project` can point to a different config. Only functions with `@prove` are business-proof targets, and a project can still have TypeScript diagnostics even when no functions are selected.
 
-Lean 4.33.1 must be installed separately. Set `TS2LEAN_LEAN=/path/to/lean` or pass `--lean`. The command rejects mismatched versions. The npm package does not bundle Lean.
+Lean 4.33.1 is downloaded from the official GitHub Release on the first proof run when no matching Lean is available on `PATH`. The archive is SHA-256 checked and cached per platform. Set `TS2LEAN_LEAN=/path/to/lean` or pass `--lean` to use an existing installation. The command rejects mismatched versions. `emit` does not download Lean.
 
 Every selected proof is `verified`, `counterexample`, `unknown`, `vacuous`, `invalid`, `unsupported`, `unavailable` or `emitted`. Only `verified` means all generated theorem declarations were accepted by Lean and the emitted `#print axioms` output passed the allowlist. Bounded candidate search never proves universal claims. `emit` is generation only and never claims a proof.
 
