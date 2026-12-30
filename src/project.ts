@@ -95,7 +95,10 @@ function open(api: API, config: string) {
   return p
 }
 
-export function withProject<R>(options: Options, run: (project: ProjectContext) => R): R {
+export async function withProject<R>(
+  options: Options,
+  run: (project: ProjectContext) => Promise<R>,
+): Promise<R> {
   const config = abs(options.project ?? 'tsconfig.json')
   if (!existsSync(config)) throw Error('Missing project ' + config)
   const api = new API()
@@ -396,7 +399,7 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
       if (!decl || sym!.declarations.length !== 1) return
       return certified.get(keyOf(decl))
     }
-    return run({
+    return await run({
       resolveRule,
       ruleSources,
       targets: active,

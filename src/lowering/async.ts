@@ -21,7 +21,7 @@ interface Context {
   named: (t: Term, d: ts.Node) => Term
   strict: (value: Term, k: Success) => Term
   fresh: () => string
-  block: (stmts: readonly ts.Statement[], scope: Scope) => Term
+  invoke: (fn: ts.ArrowFunction, names: string[], scope: Scope) => Term
 }
 function dummy(sort: Sort, n: ts.Node): Term {
   need(typeof sort === 'string', n, 'Expected a scalar settled result')
@@ -31,7 +31,7 @@ function dummy(sort: Sort, n: ts.Node): Term {
 // Only stable, already-settled inputs are modeled. Handlers are inlined on
 // their own edge. Evaluation of the list itself precedes any suspension.
 export function asyncStep(first: ts.Statement, ctx: Context): Term | undefined {
-  const { checker: c, scope, expr, named, strict, fresh, block, resume, complete, reject, resolved } = ctx
+  const { checker: c, scope, expr, named, strict, fresh, invoke, resume, complete, reject, resolved } = ctx
   const binding =
     ts.isVariableStatement(first) &&
     first.declarationList.flags & ts.NodeFlags.Const &&
@@ -108,17 +108,12 @@ export function asyncStep(first: ts.Statement, ctx: Context): Term | undefined {
   const done: Success = (v) =>
     discard ? strict(v, () => resume(scope)) : binding ? save(binding, v) : complete(v)
   const callback = (node: ts.Expression, x?: Term) => {
-    need(
-      ts.isArrowFunction(node) && parameters(node).length <= (x ? 1 : 0),
-      node,
-      'Expected a synchronous scalar callback',
-    )
+    need(ts.isArrowFunction(node), node, 'Expected a synchronous scalar callback')
+    const names = parameters(node)
+    need(names.length <= (x ? 1 : 0), node, 'Expected a synchronous scalar callback')
     const local = new Map(scope)
-    const p = node.parameters[0]
-    if (p && x) local.set(p.name.getText(), named(x, p))
-    const v = ctx.deferred(() =>
-      ts.isBlock(node.body) ? block(node.body.statements, local) : expr(node.body, local, c),
-    )
+    if (names.length && x) local.set(names[0], named(x, node.parameters[0]))
+    const v = ctx.deferred(() => invoke(node, names, local))
     need(typeof v.sort === 'string', node, 'Cannot assimilate a callback result')
     return v
   }

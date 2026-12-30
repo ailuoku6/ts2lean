@@ -3,18 +3,23 @@ import { readFileSync, mkdirSync, chmodSync, writeFileSync, renameSync } from 'n
 import { resolve, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { sourceHash } from './source-hash.ts'
-import { targets } from './targets.ts'
+import { targets, pkg, scriptcVersion } from './targets.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const requested = process.argv[2] ?? process.platform + '-' + process.arch
 const selected = requested === 'all' ? targets : targets.filter((t) => t.id === requested)
 if (!selected.length) throw Error('Unsupported target ' + requested)
-const compiler = process.env.SCRIPTC_BIN ?? join(root, 'node_modules', 'scriptc', 'bin', 'scriptc.exe')
-const compilerVersion = spawnSync(compiler, ['--version'], { encoding: 'utf8' })
-if (compilerVersion.status !== 0 || !/\b0\.4\.8\b/.test(compilerVersion.stdout)) {
-  throw Error('Expected scriptc 0.4.8. ' + compilerVersion.stdout + compilerVersion.stderr)
+const compiler = process.env.SCRIPTC_BIN ?? process.execPath
+const launcher = process.env.SCRIPTC_BIN ? [] : [join(root, 'node_modules', 'scriptc', 'launcher.mjs')]
+const compilerVersion = spawnSync(compiler, [...launcher, '--version'], { encoding: 'utf8' })
+if (compilerVersion.status !== 0 || !compilerVersion.stdout.trim().split(/\s+/).includes(scriptcVersion)) {
+  throw Error(
+    'Expected scriptc ' +
+      scriptcVersion +
+      '. ' +
+      (compilerVersion.error?.message ?? compilerVersion.stdout + compilerVersion.stderr),
+  )
 }
-const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
 for (const target of selected) {
   const out = join(root, 'native', target.id)
   mkdirSync(out, { recursive: true })
@@ -22,7 +27,7 @@ for (const target of selected) {
   const binary = join(out, file)
   const r = spawnSync(
     compiler,
-    ['build', 'src/native.ts', '--node-islands=off', '--strip', '--no-keep-llvm', '-o', binary],
+    [...launcher, 'build', 'src/native.ts', '--node-islands=off', '--strip', '--no-keep-llvm', '-o', binary],
     {
       cwd: root,
       stdio: 'inherit',
@@ -44,7 +49,7 @@ for (const target of selected) {
   const metadata = {
     schema: 'ts2lean.native/1',
     version: pkg.version,
-    scriptc: '0.4.8',
+    scriptc: scriptcVersion,
     sourceSha256: sourceHash(root),
     target: target.id,
     triple: target.triple,

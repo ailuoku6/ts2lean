@@ -1,3 +1,4 @@
+import type { ScriptcBodies } from './lowering/scriptc.js'
 import { sha256 } from './core/digest.js'
 import { UnsupportedModel } from './core/regex.js'
 import type { Checker, CompilerOptions } from 'typescript/unstable/sync'
@@ -22,6 +23,7 @@ export interface FrontendRequest {
   target: Target
   checker: Checker
   certified: Map<string, Target>
+  bodies: ScriptcBodies
   config: string
   inputDigest: string
   scripts: Map<string, string>
@@ -69,6 +71,7 @@ export function lowerFrontendTarget(request: FrontendRequest): {
   try {
     const unit = lowerProgram(
       target,
+      request.bodies,
       checker,
       certified,
       config,

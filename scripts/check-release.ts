@@ -2,14 +2,9 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { sourceHash } from './source-hash.ts'
-import { targets } from './targets.ts'
+import { targets, pkg, scriptcVersion } from './targets.ts'
 
 const root = join(import.meta.dirname, '..')
-const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-  name: string
-  version: string
-  dependencies: { typescript: string }
-}
 if (pkg.name !== 'ts2lean' || pkg.dependencies.typescript !== '7.0.2')
   throw Error('Package name or pinned version mismatch')
 const requested = process.argv[2]
@@ -23,7 +18,7 @@ for (const t of selected) {
   if (
     m.schema !== 'ts2lean.native/1' ||
     m.version !== pkg.version ||
-    m.scriptc !== '0.4.8' ||
+    m.scriptc !== scriptcVersion ||
     m.sourceSha256 !== sourceHash(root) ||
     m.target !== t.id ||
     m.triple !== t.triple ||

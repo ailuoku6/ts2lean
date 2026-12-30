@@ -2,13 +2,31 @@
 
 ## 从 TypeScript 到 Lean
 
-1. `src/frontend.ts` 按整个目标调度。`src/lowering` 通过 TypeScript checker 解析声明、别名、内建函数和契约，生成有类型的 `StructuredProgram`。其中的 `Definition`、`Sort`、`Term` 和源码位置都是普通数据。
+1. `src/project.ts` 使用项目的 TypeScript checker 解析声明、别名和契约。`src/lowering/scriptc.ts` 绑定编译输入，`src/lowering/compiler.ts` 批量调用 scriptc，`src/lowering/scriptc-ir.ts` 将校验过的 Typed IR 转换为 Core 项。`src/lowering/program.ts` 将这些计算与契约和验证模型组合成有类型的 `StructuredProgram`。其中的 `Definition`、`Sort`、`Term` 和源码位置都是普通数据。
 2. `src/core/graph.ts` 将同一表示转换成带类型的控制流图（CFG）。短路和条件表达式用分支与块参数表示。契约编译成单独的纯函数。输入布局规定每个参数占用的列、允许值及派生关系。
 3. `src/core/validate.ts` 和 `src/core/check-graph.ts` 检查绑定、类型、支配关系、边参数、退出、纯度、布局和复算证据。反序列化的 CFG 必须与从结构化表示重建的图一致。只有验证器签发的冻结快照能进入证明计划。
 4. `src/proof/plan.ts` 校验范围和模型，列出前提安全、可满足性、执行安全、写权限、后置条件、基例、归纳步、终止、状态不变量、引理和复算等义务。策略选择覆盖整个调用图。
 5. 标量策略解释 CFG，将义务细化到路径和退出点。搜索器只提出具体候选行。Lean 检查原始域和公式。结构策略通过 CFG 提取集合项、折叠分支、引理调用、循环状态和转移。带注解的寄存器循环使用 `TsCore.sound` 证明初始化、保持性、严格下降及退出性质。
 6. 翻译证书使用同一快照内已校验的结构化定义。它保留局部绑定、分支、调用及迭代的结构，供 `formal/Certificate.lean` 的解释器和翻译定理使用。翻译请求不允许回退或丢弃不支持的操作。
 7. `src/proof/compile.ts` 记录编译结果的摘要及对应计划。`src/proof/manifest.ts` 核对两者后，将公式、辅助定理、库定理和依赖组成证明清单。`src/lean.ts` 生成源码、调用 Lean，并核对清单闭包和每条公理报告。候选结果只有通过审计后才能成为最终结论。
+
+## scriptc 接入范围
+
+`check`、`emit`、`certify` 和 `safety` 共用一次项目前端处理。npm 依赖固定为 `@scriptc/compiler@0.6.0`，输出为版本 17 的 Typed IR。同一次运行中的证明、反例和可选证书共享 Core 快照。业务代码无需选择编译器。
+
+| 工作 | 负责模块 | 边界 |
+| --- | --- | --- |
+| 项目诊断和符号绑定 | `project.ts`、`lowering/bind.ts` | 使用 TypeScript 项目的配置和声明身份。JSDoc 表达式在带类型的虚拟作用域中绑定，错误位置指回原注解。 |
+| 选择编译单元 | `lowering/scriptc.ts` | 追踪源文件和契约中的调用、常量、方法和 JSX 工厂。可独立编译的函数、局部函数和回调保留整个块。其余代码提取有类型的表达式和写入运算。 |
+| 编译与校验 | `lowering/compiler.ts` | 只接收源码片段、参数描述和位置映射。每批至多 64 个根。通过函数引用防止裁剪，不执行用户代码。编译器拒绝时拆批定位失败的根。核对 IR 版本、模块有效性、根名称、位置和参数。 |
+| 计算语义 | `lowering/scriptc-ir.ts` | 只读 scriptc IR 和 Core 数据，处理数值、布尔和文本字面量、比较、短路、条件、局部绑定、更新、分支、部分 `switch`、平面记录读取及解构、可空输入与单层可选访问的默认值。用局部 ID 跟踪赋值，用字段名和空值标签对齐布局。 |
+| 验证模型与组合 | `lowering/program.ts` 及数据、递归、异步、堆、资源等模块 | 仍需检查 TS 声明、调用形态、控制流和模型约束。处理数组边界、缺键状态、别名、写权限、结构归纳、循环不变量、异常和资源事件等信息。 |
+
+例如，验证 `xs[0] - xs[1]` 时，数组模型生成两个带边界检查的读取。scriptc 编译带类型参数的减法。转换器按各次读取的实际使用位置代入 Core 项，核对类型、次数和顺序。短路分支内的读取仍只在该分支求值。对于 `n += step`，模型确定可写位置，scriptc 给出新值计算，归纳和证书共用该计算。字符串键的 `Record` 查询保留缺键状态，即使项目的索引类型只写了 `bigint`。
+
+编译范围在调用 scriptc 前确定。已分配的代码若被拒绝、包含未建模的运行时调用或无法匹配绑定，相关目标停止。无效模块或编译器内部错误报告为 `unknown / INTERNAL_IR`。没有第二个标量翻译器。部分模型可直接生成 Core，例如只转交一个集合的函数，不必强制构造空的编译单元。
+
+增加语法支持时，先看 scriptc 产出的指令。已有指令通常可复用对应的转换，仍需核对输入是否能进入编译单元。新增指令在 IR 转换层处理。需要新可观察行为或安全条件的功能还需扩展验证模型，必要时增加 Core 操作和 Lean 定义。Core、证明策略和证书不导入 TypeScript 或 scriptc。临时模块路径和编译器对象不进入快照。TypeScript 到 IR 的编译、前端绑定和转换器都属于可信计算基，Lean 翻译证书从已建模的 Core 开始。
 
 ## 检查一次运行
 
@@ -45,7 +63,7 @@
 
 ## 回归检查
 
-`test/unified.test.ts` 递归检查 Core 和证明策略的静态导入，禁止依赖 TypeScript 和前端。测试还检查错误的支配关系、回调类型、资源事件、结算字段、见证、范围与定理清单，并对 `examples/tsconfig.json` 对应的 23 个业务目标逐项检查 Core 路径、Lean 运行结果和公理审计。随后在独立进程中运行 `test/core-replay.ts`，拦截 TypeScript 和前端模块的导入，从磁盘快照重新校验程序，并逐项比较证明计划、证明 IR 和定理清单。
+`test/unified.test.ts` 递归检查 Core 和证明策略的静态导入，禁止依赖 TypeScript、scriptc 编译器和前端。测试还检查错误的支配关系、回调类型、资源事件、结算字段、见证、范围与定理清单，并对 `examples/tsconfig.json` 对应的 23 个业务目标逐项检查 Core 路径、Lean 运行结果和公理审计。随后在独立进程中运行 `test/core-replay.ts`，拦截 TypeScript 和前端模块的导入，从磁盘快照重新校验程序，并逐项比较证明计划、证明 IR 和定理清单。
 
 在 Node 24 和 Lean 4.33.1 环境运行 `npm run test:all`。可通过 `TS2LEAN_LEAN` 指定 Lean 可执行文件。
 

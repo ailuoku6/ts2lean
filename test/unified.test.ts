@@ -26,7 +26,7 @@ test('the transitive strategy and Core import graph is independent of TypeScript
     visited.add(file)
     const code = readFileSync(file, 'utf8')
     for (const [, specifier] of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g)) {
-      assert.doesNotMatch(specifier, /^typescript(?:\/|$)/, file)
+      assert.doesNotMatch(specifier, /^(?:typescript|@scriptc\/compiler|tsc-ts)(?:\/|$)/, file)
       if (!specifier.startsWith('.')) continue
       const child = resolve(dirname(file), specifier.replace(/\.js$/, '.ts'))
       assert.doesNotMatch(child, /[/\\](legacy|lowering)[/\\]|[/\\](frontend|project|types)\.ts$/, file)

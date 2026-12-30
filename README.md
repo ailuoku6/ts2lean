@@ -248,7 +248,7 @@ Lean 证明的是 `ts2lean` 生成的数学命题。[Core.lean](formal/Core.lean
 
 `npm test` 包含 P0 正反例回归。使用 `npm run test:p0` 可以只运行这组测试。[分支清单和负例判定规则](docs/p0-testing.md)列出每项能力的测试入口，以及如何单独复查某条规则。
 
-普通使用无需安装 scriptc 或 Zig。npm 包包含 macOS arm64/x64、Linux glibc arm64/x64 和 Windows x64 原生后端。
+验证前端通过 npm 依赖使用 `@scriptc/compiler@0.6.0` 的 Typed IR，接入范围见 [Core 架构说明](docs/core-ir.md#scriptc-接入范围)。普通使用无需全局安装 scriptc 或 Zig。上游的可选多平台运行时依赖可能占用数 GB 磁盘空间。npm 包包含 macOS arm64/x64、Linux glibc arm64/x64 和 Windows x64 原生后端。
 
 修改源码或构建后端时，可以运行
 

@@ -9,11 +9,11 @@ const artifacts = process.argv[2]
 assert.ok(artifacts)
 registerHooks({
   resolve(specifier, ctx, next) {
-    assert.doesNotMatch(specifier, /^typescript(?:\/|$)/)
+    assert.doesNotMatch(specifier, /^(?:typescript|@scriptc\/compiler|tsc-ts)(?:\/|$)/)
     const resolved = next(specifier, ctx)
     assert.doesNotMatch(
       resolved.url,
-      /\/(lowering|legacy|node_modules\/typescript)\/|\/(frontend|project|types)\.js$/,
+      /\/(lowering|legacy|node_modules\/(?:typescript|@scriptc|tsc-ts))\/|\/(frontend|project|types)\.js$/,
     )
     return resolved
   },

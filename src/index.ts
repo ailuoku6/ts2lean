@@ -1,3 +1,4 @@
+import { compileBodies } from './lowering/scriptc.js'
 import { InvalidCore, ExpansionLimit } from './core/validate.js'
 export {
   verifyModelRules,
@@ -174,9 +175,9 @@ export async function verify(options: Options = {}): Promise<Report> {
   }
   const snapshots = new Map<string, string>()
   let projectInputDigest = ''
-  withProject(
+  await withProject(
     { ...options, command },
-    ({
+    async ({
       resolveRule,
       ruleSources,
       targets,
@@ -222,6 +223,15 @@ export async function verify(options: Options = {}): Promise<Report> {
           }
           entries.push({ t, binding: { rule, resolve, mappings: set.mappings }, extension: set.id })
         }
+      const bodies =
+        diagnostics.length || !entries.length
+          ? new Map()
+          : await compileBodies(
+              sets.length ? [...certified.values()] : entries.map((e) => e.t),
+              certified,
+              checker,
+              compilerOptions,
+            )
       for (const { t, binding, extension } of entries)
         for (const kind of kinds) {
           const p: Proof = {
@@ -281,6 +291,7 @@ export async function verify(options: Options = {}): Promise<Report> {
               target: t,
               checker,
               certified,
+              bodies,
               config,
               inputDigest,
               scripts,

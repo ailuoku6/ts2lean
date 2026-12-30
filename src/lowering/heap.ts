@@ -1,3 +1,4 @@
+import { writeOf, type Write } from './scriptc.js'
 import * as ts from 'typescript/unstable/ast'
 import type { Checker } from 'typescript/unstable/sync'
 import { requireModel as need } from '../project.js'
@@ -14,6 +15,7 @@ export function localHeap(
   c: Checker,
   resources: Record<string, string>,
   expr: (n: ts.Expression, env: Map<string, Term>, c: Checker) => Term,
+  updated: (write: Write, old: Term, rhs: Term) => Term,
 ): Extract<Term, { kind: 'region' }> | undefined {
   const stmts = fn.body!.statements
   if (
@@ -134,29 +136,30 @@ export function localHeap(
       need(ref && ref.release === release, call, 'Release does not match acquisition')
       ops.push(['release', ref.id])
     } else if (ts.isExpressionStatement(st) && ts.isBinaryExpression(st.expression)) {
-      const { left, right, operatorToken } = st.expression,
-        op = operatorToken.getText()
+      const write = writeOf(st.expression)
       need(
-        ts.isPropertyAccessExpression(left) &&
-          ts.isIdentifier(left.expression) &&
-          ['=', '+=', '-='].includes(op),
-        left,
+        write &&
+          write.rhs &&
+          ts.isPropertyAccessExpression(write.target) &&
+          ts.isIdentifier(write.target.expression),
+        st,
         'Expected local field assignment',
       )
-      const root = address(left.expression),
+      const left = write.target
+      const root = address(write.target.expression),
         cell = cells.get(root)!,
         s = cell.sort
       need(typeof s === 'object' && 'fields' in s, left, 'Unknown record')
       const at = s.fields.findIndex(([k]) => k === left.name.text)
-      const rhs = evaluate(right)
+      const rhs = evaluate(write.rhs)
       need(
-        at >= 0 && same(rhs.sort, s.fields[at][1]) && (op === '=' || num(rhs.sort)),
+        at >= 0 && same(rhs.sort, s.fields[at][1]) && (write.operator === '=' || num(rhs.sort)),
         left,
         'Invalid field update',
       )
       const values = s.fields.map(([, sort], i): Term => {
         const old: Term = { kind: 'field', a: cell, i, sort }
-        return i !== at ? old : op === '=' ? rhs : { kind: 'binary', op: op[0], a: old, b: rhs, sort }
+        return i !== at ? old : updated(write, old, rhs)
       })
       cells.set(root, bind({ kind: 'record', sort: s, values }))
     } else {

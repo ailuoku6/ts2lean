@@ -1,3 +1,5 @@
+import { scalarBody, updateValue } from './scriptc-ir.js'
+import { writeOf, type Write, type CompiledRegion, type ScriptcBodies } from './scriptc.js'
 import { tailCall } from './recurrence.js'
 import { classShape, jsxShape, jsxFactory } from './objects.js'
 import { treeFold } from './tree.js'
@@ -66,6 +68,7 @@ function branch(test: Term, yes: Term, no: Term, n: ts.Node): Extract<Term, { ki
 // nodes belong to a virtual program, so join on the original file and position.
 export function lowerProgram(
   root: Target,
+  bodies: ScriptcBodies,
   checker: Checker,
   targets: Map<string, Target>,
   config: string,
@@ -296,21 +299,8 @@ export function lowerProgram(
       )
     }
     function hasFieldWrite(n: ts.Node): boolean {
-      if (ts.isExpressionStatement(n)) {
-        const e = n.expression
-        if (
-          !straightLocal &&
-          ts.isBinaryExpression(e) &&
-          ts.isPropertyAccessExpression(e.left) &&
-          ['=', '+=', '-='].includes(e.operatorToken.getText())
-        )
-          return true
-        if (
-          (ts.isPrefixUnaryExpression(e) || ts.isPostfixUnaryExpression(e)) &&
-          ts.isPropertyAccessExpression(e.operand)
-        )
-          return true
-      }
+      const write = ts.isExpressionStatement(n) && writeOf(n.expression)
+      if (write && ts.isPropertyAccessExpression(write.target) && (!straightLocal || !write.rhs)) return true
       return !!n.forEachChild((child) => hasFieldWrite(child) || undefined)
     }
     const explicit = !!(writes.length || t.tags.some((x) => x.tag === 'pure'))
@@ -446,11 +436,47 @@ export function lowerProgram(
         })
       return strict(value, () => flag(true))
     }
+    function fromIR(compiled: CompiledRegion, params: (inputs: ts.Expression[]) => Term[]): Term {
+      if (compiled instanceof Failure) throw compiled
+      return scalarBody(
+        compiled,
+        params(compiled.inputs ?? []),
+        fresh,
+        (message, site, limit) => {
+          const error = new Failure(fn, limit ? 'EXPANSION_LIMIT' : 'UNSUPPORTED_EXPRESSION', message)
+          error.source = site
+          throw error
+        },
+        !!compiled.inputs,
+      )
+    }
+    function updated(write: Write, old: Term, rhs?: Term): Term {
+      if (write.operator === '=') return expect(rhs!, old.sort, write.site)
+      const compiled = bodies.get(write.site)
+      if (compiled instanceof Failure) throw compiled
+      need(compiled && num(old.sort), write.site, 'Expected compiled numeric update')
+      return updateValue(compiled, old, rhs, (message) => {
+        throw new Failure(write.site, 'UNSUPPORTED_EXPRESSION', message)
+      })
+    }
+    function newValue(write: Write, old: Term, env: Scope) {
+      return updated(write, old, write.rhs && expr(write.rhs, env, checker))
+    }
     function expr(n: ts.Expression, env: Scope, c: Checker): Term {
       need(--budget >= 0, n, 'Core expression budget exceeded', 'EXPANSION_LIMIT')
-      const term = projectTree?.(n) ?? translate(n, env, c)
+      const compiled = bodies.get(n)
+      const term = compiled
+        ? fromIR(compiled, (inputs) => inputs.map((x) => operand(expr(x, env, c), x)))
+        : (projectTree?.(n) ?? translate(n, env, c))
       // Virtual contract coordinates belong to the overlay, never to the original file.
       return c === checker ? { ...term, site: span(n) } : term
+    }
+    function callable(body: ts.Expression | ts.Block, names: string[], local: Scope, c: Checker): Term {
+      if (!ts.isBlock(body)) return expr(body, local, c)
+      const compiled = bodies.get(body)
+      return compiled
+        ? fromIR(compiled, () => names.map((name) => local.get(name)!))
+        : block(body.statements, local)
     }
     const instances = new Map<ts.Node, Map<string, ts.MethodDeclaration>>()
     const activeMethods = new Set<ts.MethodDeclaration>()
@@ -645,43 +671,8 @@ export function lowerProgram(
         return { kind: 'literal', sort: 'Number', text: '0' }
       const structured = data(n, go, () => 'v' + serial++)
       if (structured) return structured
-      if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
-        need(validText(n.text), n, 'Expected an unambiguous UTF-16 literal of at most 256 units')
-        return { kind: 'literal', sort: 'Text', text: n.text }
-      }
-      if (ts.isNumericLiteral(n)) {
-        const value = Number(n.text.replaceAll('_', ''))
-        let scale = 0
-        while (scale < 52 && !Number.isInteger(value * 2 ** scale)) scale++
-        const numerator = value * 2 ** scale
-        need(Number.isSafeInteger(numerator), n, 'Number literal outside exact model')
-        return { kind: 'literal', sort: 'Number', text: String(numerator), scale: scale || undefined }
-      }
-      if (ts.isBigIntLiteral(n)) {
-        need(n.text.length < 1024, n, 'Integer literal too large', 'EXPANSION_LIMIT')
-        return {
-          kind: 'literal',
-          sort: 'Int',
-          text: BigInt(n.text.replaceAll('_', '').slice(0, -1)).toString(),
-        }
-      }
-      if (n.kind === ts.SyntaxKind.TrueKeyword || n.kind === ts.SyntaxKind.FalseKeyword)
-        return flag(n.kind === ts.SyntaxKind.TrueKeyword)
-      if (ts.isPrefixUnaryExpression(n)) {
-        const raw = go(n.operand)
-        if (n.operator === ts.SyntaxKind.ExclamationToken)
-          return branch(truth(raw, n), flag(false), flag(true), n)
-        const a = operand(raw, n.operand)
-        need(n.operator === ts.SyntaxKind.MinusToken, n, 'Unsupported unary operator')
-        need(num(a.sort), n, 'Expected integer')
-        return {
-          kind: 'binary',
-          sort: a.sort,
-          op: '-',
-          a: { kind: 'literal', sort: a.sort, text: '0' },
-          b: a,
-        }
-      }
+      if (ts.isPrefixUnaryExpression(n) && n.operator === ts.SyntaxKind.ExclamationToken)
+        return branch(truth(go(n.operand), n), flag(false), flag(true), n)
       if (ts.isConditionalExpression(n)) {
         const test = truth(go(n.condition), n.condition)
         // Only refine a tag that the branch itself rules out. A TypeScript
@@ -722,8 +713,7 @@ export function lowerProgram(
       }
       if (ts.isBinaryExpression(n)) {
         const op = n.operatorToken.getText()
-        const numeric = ['+', '-', '*', '/', '%', '<', '<=', '>', '>='].includes(op)
-        const a = numeric ? operand(go(n.left), n.left) : go(n.left)
+        const a = go(n.left)
         if (
           a.kind === 'literal' &&
           a.sort === 'Bool' &&
@@ -775,7 +765,7 @@ export function lowerProgram(
             return { kind: 'let', name, arg: a, body, sort: body.sort }
           }
         }
-        const b = numeric ? operand(go(n.right), n.right) : go(n.right)
+        const b = go(n.right)
         if (
           frame &&
           typeof a.sort === 'object' &&
@@ -861,16 +851,7 @@ export function lowerProgram(
         if (op === '||') return branch(a, flag(true), b, n)
         expect(b, a.sort, n)
         need(a.sort !== 'A', n, 'Scalar comparison cannot inspect opaque type parameters')
-        const arithmetic = ['+', '-', '*', '/', '%'].includes(op)
-        need(
-          (typeof a.sort === 'string' &&
-            ['Bool', 'Int', 'Text', 'Number'].includes(a.sort) &&
-            ['===', '!=='].includes(op)) ||
-            (num(a.sort) && (arithmetic || ['<', '<=', '>', '>='].includes(op))),
-          n,
-          'Unsupported certificate operator ' + op,
-        )
-        return { kind: 'binary', op, a, b, sort: arithmetic ? a.sort : 'Bool' }
+        throw new Failure(n, 'UNSUPPORTED_EXPRESSION', 'Unsupported certificate operator ' + op)
       }
       if (ts.isCallExpression(n)) {
         let calleeExpr = n.expression
@@ -938,7 +919,7 @@ export function lowerProgram(
               activeArrows.add(arrow)
               expressionCalls++
               try {
-                return ts.isBlock(body!) ? block(body!.statements, scope) : expr(body!, scope, c)
+                return callable(body!, names, scope, c)
               } finally {
                 expressionCalls--
                 activeArrows.delete(arrow)
@@ -977,7 +958,7 @@ export function lowerProgram(
             const names = parameters(method),
               args = n.arguments.map(go)
             need(args.length === names.length, method, 'Method arity mismatch')
-            const statements = method.body.statements
+            const methodBody = method.body
             const local: Scope = new Map()
             function apply(i: number): Term {
               if (i < args.length)
@@ -985,7 +966,7 @@ export function lowerProgram(
                   local.set(names[i], named(v, method!.parameters[i]))
                   return apply(i + 1)
                 })
-              return block(statements, local)
+              return callable(methodBody, names, local, c)
             }
             activeMethods.add(method)
             try {
@@ -1112,7 +1093,7 @@ export function lowerProgram(
           activeArrows.add(cb)
           expressionCalls++
           try {
-            result = ts.isBlock(cb.body) ? block(cb.body.statements, local) : expr(cb.body, local, c)
+            result = callable(cb.body, names, local, c)
           } finally {
             expressionCalls--
             activeArrows.delete(cb)
@@ -1236,6 +1217,7 @@ export function lowerProgram(
           unroll !== undefined &&
           ts.isFunctionDeclaration(target.fn) &&
           target.fn.body &&
+          !bodies.has(target.fn.body) &&
           target.fn.type &&
           target.fn.body.statements.length === 1
         ) {
@@ -1395,6 +1377,7 @@ export function lowerProgram(
         )
       for (const [i, st] of stmts.entries()) {
         const last = i === stmts.length - 1
+        const write = ts.isExpressionStatement(st) && writeOf(st.expression)
         if (!safety)
           for (const tag of t.tags.filter((x) => x.tag === 'assert' && x.node.parent.parent === st)) {
             const condition = expr(tag.expr!, env, tag.checker!)
@@ -1446,10 +1429,10 @@ export function lowerProgram(
             resume: rest,
             complete: (v) => (handlers.returned ? strict(v, (ref) => handlers.returned!(env, ref, st)) : v),
             reject: (failure, awaited) => handlers.rejected?.(env, failure, awaited) ?? failure,
-            block: (stmts, scope) => {
+            invoke: (callback, names, scope) => {
               expressionCalls++
               try {
-                return block(stmts, scope)
+                return callable(callback.body, names, scope, checker)
               } finally {
                 expressionCalls--
               }
@@ -1668,33 +1651,16 @@ export function lowerProgram(
               (s) => s,
               (s, next) => {
                 if (!update) return next(s)
-                const binary = ts.isBinaryExpression(update)
+                const write = writeOf(update)
                 need(
-                  binary || ts.isPrefixUnaryExpression(update) || ts.isPostfixUnaryExpression(update),
-                  update,
-                  'Expected numeric update',
-                )
-                const left = binary ? update.left : update.operand
-                const op = binary ? update.operatorToken.getText() : ts.tokenToString(update.operator)
-                need(
-                  ts.isIdentifier(left) &&
-                    writes.has(left.text) &&
-                    op &&
-                    ['+=', '-=', '=', '++', '--'].includes(op),
+                  write && ts.isIdentifier(write.target) && writes.has(write.target.text),
                   update,
                   'Expected register assignment',
                 )
-                const old = s.get(left.text)!
-                need(old && num(old.sort), left, 'Expected numeric local')
-                const rhs: Term = binary
-                  ? expect(expr(update.right, s, checker), old.sort, update)
-                  : { kind: 'literal', text: '1', sort: old.sort }
-                return strict(
-                  op === '='
-                    ? rhs
-                    : { kind: 'binary', a: old, b: rhs, sort: old.sort, op: op[0], site: span(update) },
-                  (ref) => next(new Map(s).set(left.text, ref)),
-                )
+                const name = write.target.text
+                const old = s.get(name)
+                need(old && num(old.sort), update, 'Expected numeric local')
+                return strict(newValue(write, old, s), (ref) => next(new Map(s).set(name, ref)))
               },
             )
           if (ts.isForStatement(st) && st.initializer) {
@@ -1775,7 +1741,7 @@ export function lowerProgram(
           const call = st.expression
           const d = symbol(checker, call.expression)?.valueDeclaration?.resolve()
           const cb = d && closures.get(d)
-          if (!cb || !cb.body || !ts.isBlock(cb.body)) {
+          if (!cb || !cb.body || !ts.isBlock(cb.body) || bodies.has(cb.body)) {
             binds.push({ name: fresh(), arg: expr(call, env, checker) })
             continue
           }
@@ -1827,36 +1793,13 @@ export function lowerProgram(
             )
           }
           return finish(invoke(0, env))
-        } else if (
-          frame &&
-          ts.isExpressionStatement(st) &&
-          ((ts.isBinaryExpression(st.expression) && ts.isPropertyAccessExpression(st.expression.left)) ||
-            ((ts.isPostfixUnaryExpression(st.expression) || ts.isPrefixUnaryExpression(st.expression)) &&
-              ts.isPropertyAccessExpression(st.expression.operand)))
-        ) {
+        } else if (frame && write && ts.isPropertyAccessExpression(write.target)) {
           need(!activeMethods.size && !expressionCalls, st, 'No expression call writes')
-          const e = st.expression
-          const lhs = ts.isBinaryExpression(e) ? e.left : e.operand
-          need(
-            ts.isPropertyAccessExpression(lhs) && ts.isIdentifier(lhs.expression),
-            st,
-            'Expected a flat input field',
-          )
-          const base = read(lhs.expression, env, checker),
-            key = lhs.name.text
-          const old = expr(lhs, env, checker)
-          const op = ts.isBinaryExpression(e) ? e.operatorToken.getText() : ts.tokenToString(e.operator)
-          need(
-            op && ['=', '+=', '-=', '++', '--'].includes(op) && (op === '=' || num(old.sort)),
-            st,
-            'Unsupported field update',
-          )
-          const rhs: Term = ts.isBinaryExpression(e)
-            ? expect(expr(e.right, env, checker), old.sort, e.right)
-            : { kind: 'literal', sort: old.sort, text: '1' }
-          const value: Term =
-            op === '=' ? rhs : { kind: 'binary', op: op[0], a: old, b: rhs, sort: old.sort, site: span(st) }
-          binds.push({ base, key, value, site: span(st) })
+          const lhs = write.target
+          need(ts.isIdentifier(lhs.expression), st, 'Expected a flat input field')
+          const base = read(lhs.expression, env, checker)
+          const value = newValue(write, expr(lhs, env, checker), env)
+          binds.push({ base, key: lhs.name.text, value, site: span(st) })
         } else if (
           ts.isExpressionStatement(st) &&
           ts.isCallExpression(st.expression) &&
@@ -1888,47 +1831,14 @@ export function lowerProgram(
             sort: base.sort,
             site: span(call),
           })
-        } else if (
-          ts.isExpressionStatement(st) &&
-          (ts.isPostfixUnaryExpression(st.expression) || ts.isPrefixUnaryExpression(st.expression))
-        ) {
-          const { operand, operator } = st.expression
+        } else if (write) {
+          const left = write.target
           need(
-            ts.isIdentifier(operand) &&
-              mutable.has(operand.text) &&
-              (operator === ts.SyntaxKind.PlusPlusToken || operator === ts.SyntaxKind.MinusMinusToken),
-            st,
-            'Expected standalone local increment',
-          )
-          const a = env.get(operand.text)!
-          need(num(a.sort), st, 'Expected a numeric register')
-          bind(operand.text, {
-            kind: 'binary',
-            op: operator === ts.SyntaxKind.PlusPlusToken ? '+' : '-',
-            a,
-            b: { kind: 'literal', sort: a.sort, text: '1' },
-            sort: a.sort,
-            site: span(st),
-          })
-        } else if (ts.isExpressionStatement(st) && ts.isBinaryExpression(st.expression)) {
-          const { left, right, operatorToken } = st.expression,
-            op = operatorToken.getText()
-          if (!['=', '+=', '-=', '*='].includes(op)) {
-            binds.push({ name: fresh(), arg: expr(st.expression, env, checker) })
-            continue
-          }
-          need(
-            ts.isIdentifier(left) && mutable.has(left.text) && ['=', '+=', '-=', '*='].includes(op),
+            ts.isIdentifier(left) && mutable.has(left.text),
             st,
             'Only assignments to local let variables are certified',
           )
-          const a = env.get(left.text)!,
-            b = expect(expr(right, env, checker), a.sort, right)
-          if (op === '=') bind(left.text, b)
-          else {
-            need(num(a.sort), st, 'Expected numeric assignment')
-            bind(left.text, { kind: 'binary', sort: a.sort, op: op[0], a, b })
-          }
+          bind(left.text, newValue(write, env.get(left.text)!, env))
         } else if (ts.isExpressionStatement(st)) {
           binds.push({ name: fresh(), arg: expr(st.expression, env, checker) })
         } else if (ts.isReturnStatement(st)) {
@@ -2021,51 +1931,30 @@ export function lowerProgram(
         } else if (ts.isIfStatement(st)) {
           // One strict join binding for a conditional local update. The
           // non-taken edge passes the old value, including zero and false.
-          const single = (s: ts.Statement) =>
-            ts.isBlock(s) && s.statements.length === 1 ? s.statements[0] : s
-          const matchingAssignment = (s: ts.Statement, left: ts.Expression) =>
-            ts.isExpressionStatement(s) &&
-            ts.isBinaryExpression(s.expression) &&
-            s.expression.left.getText() === left.getText()
-          const update = single(st.thenStatement)
+          const single = (s?: ts.Statement) => {
+            if (s && ts.isBlock(s) && s.statements.length === 1) s = s.statements[0]
+            return s && ts.isExpressionStatement(s) ? writeOf(s.expression) : undefined
+          }
+          const yes = single(st.thenStatement),
+            no = single(st.elseStatement)
           if (
             !frame &&
             !t.tags.some((tag) => tag.tag === 'assert') &&
             !last &&
-            ts.isExpressionStatement(update) &&
-            ts.isBinaryExpression(update.expression) &&
-            ['=', '+=', '-=', '*='].includes(update.expression.operatorToken.getText()) &&
-            (!st.elseStatement || matchingAssignment(single(st.elseStatement), update.expression.left))
+            yes?.rhs &&
+            ts.isIdentifier(yes.target) &&
+            (!st.elseStatement ||
+              (no?.rhs && ts.isIdentifier(no.target) && no.target.text === yes.target.text))
           ) {
-            const left = update.expression.left
-            need(ts.isIdentifier(left) && mutable.has(left.text), update, 'Expected local assignment')
-            const old = env.get(left.text)!
-            function assigned(s: ts.Statement): Term {
-              need(
-                ts.isExpressionStatement(s) && ts.isBinaryExpression(s.expression),
-                s,
-                'Expected assignment',
-              )
-              const e = s.expression,
-                op = e.operatorToken.getText()
-              need(
-                ts.isIdentifier(e.left) &&
-                  e.left.text === left.getText() &&
-                  ['=', '+=', '-=', '*='].includes(op),
-                s,
-                'Expected the same register on both branches',
-              )
-              const b = expect(expr(e.right, env, checker), old.sort, s)
-              if (op === '=') return b
-              need(num(old.sort), s, 'Expected numeric assignment')
-              return { kind: 'binary', sort: old.sort, op: op[0], a: old, b, site: span(s) }
-            }
+            const name = yes.target.text
+            need(mutable.has(name), st, 'Expected local assignment')
+            const old = env.get(name)!
             bind(
-              left.text,
+              name,
               branch(
                 truth(expr(st.expression, env, checker), st.expression),
-                assigned(update),
-                st.elseStatement ? assigned(single(st.elseStatement)) : old,
+                newValue(yes, old, env),
+                no ? newValue(no, old, env) : old,
                 st,
               ),
             )
@@ -2222,9 +2111,7 @@ export function lowerProgram(
             local.set(formal[i], named(variable('x' + inputs.length, sort), p))
             inputs.push(sort)
           }
-          const body = ts.isBlock(arrow.body)
-            ? block(arrow.body.statements, local)
-            : expr(arrow.body, local, checker)
+          const body = callable(arrow.body, formal, local, checker)
           need(typeof body.sort === 'string' && done.size < 128, arrow, 'Expected scalar closure result')
           returned = {
             id: 'f' + done.size,
@@ -2467,7 +2354,7 @@ export function lowerProgram(
     const region =
       frame || iteration || traceBody
         ? undefined
-        : localHeap(fn, scope, checker, t === root ? resources : {}, expr)
+        : localHeap(fn, scope, checker, t === root ? resources : {}, expr, updated)
     if (t.tags.some((x) => x.tag === 'assert'))
       need(
         !region &&
@@ -2490,7 +2377,13 @@ export function lowerProgram(
       need(!t.tags.length && !region, fn, 'Use a standalone unannotated page for a page rule')
       args.push(...page.inputs.map((x) => x.sort))
     }
-    let body = page?.body ?? exit ?? traceBody ?? region ?? implementation(stmts)
+    const compiled = bodies.get(fn.body)
+    let body =
+      page?.body ??
+      exit ??
+      traceBody ??
+      region ??
+      (compiled ? fromIR(compiled, () => names.map((name) => scope.get(name)!)) : implementation(stmts))
     if (binding && !page) {
       const signature = checker.getSignatureFromDeclaration(fn)
       const result = signature && checker.getReturnTypeOfSignature(signature)
