@@ -1,3 +1,4 @@
+import { InvalidCore, ExpansionLimit } from './core/validate.js'
 export {
   verifyModelRules,
   type ModelRules,
@@ -22,7 +23,8 @@ import path from 'node:path'
 import { readFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { at, withProject, Failure } from './project.js'
 import { compose } from './composition.js'
-import { sha256, type Certified } from './certify.js'
+import { sha256 } from './core/digest.js'
+import type { Certified } from './proof/output.js'
 import { lowerFrontendTarget, type ProofIR } from './frontend.js'
 import { inspectLean, leanToolchain, prove } from './lean.js'
 import { resolveLeanToolchain } from './lean-bootstrap.js'
@@ -51,6 +53,8 @@ export async function verify(options: Options = {}): Promise<Report> {
       throw Error('Use symbolic rules with check and declaration-local bounds')
     options = { ...options, symbolic: symbolicRules(options.symbolic) }
   }
+  if (options.certificate && (command === 'safety' || options.symbolic || options.unroll !== undefined))
+    throw Error('Translation requires unbounded business contracts without symbolic rules')
   const sets: RuleSet[] = []
   if (options.rules !== undefined) {
     if (command !== 'certify') throw Error('Use rules with certify')
@@ -143,7 +147,7 @@ export async function verify(options: Options = {}): Promise<Report> {
     )
   )
     throw Error('Supported safety checks are nullSafety, resourceLifecycle, capacity and heapReachability')
-  const tasks: { ir: ProofIR; p: Proof; id: number }[] = [],
+  const tasks: { ir: ProofIR; proofPlan: import('./proof/plan.js').ProofPlan; p: Proof; id: number }[] = [],
     proofs: Proof[] = []
   const report: Report = {
     schema: 'ts2lean.report/1',
@@ -181,7 +185,6 @@ export async function verify(options: Options = {}): Promise<Report> {
       config,
       inputDigest,
       compilerOptions,
-      lemmas,
       certified,
     }) => {
       report.project = config
@@ -272,18 +275,18 @@ export async function verify(options: Options = {}): Promise<Report> {
             continue
           }
           try {
-            const { ir, strategy } = lowerFrontendTarget({
+            const { ir, strategy, proofPlan } = lowerFrontendTarget({
               command,
               kind,
               target: t,
               checker,
-              lemmas,
               certified,
               config,
+              inputDigest,
               scripts,
               resources: options.resources,
               binding,
-              selection: selection ? { unroll: selection.unroll } : undefined,
+              selection: selection ? { unroll: selection.unroll, domain: selection.domain } : undefined,
               unroll: options.unroll,
               options,
               compilerOptions,
@@ -306,14 +309,15 @@ export async function verify(options: Options = {}): Promise<Report> {
                       : t.tags.find((x) => x.tag === 'initial')!.text,
                 invariants: p.assumptions,
               }
+            p.coreDigest = proofPlan.checked.coreDigest
             p.strategy = strategy
-            tasks.push({ ir, p, id: proofs.length - 1 })
+            tasks.push({ ir, proofPlan, p, id: proofs.length - 1 })
           } catch (e) {
             if (!(e instanceof Failure)) throw e
             p.status =
               e.code === 'INVALID_CONTRACT'
                 ? 'invalid'
-                : e.code === 'EXPANSION_LIMIT'
+                : e.code === 'EXPANSION_LIMIT' || e.code === 'INTERNAL_IR'
                   ? 'unknown'
                   : 'unsupported'
             report.diagnostics.push({
@@ -366,11 +370,14 @@ export async function verify(options: Options = {}): Promise<Report> {
     const pending = [...tasks]
     async function worker() {
       while (pending.length) {
-        const { ir, p, id } = pending.shift()!
-        const strategy = p.strategy ?? 'scalar'
+        const { ir, p, id, proofPlan } = pending.shift()!
+        await writeFile(path.join(dir, 'F' + id + '.core.json'), JSON.stringify(proofPlan, null, 2) + '\n')
+        const strategy = p.strategy
         const cacheKey = sha256(
           JSON.stringify({
-            schema: 'ts2lean.proof-cache/1',
+            schema: 'ts2lean.proof-cache/2',
+            core: p.coreDigest,
+            models: proofPlan.models,
             input: projectInputDigest,
             ir,
             strategy,
@@ -390,55 +397,51 @@ export async function verify(options: Options = {}): Promise<Report> {
             tool: { ts2lean: version, typescript, lean: tool?.version ?? 'emit', backend: 'lean-kernel' },
           }),
         )
-        const cacheDir = path.join(parent, 'cache')
-        const cacheFile = path.join(cacheDir, cacheKey + '.json')
-        let cached: Proof | undefined
-        if (!emitOnly) {
-          try {
-            const value = JSON.parse(await readFile(cacheFile, 'utf8')) as { proof?: Proof }
-            if (
-              value.proof &&
-              ['verified', 'counterexample', 'vacuous', 'emitted'].includes(value.proof.status) &&
-              value.proof.leanFile
-            ) {
-              await readFile(value.proof.leanFile)
-              cached = value.proof
-            }
-          } catch {}
-        }
-        if (cached) {
-          const old = cached.leanFile ? path.dirname(cached.leanFile) : undefined
-          Object.assign(p, cached, {
-            cache: { hit: true, key: cacheKey, ...(old ? { sourceArtifacts: old } : {}) },
-          })
-        } else {
-          const { issue, diagnostic, ...result } = await prove(ir, id, {
+        let checked: Awaited<ReturnType<typeof prove>>
+        try {
+          checked = await prove(ir, id, {
             dir,
+            plan: proofPlan,
+            cache: { key: cacheKey, parent },
             lean: lean!,
             timeout,
             emitOnly,
             interval: p.symbolic?.domain,
           })
-          Object.assign(p, result, { cache: { hit: false, key: cacheKey } })
-          if (issue) {
-            p.violation = { code: issue.code, source: issue.source, events: issue.events, exit: issue.exit }
-            p.diagnostic = {
-              code: issue.code,
-              ...issue.source,
-              message:
-                issue.code === 'UNROLL_LIMIT'
-                  ? 'Lean checked a path reaching the unfolding limit. Increase --unroll or use an inductive proof.'
-                  : 'Lean checked a witness violating ' + issue.code,
-            }
-          } else if (diagnostic) p.diagnostic = { ...p.source, ...diagnostic }
-          else if (p.status === 'vacuous')
-            p.diagnostic = {
-              ...p.source,
-              code: 'VACUOUS_PRECONDITION',
-              message: 'No input satisfies the precondition',
-            }
+        } catch (error) {
+          if (!(error instanceof InvalidCore || error instanceof ExpansionLimit)) throw error
+          p.status = 'unknown'
+          p.diagnostic = {
+            ...p.source,
+            code: error instanceof InvalidCore ? 'INTERNAL_IR' : 'EXPANSION_LIMIT',
+            message: error.message,
+          }
+          continue
         }
-        if ('declarations' in ir && ir.program) {
+        const { issue, diagnostic, reused, ...result } = checked
+        Object.assign(p, result, {
+          cache: { hit: !!reused, key: cacheKey, ...(reused ? { sourceArtifacts: reused } : {}) },
+        })
+        if (issue) {
+          p.violation = { code: issue.code, source: issue.source, events: issue.events, exit: issue.exit }
+          p.diagnostic = {
+            code: issue.code,
+            ...issue.source,
+            message:
+              issue.code === 'UNROLL_LIMIT'
+                ? 'Lean checked a path reaching the unfolding limit. Increase --unroll or use an inductive proof.'
+                : issue.code === 'MODEL_PRECONDITION'
+                  ? 'A prerequisite of the selected model failed. No contract violation was established.'
+                  : 'Lean checked a witness violating ' + issue.code,
+          }
+        } else if (diagnostic) p.diagnostic = { ...p.source, ...diagnostic }
+        else if (p.status === 'vacuous')
+          p.diagnostic = {
+            ...p.source,
+            code: 'VACUOUS_PRECONDITION',
+            message: 'No input satisfies the precondition',
+          }
+        if ('declarations' in ir && ir.program && diagnostic?.code !== 'NATIVE_RENDER_FAILED') {
           const ns = 'ts2lean.F' + id + '.'
           if (p.rule) {
             const root = ir.program.at(-1)!
@@ -464,10 +467,6 @@ export async function verify(options: Options = {}): Promise<Report> {
               claims: f.posts.map((x, i) => ({ source: x.source, theorem: ns + f.id + '_correct' + i })),
             })),
           }
-        }
-        if (!cached && ['verified', 'counterexample', 'vacuous', 'emitted'].includes(p.status)) {
-          await mkdir(cacheDir, { recursive: true })
-          await writeFile(cacheFile, JSON.stringify({ proof: p }, null, 2) + '\n')
         }
       }
     }

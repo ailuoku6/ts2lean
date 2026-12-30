@@ -4,9 +4,9 @@ import { readFile, writeFile, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import { auditOutput } from './extension.js'
 import type { Report } from './public-types.js'
-import type { Certified } from './certify.js'
-import { typeOf } from './certificate-data.js'
-import { sha256 } from './certify.js'
+import type { Certified } from './proof/output.js'
+import { typeOf } from './proof/layout.js'
+import { sha256 } from './core/digest.js'
 
 // Import only the modules just checked by this run. Never load an .olean path
 // from annotations, an old manifest or the application directory.

@@ -249,6 +249,7 @@ export function debit(w:Wallet):Wallet{return {...w,balance:w.balance-1n}}
     { credit: 'verified', debit: 'counterexample' },
     JSON.stringify(r.diagnostics),
   )
+  assert.ok(r.proofs.every((p) => /^[a-f0-9]{64}$/.test(p.coreDigest ?? '')))
   assert.ok(r.proofs[0].theorems!.includes('ts2lean.F0_invariant'))
   assert.match(readFileSync(r.proofs[0].leanFile!, 'utf8'), /induction h with/)
   assert.equal(r.proofs[1].violation?.code, 'INVARIANT_STEP')
@@ -370,9 +371,11 @@ export function guarded(n:bigint){
 `)
   assert.deepEqual(
     statuses(r),
-    { range: 'verified', unused: 'verified', called: 'unknown', guarded: 'unsupported' },
+    { range: 'verified', unused: 'verified', called: 'unsupported', guarded: 'unsupported' },
     JSON.stringify(r.diagnostics),
   )
+  assert.equal(r.proofs[2].leanFile, undefined)
+  assert.match(r.diagnostics.find((d) => d.proofId === r.proofs[2].id)!.message, /Recursive/)
 })
 
 test('symbolic UTF-16, unions, optional fields, and fall-through', async () => {
@@ -668,8 +671,19 @@ function view(n:bigint){return <box value={n}/>}
   writeFileSync(file, body)
   const good = await verify(p)
   assert.deepEqual(statuses(good), { view: 'verified' }, JSON.stringify(good.diagnostics))
+  assert.match(good.proofs[0].coreDigest ?? '', /^[a-f0-9]{64}$/)
   writeFileSync(file, body.replace('count:props.value', 'count:props.value+1n'))
-  assert.deepEqual(statuses(await verify(p)), { view: 'counterexample' })
+  const bad = await verify(p)
+  assert.match(bad.proofs[0].coreDigest ?? '', /^[a-f0-9]{64}$/)
+  assert.deepEqual(statuses(bad), { view: 'counterexample' })
+  writeFileSync(
+    file,
+    body.replace(
+      'function view(n:bigint)',
+      'function view(n:bigint,create:(t:string,p:{value:bigint})=>{count:bigint})',
+    ),
+  )
+  assert.equal((await verify(p)).proofs[0].status, 'unsupported')
 })
 
 test('returned functions, cell writes, parallel inputs and exact scaling', async () => {

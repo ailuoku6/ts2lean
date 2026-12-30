@@ -1,21 +1,15 @@
 import type { BusinessRule, Formula, RuleRef, Mapping } from './rules.js'
-import type { Definition, Term } from './certify.js'
+import type { Definition, Term, Policy } from './core/program.js'
 import type { Target } from './types.js'
 import type { Node } from 'typescript/unstable/ast'
 import { requireModel as need } from './project.js'
-import { same } from './certificate-data.js'
+import { same } from './core/program.js'
 
 export interface BoundRule {
   rule: BusinessRule
   mappings?: readonly Mapping[]
   resolve: (ref: RuleRef) => Target
 }
-
-export type Policy =
-  | { kind: 'test'; atom: Term }
-  | { kind: 'all' | 'any'; items: Policy[] }
-  | { kind: 'when'; guard: Term; then: Policy }
-  | { kind: 'forall' | 'exists'; name: string; type: 'Int' | 'Bool'; body: Policy }
 
 export function buildPolicy(
   binding: BoundRule,

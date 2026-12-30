@@ -24,6 +24,7 @@ const [pkg] = JSON.parse(
 )
 const files = (pkg.files as { path: string }[]).map((f) => f.path)
 assert.ok(!files.some((f) => f.includes('.ts2lean/') || f.includes('node_modules/') || f.startsWith('test/')))
+assert.ok(!files.some((f) => f.startsWith('dist/legacy/')), 'Unexpected retired backend in package')
 for (const target of ['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64']) {
   const file = 'native/' + target + '/' + (target.startsWith('win32') ? 'ts2lean.exe' : 'ts2lean')
   assert.ok(files.includes(file), 'Missing native executable ' + target)
@@ -35,6 +36,12 @@ for (const f of [
   'dist/extension.js',
   'dist/extension.d.ts',
   'formal/Core.lean',
+  'formal/Text.lean',
+  'docs/core-ir.md',
+  'dist/proof/manifest.js',
+  'dist/proof/recurrence.js',
+  'dist/lowering/objects.js',
+  'dist/core/validate.js',
   'formal/Certificate.lean',
   'formal/RuleKernel.lean',
   'formal/RuleCertificate.lean',
@@ -150,6 +157,7 @@ const demo = 'node_modules/ts2lean/examples/'
 copyFileSync(join(root, demo, 'contracts.ts'), join(root, 'contracts.ts'))
 const contracts = JSON.parse(invoke('--file', 'contracts.ts', '--induct', 'credit=openAccount', '--json'))
 assert.equal(contracts.coverage.verified, 3)
+assert.ok(contracts.proofs.every((p: { coreDigest?: string }) => /^[a-f0-9]{64}$/.test(p.coreDigest ?? '')))
 assert.ok(
   contracts.proofs.some((p: { theorems: string[] }) => p.theorems.some((t) => t.endsWith('_invariant'))),
 )

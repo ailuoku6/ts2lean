@@ -1,11 +1,10 @@
 import * as ts from 'typescript/unstable/ast'
 import type { Checker } from 'typescript/unstable/sync'
-import { requireModel as need } from './project.js'
-import { symbol } from './values.js'
-import type { Term } from './certify.js'
-import { same, num } from './certificate-data.js'
+import { requireModel as need } from '../project.js'
+import { symbol } from './bind.js'
+import type { Term, Access } from '../core/program.js'
+import { same, num } from '../core/program.js'
 
-export type Access = ['fresh' | 'release', number] | ['alias' | 'use', number, number]
 type Ref = { id: number; root: number; release?: string }
 // Straight-line local region. Alias identities are independently replayed in
 // Lean. Ref values never leave this region, including through a helper call.

@@ -1,6 +1,6 @@
-import type { Policy } from './rule-ir.js'
-import { typeOf, range, project, witness as sample } from './certificate-data.js'
-import type { Definition, Term } from './certify.js'
+import type { Policy } from './core/program.js'
+import { typeOf, domain, range, project, witness as sample } from './proof/layout.js'
+import { candidate, precondition, type Definition, type Term } from './core/program.js'
 
 const trace = (t: Extract<Term, { kind: 'region' }>) =>
   '[' + t.ops.map((op) => '.' + op.join(' ')).join(',') + ']'
@@ -8,10 +8,21 @@ const trace = (t: Extract<Term, { kind: 'region' }>) =>
 // checked calls. No result is taken from the target when interpreting a call.
 function source(t: Term): string {
   switch (t.kind) {
+    case 'store':
+    case 'entry':
+    case 'address':
+    case 'fold':
+    case 'collection':
+    case 'trace':
+    case 'iterate':
+    case 'assert':
+    case 'math':
+    case 'builtin':
+      throw new Error('Unsupported translation model')
     case 'region':
       return '(.check (ownership ' + trace(t) + ') ' + source(t.body) + ')'
     case 'domain':
-      return '(.val (decide (' + t.predicates.join(' ∧ ') + ')))'
+      return '(.val (decide (' + t.inputs.flatMap((i) => domain(t.sorts[i], 'x' + i)).join(' ∧ ') + ')))'
     case 'array':
     case 'record': {
       const refs = t.values.map((_, i) => 'p' + i)
@@ -90,10 +101,21 @@ function source(t: Term): string {
 
 function native(t: Term): string {
   switch (t.kind) {
+    case 'store':
+    case 'entry':
+    case 'address':
+    case 'fold':
+    case 'collection':
+    case 'trace':
+    case 'iterate':
+    case 'assert':
+    case 'math':
+    case 'builtin':
+      throw new Error('Unsupported translation model')
     case 'region':
       return native(t.body)
     case 'domain':
-      return '(decide (' + t.predicates.join(' ∧ ') + '))'
+      return '(decide (' + t.inputs.flatMap((i) => domain(t.sorts[i], 'x' + i)).join(' ∧ ') + '))'
     case 'array':
       return '[' + t.values.map(native).join(',') + ']'
     case 'record':
@@ -248,7 +270,8 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
     // Printed Lean is tied to the exact input snapshot used for this definition.
     declarations.push('-- ' + d.id + ' source SHA-256 ' + d.sha256)
     const f = d.id,
-      ty = typeOf(d.body.sort)
+      ty = typeOf(d.body.sort),
+      value = d.iteration ? candidate(d)! : d.body
     const bind = d.args.map((a, i) => `(x${i} : ${typeOf(a)})`).join(' ')
     const args = d.args.map((_, i) => 'x' + i).join(' ')
     const pre = `(${f}_pre ${args})`,
@@ -261,7 +284,8 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
         `def ${name} ${bind} ${extra} : ${typeOf(t.sort)} := ${native(t)}`,
       )
     }
-    define(f + '_pre', d.pre)
+    const predicate = precondition(d)
+    define(f + '_pre', predicate)
     if (!d.iteration) define(f, d.body)
     d.posts.forEach((post, i) => define(f + '_post' + i, post.term, `(result : ${ty})`))
     const cases = d.args
@@ -291,7 +315,7 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
         .join('\n')
     }
     const preSrc = `(${f}_pre_src ${args})`
-    theorem(f + '_pre_safe', `${bind} : safe ${preSrc}`, auto([d.pre], [f + '_pre_src']))
+    theorem(f + '_pre_safe', `${bind} : safe ${preSrc}`, auto([predicate], [f + '_pre_src']))
     theorem(
       f + '_pre_link',
       `${bind} : run ${preSrc} = some ${pre}`,
@@ -311,7 +335,7 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
       theorem(
         name,
         `${bind} ${hp} : ${range(b.left)} ∧ ${range(b.right)}`,
-        auto([d.pre], [f + '_pre', ...functions]),
+        auto([predicate], [f + '_pre', ...functions]),
       )
       hints.push(
         `have product${i} := RuleCert.product_range x${b.left} x${b.right} (${b.min}) (${b.max}) (${name} ${args} h).1 (${name} ${args} h).2`,
@@ -319,11 +343,12 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
     }
     if (d.iteration) {
       const it = d.iteration
+      if (it.infer) throw Error('Inferred recurrences have no translation certificate')
       const wrap = (t: Term) => '(fun (state : Int) => ' + source(t) + ')'
       const start = source(it.start),
         guard = wrap(it.guard),
         step = wrap(it.step),
-        exit = wrap(it.exit)
+        exit = wrap(d.body)
       const rank = '(fun (state : Int) => (' + native(it.rank) + ').toNat)'
       const domain = it.start.sort === 'Number' ? range('state') + ' ∧ ' : ''
       const inv =
@@ -338,7 +363,7 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
         ')'
       declarations.push(
         `def ${f}_src ${bind} : Expr ${ty} := .bind ${start} (fun state => iterateE ${guard} ${step} ${exit} (${rank} state) state)`,
-        `def ${f} ${bind} : ${ty} := ${native(d.body)}`,
+        `def ${f} ${bind} : ${ty} := ${native(value)}`,
       )
       theorem(
         f + '_iteration',
@@ -377,7 +402,7 @@ all_goals intros <;> simp [${[f, f + '_pre', ...rules, ...functions, ...summarie
       const postSrc = `(${name}_src ${args} ${fn})`
       const goal = `${bind} ${hp}`
       const defs = [f + '_pre', f]
-      const scoped: Term = { kind: 'let', name: 'result', arg: d.body, body: term, sort: 'Bool' }
+      const scoped: Term = { kind: 'let', name: 'result', arg: value, body: term, sort: 'Bool' }
       theorem(name + '_safe', `${goal} : safe ${postSrc}`, auto([scoped], [name + '_src', ...defs]))
       theorem(
         name + '_link',

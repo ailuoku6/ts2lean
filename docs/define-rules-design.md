@@ -104,7 +104,7 @@ defineRules({
 | 加载清单 | 新增 src/rules/schema.ts | 数据声明 → 规范化 ID、版本、引用表 | 未知字段、循环依赖、重复 ID、空规则 |
 | 绑定源码 | 复用 src/project.ts 和 TS checker | 模块导出 → 声明身份、实际参数、文件位置、快照摘要 | 同名误匹配、歧义、未解析别名、规则零匹配 |
 | 提取语义 | 新增 src/rules/lower.ts | 带类型 AST → 表达式、事件、资源、观察结果 | 未支持分支、隐式副作用、遗漏 throw 或取消 |
-| 类型与效果检查 | 复用 src/certify.ts 的 Term/Sort，增加受控构造器 | 规范化输入 → 封闭、带类型和作用域的 CoreIR | 未绑定变量、混合整数语义、错误句柄、跨域引用 |
+| 类型与效果检查 | 复用 src/core/program.ts 的 Term/Sort，增加受控构造器 | 规范化输入 → 封闭、带类型和作用域的 CoreIR | 未绑定变量、混合整数语义、错误句柄、跨域引用 |
 | 构建规则 | 新增 src/rules/obligations.ts | 业务构造器 → 一组带 ID 的公式、可满足性目标及依赖 | 隐藏前提、对同一见证错误拆分、引理依赖环 |
 | 证明和转换 | 复用 src/certificate-lean.ts、src/lean.ts | 源解释器、目标定义、局部对应证明、公式 → Lean 模块 | 未证明的映射、未完成的义务、未授权公理 |
 | 合并与覆盖 | 复用 src/composition.ts、src/index.ts | 清单 + 本次证书 → 规则级报告及迁移报告 | 缺漏、过期模块、弱化结论、仅生成未证明 |

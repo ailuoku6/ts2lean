@@ -23,7 +23,7 @@ const help =
     'ts2lean emit [same project options]   Generate business obligations only',
     'ts2lean doctor [--lean PATH] [--json]',
     'ts2lean skill [show|path|install] [--dir .agents/skills]',
-    'Proof options: --unroll N (0..32), --induct transition=initializer (repeatable)',
+    'Proof options: --certificate (check or emit), --unroll N (0..32), --induct transition=initializer (repeatable)',
     'Options: --file repeatable, --timeout MS, --out DIR, --lean PATH or TS2LEAN_LEAN',
     'Exit codes: 0 success, 1 incomplete verification, 2 usage/config, 3 unavailable Lean',
   ].join('\n')
@@ -43,6 +43,7 @@ try {
     options: {
       proofs: { type: 'string' },
       rules: { type: 'string', multiple: true },
+      certificate: { type: 'boolean' },
       compose: { type: 'boolean' },
       project: { type: 'string', short: 'p' },
       file: { type: 'string', multiple: true },
@@ -105,6 +106,7 @@ try {
     if (v['max-live'] !== undefined && !/^(0|[1-9][0-9]*)$/.test(v['max-live']))
       throw Error('Use a nonnegative integer for --max-live')
     const r = await verify({
+      certificate: v.certificate,
       targetObject: v['target-object'],
       maxLive: v['max-live'] === undefined ? undefined : Number(v['max-live']),
       resources: resources && Object.fromEntries(resources),

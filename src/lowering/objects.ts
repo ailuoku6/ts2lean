@@ -1,20 +1,13 @@
 import * as ts from 'typescript/unstable/ast'
-import type { State, Value } from './types.js'
-import { symbol, literalId, scalar, absent } from './values.js'
-import { requireModel as need } from './project.js'
-import { zero, yes, int } from './logic.js'
-
-type Evaluate = (n: ts.Node, s: State) => Value
+import { SymbolFlags, type Checker, type CompilerOptions } from 'typescript/unstable/sync'
+import { symbol } from './bind.js'
+import { requireModel as need } from '../project.js'
 
 // A sealed constructor with parameter properties has a fixed field layout.
 // Method invocation still interprets the actual body with an explicit receiver.
-export function construct(n: ts.NewExpression, s: State, expr: Evaluate): Value {
-  need(
-    ts.isIdentifier(n.expression) && !s.env.has(n.expression.text),
-    n,
-    'Expected a statically resolved class',
-  )
-  const decl = symbol(s.checker, n.expression)?.valueDeclaration?.resolve()
+export function classShape(n: ts.NewExpression, checker: Checker) {
+  need(ts.isIdentifier(n.expression), n, 'Expected a statically resolved class')
+  const decl = symbol(checker, n.expression)?.valueDeclaration?.resolve()
   need(
     decl &&
       ts.isClassDeclaration(decl) &&
@@ -25,7 +18,7 @@ export function construct(n: ts.NewExpression, s: State, expr: Evaluate): Value 
     n,
     'Expected a concrete class without decorators or inheritance',
   )
-  const fields = new Map<string, Value>(),
+  const fields = new Map<string, ts.Expression>(),
     methods = new Map<string, ts.MethodDeclaration>()
   let found = false
   const args = n.arguments ?? []
@@ -55,13 +48,8 @@ export function construct(n: ts.NewExpression, s: State, expr: Evaluate): Value 
           p,
           'Use required readonly parameter properties',
         )
-        const v = expr(args[i], s)
-        need(
-          v.kind !== 'handle' && v.kind !== 'closure' && v.kind !== 'promise',
-          n,
-          'Expected plain constructor arguments',
-        )
-        fields.set(p.name.text, v)
+        need(!fields.has(p.name.text), p, 'Duplicate parameter property')
+        fields.set(p.name.text, args[i])
       })
     } else {
       need(
@@ -77,14 +65,42 @@ export function construct(n: ts.NewExpression, s: State, expr: Evaluate): Value 
     }
   }
   need(found, n, 'Expected a parameter-property constructor')
-  return { kind: 'record', tag: zero, fields, methods }
+  return { fields, methods }
 }
 
-export function jsxArguments(n: ts.JsxSelfClosingElement | ts.JsxElement, s: State, expr: Evaluate): Value[] {
+// Classic JSX has an implicit use of the configured name. Resolve it at
+// the element, just as a direct call at that lexical position would be.
+export function jsxFactory(
+  n: ts.JsxSelfClosingElement | ts.JsxElement,
+  c: Checker,
+  options?: CompilerOptions,
+) {
+  const name = options?.jsxFactory
+  const file = n.getSourceFile()
+  need(
+    options?.jsx === 3 && name && !/@jsx/i.test(file.text),
+    n,
+    'Expected a classic project with an explicit JSX factory',
+  )
+  const decl = c.resolveName(name, SymbolFlags.Value | SymbolFlags.Alias, n)?.valueDeclaration?.resolve()
+  need(
+    decl &&
+      ts.isFunctionDeclaration(decl) &&
+      decl.name?.text === name &&
+      decl.parent === file &&
+      decl.body &&
+      !decl.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword),
+    n,
+    'Expected a synchronous factory implementation in this file',
+  )
+  return decl
+}
+
+export function jsxShape(n: ts.JsxSelfClosingElement | ts.JsxElement) {
   const opening = ts.isJsxElement(n) ? n.openingElement : n
   const tag = opening.tagName
   need(ts.isIdentifier(tag) && /^[a-z][a-zA-Z0-9-]*$/.test(tag.text), n, 'Expected an intrinsic tag')
-  const fields = new Map<string, Value>()
+  const fields = new Map<string, ts.Expression | undefined>()
   for (const p of opening.attributes.properties) {
     need(
       ts.isJsxAttribute(p) && ts.isIdentifier(p.name) && p.name.text !== '__proto__',
@@ -93,31 +109,23 @@ export function jsxArguments(n: ts.JsxSelfClosingElement | ts.JsxElement, s: Sta
     )
     const v = p.initializer
     need(!v || (ts.isJsxExpression(v) && v.expression), p, 'Use expression attributes')
-    const field = v ? expr(v.expression!, s) : scalar('boolean', yes)
-    need(
-      field.kind !== 'closure' && field.kind !== 'handle' && field.kind !== 'promise',
-      p,
-      'Expected a data attribute',
-    )
-    fields.set(p.name.text, field)
+    need(!fields.has(p.name.text), p, 'Duplicate attribute')
+    fields.set(p.name.text, v?.expression)
   }
-  const args: Value[] = [
-    { ...scalar('string', int(literalId(tag.text, n))), size: int(tag.text.length) },
-    fields.size ? { kind: 'record', fields, tag: zero } : absent(1),
-  ]
+  const children: ts.Expression[] = []
   if (ts.isJsxElement(n))
     for (const child of n.children) {
       if (ts.isJsxExpression(child)) {
         need(!child.dotDotDotToken, child, 'Spread children are not modeled')
-        if (child.expression) args.push(expr(child.expression, s))
+        if (child.expression) children.push(child.expression)
       } else {
         need(
           ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child),
           child,
           'Use nested elements or explicit child expressions',
         )
-        args.push(expr(child, s))
+        children.push(child)
       }
     }
-  return args
+  return { tag: tag.text, fields, children }
 }

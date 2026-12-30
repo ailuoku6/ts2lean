@@ -8,7 +8,6 @@ interface ProjectContext {
   ruleSources: Map<string, ts.SourceFile>
   certified: Map<string, Target>
   targets: Target[]
-  lemmas: Map<string, Target>
   checker: Checker
   diagnostics: Diagnostic[]
   compilerOptions: CompilerOptions
@@ -135,9 +134,8 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
       seen = new Set()
     const requested = new Map(Object.entries(options.induct ?? {}))
     const safety = options.command === 'safety'
-    const certifying = options.command === 'certify'
+    const certifying = options.command === 'certify' || !!options.certificate
     const certified = new Map<string, Target>()
-    const lemmas = new Map<string, Target>()
     const active: Target[] = []
     const inline = new Set<ts.Node>()
     const locals = new Map<Tag, string[]>()
@@ -151,7 +149,20 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
         (!selected.size || selected.has(file)) &&
         !file.includes('/node_modules/') &&
         !program.isSourceFileFromExternalLibrary(sf)
-      if (!include && !certifying && (safety || !sf.text.includes('@lemma'))) continue
+      if (!include && !certifying && (safety || !sf.text.includes('@lemma'))) {
+        // File filters select roots only. Direct calls still need their
+        // resolved implementation, including cross-file import aliases.
+        for (const fn of sf.statements) {
+          if (
+            ts.isFunctionDeclaration(fn) &&
+            fn.name &&
+            fn.body &&
+            !tagsOf(fn).some((t) => known.includes(t.tag))
+          )
+            certified.set(keyOf(fn), { fn, tags: [], name: fn.name.text, source: at(fn) })
+        }
+        continue
+      }
       if (include) seen.add(file)
       let text = sf.text
       function visit(fn: ts.Node): void {
@@ -171,8 +182,7 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
           return
         // Never discard annotations on an imported dependency. Only truly
         // contract-free helpers may omit a business theorem.
-        if (certifying && top && !tags.length)
-          certified.set(keyOf(fn), { fn, tags, name: fn.name!.text, source: at(fn) })
+        if (top && !tags.length) certified.set(keyOf(fn), { fn, tags, name: fn.name!.text, source: at(fn) })
         if (!include && (!top || !(certifying ? tags.length : tags.some((t) => t.tag === 'lemma')))) return
         if ((safety && top) || tags.length) {
           const target: Target = {
@@ -188,10 +198,9 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
             if (matched.length > 1) throw Error('Duplicate symbolic target ' + top.text)
             if (matched.length) normalize(target, fn, matched[0], checker)
           }
-          if (top && certifying) certified.set(keyOf(fn), target)
+          if (top) certified.set(keyOf(fn), target)
           targets.push(target)
           if (include) active.push(target)
-          if (top && tags.some((t) => t.tag === 'lemma')) lemmas.set(keyOf(fn), target)
           if (!top) target.error = 'Only top-level named function implementations can be verified'
           else if (tags.some((t) => !['requires', 'prove', 'modifies', 'pure', 'lemma'].includes(t.tag)))
             target.error = 'Unsupported verification tag'
@@ -392,7 +401,6 @@ export function withProject<R>(options: Options, run: (project: ProjectContext) 
       ruleSources,
       targets: active,
       certified,
-      lemmas,
       checker,
       diagnostics,
       compilerOptions,

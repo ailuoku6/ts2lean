@@ -1,4 +1,4 @@
-import type { IR } from './types.js'
+import type { IR } from './core/formula.js'
 export interface Goal {
   suffix: string
   formula: IR

@@ -64,6 +64,8 @@ export async function inspectLean(bin = 'lean') {
   }
 }
 export function auditOutput(stdout: string, theorems: string[]): Diagnostic | null {
+  if (!theorems.length || new Set(theorems).size !== theorems.length)
+    return { code: 'LEAN_OUTPUT', message: 'Expected a nonempty list of distinct theorems' }
   if (/(?:^|\n).*(?:error:|warning:)/.test(stdout))
     return { code: 'LEAN_FAILED', message: 'Lean reported errors or warnings' }
   const lines = stdout.split(/\r?\n/)

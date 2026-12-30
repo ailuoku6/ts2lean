@@ -1,9 +1,9 @@
 import * as ts from 'typescript/unstable/ast'
 import type { Checker } from 'typescript/unstable/sync'
-import type { Term, Sort } from './certify.js'
+import type { Term, Sort } from './core/program.js'
 import type { Mapping, RuleRef } from './rules.js'
 import { at, requireModel as need } from './project.js'
-import { domain, same } from './certificate-data.js'
+import { same } from './core/program.js'
 
 // Match imports by their lexical symbol, not by spelling. A local binding
 // with the same name must never inherit a framework API's meaning.
@@ -229,7 +229,7 @@ export function lowerPage(
     body,
     inputs: [state, event],
     snapshot,
-    guards: domain(event.sort, 'x1'),
+
     events: events.map((e) => at(e.node)),
     mappingIndices: [...used],
   }

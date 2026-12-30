@@ -26,6 +26,7 @@ export interface TranslationCertificate {
 }
 export type SafetyCheck = 'nullSafety' | 'resourceLifecycle' | 'heapReachability' | 'capacity'
 export interface Options {
+  certificate?: boolean
   symbolic?: SymbolicRules
   command?: 'check' | 'safety' | 'emit' | 'certify'
   /** Explicit data manifests, bound relative to the tsconfig directory. */
@@ -62,6 +63,7 @@ export interface Proof {
   assumptions: string[]
   claims: string[]
   status: Status
+  coreDigest?: string
   strategy?: 'scalar' | 'structural' | 'certificate'
   cache?: { hit: boolean; key: string; sourceArtifacts?: string }
   inputs?: { name: string; kind: string; values?: number[]; literals?: string[] }[]

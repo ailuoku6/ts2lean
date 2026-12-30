@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { pair, fn, contract, unsupported, invalid } from './pair-helpers.ts'
 
 function property(
@@ -110,8 +111,23 @@ property(
   '(fun _ => none) (fun z => if z=0 then some 1 else none)',
   'have bad := congrFun h 0; simp at bad',
 )
-property('06 bigint equality', 'x:bigint', 'return x', 'equal(r,x)', 'equal(r,x+1n)', '0')
-property('06 text equality', 'x:string', 'return x', 'equal(r,x)', "equal(r,'a')", '0')
+pair(
+  'P0-06 bigint equality',
+  fn('x:bigint', 'equal(r,x)', 'return x'),
+  fn('x:bigint', 'equal(r,x+1n)', 'return x'),
+  contract,
+)
+pair(
+  'P0-06 text equality',
+  fn('x:string', 'equal(r,x)', 'return x'),
+  fn('x:string', "equal(r,'a')", 'return x'),
+  {
+    violation: 'CONTRACT_FAILED',
+    inspect(p) {
+      assert.equal(p.witness?.x, '')
+    },
+  },
+)
 for (const [op, expected, wrong, input] of [
   ['===', 'x===0n', 'x!==0n', '0'],
   ['!==', 'x!==0n', 'x===0n', '1'],

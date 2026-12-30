@@ -21,6 +21,8 @@
 
 契约可以调用独立的纯函数，也可以比较两种算法。可以验证任意有限长度列表的部分纯回调、递归树、集合更新、部分 `bigint` 递归和循环、任意有限事件序列上的状态不变量，以及 Promise 成功或拒绝后的业务结果。还可单独检查退出时的对象保留和资源峰值。完整范围见[语言支持表](docs/language-support.md)。
 
+统一 Core IR 的执行流程、验证器边界和支持的语义范围见[Core 架构说明](docs/core-ir.md)。
+
 ## 安装
 
 需要 Node.js 24 或更高版本。首次运行 `ts2lean` 或 `ts2lean doctor` 时，如果没有找到 Lean 4.33.1，工具会按当前平台从 Lean 官方 GitHub Release 下载并校验完整工具链。不同平台的压缩包约 559–576 MB，下载后缓存在用户目录，后续运行复用。`emit` 不需要 Lean，也不会触发下载。
@@ -125,7 +127,13 @@ verified        src/inventory.ts#remaining:business
 
 一个输出为 `counterexample` 的反例不是“测试样例碰巧失败”。工具会生成相应的 Lean 存在性定理，并要求 Lean 检查反例确实满足输入域且违反对应性质。
 
-JSON 报告会包含函数和契约文本、反例输入、源码位置、生成的 `.lean` 文件、公理审计日志和覆盖统计。默认产物位于 `.ts2lean/runs/run-*/`，建议把 `.ts2lean/` 加入项目忽略文件。每个证明目标会标注所用策略（`scalar`、`structural` 或 `certificate`）。证明缓存位于 `.ts2lean/runs/cache/`，缓存摘要绑定项目源码和依赖、解析后的 TypeScript 选项、命令、规则、ts2lean/TypeScript/Lean 版本及证明 IR。命中后报告的 `cache.sourceArtifacts` 指向原 Lean 产物目录，`leanFile` 与日志仍指向可审计的旧文件。Lean 版本变化会生成新摘要并重新运行证明。
+JSON 报告会包含函数和契约文本、反例输入、源码位置、生成的 `.lean` 文件、公理审计日志和覆盖统计。默认产物位于 `.ts2lean/runs/run-*/`，建议把 `.ts2lean/` 加入项目忽略文件。
+
+**破坏性变更**　`check`、`safety`、`emit` 和 `certify` 统一使用 Core IR。报告移除了 `frontend` 字段。读取报告时用 `status` 判断结论，用 `strategy` 查看策略，用 `coreDigest` 关联程序快照与证明清单。无法提取语义或匹配策略的目标返回 `unsupported`，不会生成 Lean 证明。
+
+`check --certificate` 和 `verify({ certificate: true })` 会对同一份核心程序同时检查业务目标和翻译定理。`emit --certificate` 只生成 Lean。需要单独生成可供其他 Lean 文件导入的证书或合并多个入口时，可继续使用 `certify`。各模式的支持范围见[统一前端与证明义务](docs/certificates.md#统一前端与证明义务)。
+
+同一进程可以复用已经通过 Lean 审计的普通证明。缓存摘要绑定项目源码、依赖、解析后的 TypeScript 选项、命令、规则、工具版本和证明 IR。复用前会重新生成 Lean 源码，核对定理清单、原文件和日志摘要，并重新审计公理。命中时 `cache.sourceArtifacts` 指向原产物目录。跨进程调用及带翻译证书的请求会重新运行 Lean。
 
 ## 常用命令
 
@@ -207,7 +215,7 @@ Node API 对应 `verify({ induct: { credit: 'openAccount' } })` 或 `verify({ un
  * @prove r => subset(r, xs)
  */
 export function keep(xs: readonly bigint[]) {
-  return xs.filter(x => x > 0n)
+  return xs.filter((x) => x > 0n)
 }
 ```
 
