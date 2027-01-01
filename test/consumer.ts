@@ -34,6 +34,7 @@ assert.ok(
 assert.ok(!files.some((f) => f.startsWith('dist/legacy/')), 'Unexpected retired backend in package')
 assert.ok(!files.some((f) => /^dist\/(?:lowering\/|(?:frontend|project|types)\.)/.test(f)))
 assert.ok(!files.some((f) => f.startsWith('compiler/')))
+assert.ok(!files.some((f) => /^dist\/proof\/(search|affine|constraints|symbolic-rules)\./.test(f)))
 assert.deepEqual(pkg.bundled, ['@ts2lean/compiler'])
 for (const target of ['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64']) {
   const file = 'native/' + target + '/' + (target.startsWith('win32') ? 'ts2lean.exe' : 'ts2lean')
@@ -69,6 +70,10 @@ for (const f of [
   'formal/RuleCertificate.lean',
   'formal/Lifetimes.lean',
   'formal/ProductRange.lean',
+  'formal/Solver.lean',
+  'formal/Tactics.lean',
+  'formal/Offline.lean.inc',
+  'dist/proof/solver.js',
   'docs/rules.md',
   'examples/rules/policy.ts',
   'examples/rules/rules.json',

@@ -35,15 +35,7 @@ export function collections(plan: ProofPlan): Deduction {
     .map((o) => run(contract.requires[o.index].fn, args))
     .join(' ∧ ')
   if (pre) {
-    const witnesses = params.map((p) => {
-      const k = u.types[p.type].kind
-      return k === 'array' ? '[]' : k === 'set' ? '(fun _ => False)' : k === 'map' ? '(fun _ => none)' : '0'
-    })
-    theorem(
-      'inputs_feasible',
-      ': ∃ ' + context + ', ' + pre,
-      'refine ⟨' + witnesses.join(', ') + ', ?_⟩\nfirst | decide | (simp <;> grind) | grind',
-    )
+    theorem('inputs_feasible', ': ∃ ' + context + ', ' + pre, 'ts_feasible')
     context += ' (_h : ' + pre + ')'
   }
   const xs = params.findIndex((p) => u.types[p.type].kind === 'array')

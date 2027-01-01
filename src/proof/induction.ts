@@ -1,5 +1,4 @@
 import type { IR, Model } from '../core/formula.js'
-import { decodeText } from '../core/text.js'
 import { print } from '../render.js'
 // Each constructor is a source return path. Its premises are only the input
 // domain, branch guard and prior reachability. The invariant is NOT a premise.
@@ -13,9 +12,7 @@ export function reachability(model: Model, id: number) {
   const theorem = prefix + '_invariant'
   const vector = (xs: IR[]) => xs.map((x) => '(' + print(x) + ')').join(' ')
   const hasDomain = model.domain[0] !== 'true'
-  const sample = model.vars.map((v) => String(v.literals?.[0] ?? v.values?.[0] ?? 0))
-  for (const [i, v] of model.vars.entries())
-    if (v.kind === 'utf16Length') sample[i] = String(decodeText(BigInt(sample[i - 1])).length)
+  const fresh = names.map((_, i) => '_init' + i)
   const definition = [
     'inductive ' + reach + ' : ' + 'Int → '.repeat(arity) + 'Prop where',
     '  | init : ' + reach + ' ' + vector(initial),
@@ -33,13 +30,15 @@ export function reachability(model: Model, id: number) {
       print(invariant) +
       ' := by',
     '  induction h with',
-    '  | init => exact ' +
+    '  | init =>',
+    '    obtain ⟨' + fresh.join(', ') + ', hinput⟩ := ' + prefix + '_feasible',
+    '    exact ' +
       prefix +
       '_goal' +
       base +
       ' ' +
-      sample.map((v) => '(' + v + ') ').join('') +
-      (hasDomain ? '(by decide)' : ''),
+      fresh.join(' ') +
+      (hasDomain ? (model.pre[0] === 'true' ? ' hinput' : ' hinput.1') : ''),
   ]
   for (const [i, s] of steps.entries()) {
     const bind = names.join(' ')

@@ -387,3 +387,41 @@ theorem exact_order (edges : List Edge) (root : Nat) (order : List Nat)
   exact ⟨(List.reverse_perm _).nodup h, by simpa [or_comm] using exactSet⟩
 
 end Worklist
+
+namespace Worklist
+open Ownership
+
+-- A queue removes each vertex at most once. Each discovery consumes an
+-- edge, so the root plus the number of edges bounds the necessary fuel.
+-- exact_order independently checks both reachability and closure.
+def discover (edges : List Edge) : Nat → List Nat → List Nat → List Nat
+  | 0, _, seen | _, [], seen => seen.reverse
+  | fuel+1, v :: todo, seen =>
+    let next := edges.foldl (fun (state : List Nat × List Nat) e =>
+      if e.1 == v && !state.2.contains e.2 then
+        (e.2 :: state.1, e.2 :: state.2)
+      else state) ([], seen)
+    discover edges fuel (todo ++ next.1.reverse) next.2
+
+def orderFromZero (edges : List Edge) : List Nat :=
+  (discover edges (edges.length + 1) [0] [0]).drop 1
+
+def containsTarget (edges : List Edge) (target : Nat) (expected : Bool) : Bool :=
+  let order := orderFromZero edges
+  replay edges [0] order && ((0 :: order).contains target == expected)
+
+theorem found (edges : List Edge) (target : Nat)
+    (ok : containsTarget edges target true = true) : Reach edges 0 target := by
+  simp only [containsTarget, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem] at ok
+  exact ((exact_order edges 0 _ ok.1).2 target).mp ok.2
+
+theorem absent (edges : List Edge) (target : Nat)
+    (ok : containsTarget edges target false = true) : ¬ Reach edges 0 target := by
+  simp only [containsTarget, Bool.and_eq_true, beq_iff_eq, Bool.eq_false_iff] at ok
+  exact fun h => ok.2 (List.contains_iff_mem.mpr (((exact_order edges 0 _ ok.1).2 target).mpr h))
+
+end Worklist
+
+theorem Ownership.overCapacity (limit : Nat) :
+    ∃ k, Ownership.sizeAfter limit false k > limit := by
+  exact ⟨limit+1, by rw [Ownership.unbounded]; omega⟩

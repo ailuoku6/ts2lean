@@ -18,7 +18,7 @@ macOS 目标使用 scriptc 0.6.0 的 macOS 14+ 运行时，Linux 使用 glibc 2.
 
 npm 入口 dist/npm-cli.js 根据 process.platform 和 process.arch 启动原生程序，通过 TS2LEAN_NODE 传入当前 Node 的绝对路径。直接调用原生程序时默认从 PATH 寻找 node。原生程序以参数数组启动 dist/cli.js，保留标准流和退出码。
 
-TS7 项目检查、符号执行、有限候选搜索与 Lean 调度在 Node 24+ 中执行。原生后端校验中间表示并生成 Lean 源码，再由 Node 调用 Lean 4.33.1，审计每个定理的公理依赖。首次验证或执行 doctor 时会按平台下载官方 Lean 4.33.1 压缩包，核对固定 SHA-256 后安装到用户缓存。可用 TS2LEAN_LEAN 或 --lean 指定已有 Lean，也可通过 TS2LEAN_LEAN_CACHE 指定缓存目录。
+Node 24+ 负责项目检查、符号执行、证明义务构造、调用 Lean 及审计。标量求解通过 `lean --run formal/Solver.lean` 运行，求解进程可在多个目标间复用。验证器校验返回数据，通过原生渲染器或固定模板生成定理，再用独立的 Lean 4.33.1 进程检查证明和公理依赖。首次验证或执行 doctor 时会按平台下载官方 Lean 4.33.1 压缩包，核对固定 SHA-256 后安装到用户缓存。可用 TS2LEAN_LEAN 或 --lean 指定已有 Lean，也可通过 TS2LEAN_LEAN_CACHE 指定缓存目录。
 
 完整包以 npm workspace 依赖的形式随附 `@ts2lean/compiler`，使用 Node Worker 运行它。构建时请先执行 `npm ci --ignore-scripts` 建立 workspace 链接。单独运行 `npm run pack:core` 则从 `src/core-api.ts` 及其传递依赖重新构建，只分发 Core 验证器、证明库和原生渲染器，详见[独立验证器](core-api.md)。
 

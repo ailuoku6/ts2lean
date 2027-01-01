@@ -12,14 +12,14 @@ export function typeOf(s: Sort): string {
     ')'
   )
 }
-export function witness(s: Sort, i: number): string {
-  if (typeof s === 'string') return s === 'Bool' ? String(!!i) : String(i)
+export function defaultValue(s: Sort): string {
+  if (typeof s === 'string') return s === 'Bool' ? 'false' : '0'
   if ('list' in s) return '[]'
   if ('promise' in s) return 'none'
   return (
     '(' +
     s.fields
-      .map(([, v]) => witness(v, i))
+      .map(([, v]) => defaultValue(v))
       .concat('()')
       .join(',') +
     ')'

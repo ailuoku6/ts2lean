@@ -45,8 +45,18 @@ function copy(file: string) {
   mkdirSync(join(path, '..'), { recursive: true })
   copyFileSync(join(root, file), path)
 }
-for (const name of ['Core', 'Text', 'Certificate', 'RuleKernel', 'RuleCertificate', 'ProductRange'])
+for (const name of [
+  'Core',
+  'Text',
+  'Certificate',
+  'RuleKernel',
+  'RuleCertificate',
+  'ProductRange',
+  'Solver',
+  'Tactics',
+])
   copy('formal/' + name + '.lean')
+copy('formal/Offline.lean.inc')
 copy('formal/lean-toolchain')
 copy('THIRD_PARTY_NOTICES.txt')
 for (const { id } of targets) {

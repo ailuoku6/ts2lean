@@ -43,6 +43,7 @@ lines = [f"""# pi 历史缺陷回溯验证 · 60 对
 
 - [优化前数据](results.json) 的原始运行有 {unknown(baseline)} 个未决目标。比较时只使用原始运行，不计历史补充结果。
 - [复测报告]({r['report']}) 中，{len(r['compilation']['whole'])} 个函数体整块进入 scriptc Typed IR。对 {r['checked']} 份新生成的证明核对了 {r['audited']} 条 Lean 声明、允许的公理、Lean 源码与日志摘要。旧版错误通过 {s['oldVerified']} 个，修复版报告反例 {s['fixedCounterexample']} 个。
+- 本次复测由 Lean 搜索候选输入。每个目标的 `F<N>.solver.json` 都核对了 Core 摘要、候选类型和证明清单中的见证行。
 - Node 复跑 [自动反例和独立样例](optimized.json) 时，{s['replayed']} 个自动反例和 {s['concrete']} 组独立输入均使旧版违反契约，修复版满足契约。
 - 使用 ts2lean {r['tool']['version']} 工作区构建、TypeScript {r['tool']['typescript']} 和 {r['tool']['lean']}。
 
@@ -93,6 +94,7 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
 with zipfile.ZipFile(dest) as z:
     assert z.testzip() is None
     assert sum(p.endswith('.audit.json') for p in z.namelist()) == r['checked']
+    assert sum(p.endswith('.solver.json') for p in z.namelist()) == r['checked']
     for url in re.findall(r'\]\(([^)]+)\)',(root/'README.md').read_text()):
         assert url.startswith('https://') or 'pi60/'+url in z.namelist(),url
 print(dest, len(files),'files')

@@ -1,3 +1,4 @@
+import type { Summary } from './solver.js'
 import { finiteSummaries } from './recurrence.js'
 import { selectNullChecks } from './safety.js'
 import { and, or, implies, yes, no, int, ite, zero, eq, safe } from '../logic.js'
@@ -9,7 +10,7 @@ import { clauses, type ProofPlan } from './plan.js'
 import { decodeText } from '../core/text.js'
 import { executor } from './execute.js'
 import { inputs as decodeInputs, type Value } from './values.js'
-export function symbolic(plan: ProofPlan): Model {
+export function symbolic(plan: ProofPlan, suggestions?: Summary[]): Model {
   const u = plan.checked.unit
   const root = u.program[u.root],
     contract = u.contracts[u.root]
@@ -43,7 +44,7 @@ export function symbolic(plan: ProofPlan): Model {
       origin: origin(code === 'FRAME_VIOLATION' ? obligation('frame') : current),
     })
   }
-  const { recurrences, summaries } = finiteSummaries(u)
+  const { recurrences, summaries } = finiteSummaries(u, suggestions)
   const run = executor(u, check, summaries)
   function predicate(env: Value[], pc: IR) {
     let result = yes
@@ -120,11 +121,6 @@ export function symbolic(plan: ProofPlan): Model {
     const trace = path.value.trace
     if (trace) {
       const { events, exit } = trace
-      const live = new Map<number, Span>()
-      for (const e of events)
-        if (e.event === 'acquire') live.set(e.id, e.source)
-        else live.delete(e.id)
-      const leak = live.values().next().value
       const capacity = plan.kind === 'capacity',
         heap = plan.kind === 'heapReachability'
       const condition: IR = capacity
@@ -146,14 +142,8 @@ export function symbolic(plan: ProofPlan): Model {
       check(
         path.pc,
         condition,
-        (!capacity && !heap && leak) || root.source,
-        capacity
-          ? 'CAPACITY_EXCEEDED'
-          : heap
-            ? 'OBJECT_RETAINED'
-            : leak
-              ? 'RESOURCE_LEAK'
-              : 'RESOURCE_LIFECYCLE',
+        root.source,
+        capacity ? 'CAPACITY_EXCEEDED' : heap ? 'OBJECT_RETAINED' : 'RESOURCE_LIFECYCLE',
       )
       Object.assign(checks.at(-1)!, { exit, events })
     } else if (!['nullSafety', 'business'].includes(plan.kind)) throw new InvalidCore('Missing exit trace')

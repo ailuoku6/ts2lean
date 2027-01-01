@@ -1,5 +1,5 @@
 import type { Policy } from './core/program.js'
-import { typeOf, domain, range, project, witness as sample } from './proof/layout.js'
+import { typeOf, domain, range, project, defaultValue } from './proof/layout.js'
 import { candidate, precondition, type Definition, type Term } from './core/program.js'
 
 const trace = (t: Extract<Term, { kind: 'region' }>) =>
@@ -45,7 +45,7 @@ function source(t: Term): string {
         ' (fun xs => .bind ' +
         source(t.index) +
         ' (fun idx => .check (decide (0 ≤ idx ∧ idx < Int.ofNat xs.length)) (.val (xs[idx.toNat]?.getD ' +
-        sample(t.sort, 0) +
+        defaultValue(t.sort) +
         ')))))'
       )
     case 'settle':
@@ -125,7 +125,7 @@ function native(t: Term): string {
     case 'length':
       return '(Int.ofNat (' + native(t.a) + ').length)'
     case 'read':
-      return '((' + native(t.a) + ')[(' + native(t.index) + ').toNat]?.getD ' + sample(t.sort, 0) + ')'
+      return '((' + native(t.a) + ')[(' + native(t.index) + ').toNat]?.getD ' + defaultValue(t.sort) + ')'
     case 'settle':
       return (
         '(match ' +
@@ -322,11 +322,10 @@ export function generateProofs(program: Definition[], proofs: Map<string, string
       `exact link _ _ (${f}_pre_safe ${args}) rfl`,
     )
     if (d.args.length) {
-      const witness = (i: number) => d.args.map((a) => sample(a, i)).join(', ')
       theorem(
         f + '_feasible',
         `: ∃ ${bind}, ${pre} = true`,
-        `first\n| exact ⟨${witness(0)}, by decide⟩\n| exact ⟨${witness(1)}, by decide⟩\n| (simp [${[f + '_pre', ...functions].join(', ')}] <;> first | omega | grind)`,
+        `first\n| ts_feasible\n| (simp [${[f + '_pre', ...functions].join(', ')}] <;> first | omega | grind)`,
       )
     } else theorem(f + '_feasible', `: ${pre} = true`, 'decide')
     for (const [i, b] of (d.products ?? []).entries()) {

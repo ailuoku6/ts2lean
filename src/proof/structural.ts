@@ -91,11 +91,10 @@ export function induct(plan: ProofPlan): Deduction | Model {
     theoremNames.push(name)
   }
   if (plan.obligations.some((o) => o.kind === 'feasible')) {
-    const sample = (n: number) => 'exact ⟨' + params.map(() => n).join(', ') + ', by decide⟩'
     theorem(
       'loop_feasible',
       ': ' + (params.length ? '∃ ' + params.join(' ') + ' : Int, ' : '') + pre,
-      params.length ? 'first | ' + sample(0) + ' | ' + sample(1) + ' | omega' : 'decide',
+      'ts_feasible',
     )
   }
   const lambda = (s: string) => '(fun _s : ' + stateType + ' => ' + s + ')'

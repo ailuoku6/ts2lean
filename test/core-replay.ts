@@ -24,7 +24,8 @@ for (const dir of ['core', 'proof']) {
 }
 const { validate } = await import('../dist/core/validate.js')
 const { plan } = await import('../dist/proof/plan.js')
-const { compilePlan } = await import('../dist/proof/compile.js')
+const { compilePlan, refineLoops } = await import('../dist/proof/compile.js')
+const { propose } = await import('../dist/proof/solver.js')
 const { manifest } = await import('../dist/proof/manifest.js')
 const { proofs } = JSON.parse(readFileSync(join(artifacts, 'report.json'), 'utf8'))
 assert.ok(proofs.length)
@@ -39,11 +40,23 @@ for (let i = 0; i < proofs.length; i++) {
   assert.equal(u.coreDigest, proofs[i].coreDigest)
   const p = plan(u, saved.kind, saved.translation, saved.maxLive, saved.scope)
   assert.deepEqual(JSON.parse(JSON.stringify(p)), saved)
-  const ir = compilePlan(p, proofs[i].strategy === 'certificate')
-  assert.ok(ir)
+  const initial = compilePlan(p, proofs[i].strategy === 'certificate')
+  assert.ok(initial)
+  const ir = await refineLoops(p, initial, process.env.TS2LEAN_LEAN || 'lean', 30000)
   const { schema, ...original } = JSON.parse(file(i, 'ir.json'))
   assert.deepEqual(JSON.parse(JSON.stringify(ir)), original)
   const audit = JSON.parse(file(i, 'audit.json'))
+  const primary = 'declarations' in ir ? ir.primary : ir
+  const solution =
+    primary && !('declarations' in primary)
+      ? await propose(primary, process.env.TS2LEAN_LEAN || 'lean', 30000, saved.scope.interval)
+      : undefined
+  if (solution)
+    assert.deepEqual(JSON.parse(file(i, 'solver.json')), {
+      schema: 'ts2lean.solve/1',
+      coreDigest: u.coreDigest,
+      ...solution,
+    })
   const { bundle } = manifest(
     ir,
     i,
@@ -52,6 +65,7 @@ for (let i = 0; i < proofs.length; i++) {
     proofs[i].status,
     p,
     saved.scope.interval,
+    solution,
   )
   assert.equal(bundle.coreDigest, proofs[i].coreDigest)
   assert.equal(bundle.sourceDigest, audit.sourceDigest)

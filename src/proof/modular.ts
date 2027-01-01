@@ -31,11 +31,10 @@ export function modular(plan: ProofPlan): Deduction {
         .map((g) => run(contract.requires[g.index].fn, names))
         .join(' ∧ ') || 'True'
     if (contract.requires.length) {
-      const sample = (x: number) => 'exact ⟨' + names.map(() => x).join(', ') + ', by decide⟩'
       theorem(
         d.id + '_feasible',
         ': ' + (names.length ? '∃ ' + names.join(' ') + ' : Int, ' : '') + pre,
-        names.length ? 'first | ' + sample(0) + ' | ' + sample(1) + ' | omega' : 'decide',
+        'ts_feasible',
       )
     }
     const uses: string[] = []

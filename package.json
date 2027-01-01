@@ -41,6 +41,7 @@
   "files": [
     "dist",
     "!dist/lowering/**",
+    "!dist/proof/{search,affine,constraints,symbolic-rules}.*",
     "!dist/frontend.*",
     "!dist/project.*",
     "!dist/rule-ir.*",
@@ -66,6 +67,9 @@
     "formal/RuleKernel.lean",
     "formal/RuleCertificate.lean",
     "formal/ProductRange.lean",
+    "formal/Solver.lean",
+    "formal/Tactics.lean",
+    "formal/Offline.lean.inc",
     "formal/Lifetimes.lean",
     "docs/rules.md",
     "examples/rules/*.ts",

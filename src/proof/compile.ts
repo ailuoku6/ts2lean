@@ -1,3 +1,4 @@
+import { inferLoops } from './solver.js'
 import { sha256 } from '../core/digest.js'
 import { InvalidCore } from '../core/validate.js'
 import { attachCertificate } from './certificate.js'
@@ -51,4 +52,22 @@ export function compilePlan(
   if (!p.translation) return finish(ir)
   const cert = attachCertificate(p, proofs, resources)
   return finish({ ...cert, primary: ir, models: [...ir.models, ...cert.models], vars: ir.vars })
+}
+
+// Recompile from the checked graph, not from data returned by the solver.
+// Inferred expressions occur in the caller and the finite-evaluation theorem.
+// The latter must prove the original base, step and termination obligations.
+export async function refineLoops(
+  plan: ProofPlan,
+  initial: ProofIR,
+  lean: string,
+  timeout: number,
+): Promise<ProofIR> {
+  requireCompilation(plan, initial)
+  if ('declarations' in initial || !initial.recurrences.length) return initial
+  const suggestions = await inferLoops(initial.recurrences, lean, timeout)
+  requireCompilation(plan, initial)
+  const ir = symbolic(plan, suggestions)
+  compiled.set(ir, { plan, digest: sha256(JSON.stringify(ir)) })
+  return ir
 }

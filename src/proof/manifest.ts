@@ -1,4 +1,4 @@
-import { productHints } from './symbolic-rules.js'
+import type { Proposal } from './solver.js'
 import { requireCompilation } from './compile.js'
 import { decode } from '../core/decode.js'
 import { sha256 } from '../core/digest.js'
@@ -133,6 +133,8 @@ export function manifest(
   proposal: Status,
   plan: ProofPlan,
   interval?: [number, number],
+  solution?: Proposal,
+  offline = false,
 ) {
   validatePlan(plan)
   if (JSON.stringify(interval) !== JSON.stringify(plan.scope.interval))
@@ -158,12 +160,12 @@ export function manifest(
   const primary = 'declarations' in ir && ir.primary ? ir.primary : ir
   let visible: Set<number> | undefined
   if (!('declarations' in primary)) {
-    const job = emit(primary, id, interval)
+    const job = emit(primary, id, solution)
     if (job.expected.status !== proposal) throw new InvalidCore('Inconsistent search proposal')
     if (JSON.stringify(plan.checked.unit.evidence) !== JSON.stringify(primary.evidence ?? []))
       throw new InvalidCore('Missing replay evidence')
     const base = (primary.evidence ?? []).map((_, i) => add(prefix + '_recompute' + i, [], [i]))
-    if (interval || productHints(job.job).size) {
+    if (offline || interval || solution?.hints.length) {
       const box = add('RuleCert.product_box', [])
       base.push(box, add('RuleCert.product_range', [box]))
     }

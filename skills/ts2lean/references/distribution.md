@@ -16,7 +16,7 @@ macOS 目标使用 scriptc 0.6.0 的 macOS 14+ 运行时，Linux 使用 glibc 2.
 
 npm 入口 dist/npm-cli.js 根据 process.platform 和 process.arch 启动原生程序，通过 TS2LEAN_NODE 传入当前 Node 的绝对路径。直接调用原生程序时默认从 PATH 寻找 node。原生程序以参数数组启动 dist/cli.js，保留标准流和退出码。
 
-TS7 项目检查、符号执行、有限候选搜索与 Lean 调度在 Node 24+ 中执行。原生后端校验中间表示并生成 Lean 源码，再由 Node 调用 Lean 4.33.1，审计每个定理的公理依赖。可用 TS2LEAN_LEAN 或 --lean 指定 Lean。
+Node 24+ 负责项目检查、符号执行、证明义务构造、调用 Lean 及审计。标量求解通过 `lean --run formal/Solver.lean` 运行，求解进程可在多个目标间复用。验证器校验返回数据，通过原生渲染器或固定模板生成定理，再用独立的 Lean 4.33.1 进程检查证明和公理依赖。可用 TS2LEAN_LEAN 或 --lean 指定 Lean。
 
 TS7 编译器 API 依赖 Node。三平台的原生程序都通过独立进程调用 Node 前端。请保留 npm 安装目录及其依赖。执行完整验证仍需 Node.js 与 Lean。emit 可以在没有 Lean 时生成证明文件。
 

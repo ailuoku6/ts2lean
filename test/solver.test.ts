@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { emit } from '../dist/proof/bundle.js'
+import { render } from '../dist/render.js'
 import { verify } from '../dist/index.js'
 import { auditOutput } from '../dist/lean.js'
-import { guided, conjuncts } from '../dist/proof/constraints.js'
-import { productHints } from '../dist/proof/symbolic-rules.js'
+import { solve, validateProposal } from '../dist/proof/solver.js'
+import type { IR, Model } from '../dist/core/formula.js'
 import { textId } from '../dist/core/text.js'
 import { checked, fixture } from './pair-helpers.ts'
+
+const lean = process.env.TS2LEAN_LEAN || 'lean'
 
 test('joint branch search handles wide text, tags, and independent integer bounds', async () => {
   const contract = `/**
@@ -34,51 +39,57 @@ test('joint branch search handles wide text, tags, and independent integer bound
   checked(fixed)
 })
 
-test('guided candidates respect finite domains and target pre-safety outside the final precondition', () => {
-  const rows = [
-    ...guided(
-      [
-        { kind: 'string', name: 's', literals: [String(textId('a')), String(textId('ab'))] },
-        { kind: 'utf16Length', name: 's.length' },
-        { kind: 'tag', name: 't', values: [0, 2] },
-      ],
-      ['true'],
-      ['=', ['var', 2], ['int', '0']],
-      [['implies', ['=', ['var', 1], ['int', '2']], ['not', ['=', ['var', 2], ['int', '2']]]]],
-    ),
+test('Lean targets pre-safety outside the final precondition and respects fixed values', async () => {
+  const vars = [
+    { kind: 'string', name: 's', literals: [String(textId('a')), String(textId('ab'))] },
+    { kind: 'utf16Length', name: 's.length' },
+    { kind: 'tag', name: 't', values: [0, 2] },
   ]
-  assert(rows.some((row) => row[0] === textId('ab') && row[2] === 2n))
-  assert(rows.every((row) => [0n, 2n].includes(row[2])))
-  assert.deepEqual(
-    [...guided([{ kind: 'tag', name: 't', values: [0, 2] }], ['true'], ['=', ['var', 0], ['int', '1']], [])],
-    [],
+  const result = await solve(
+    {
+      vars,
+      domain: ['true'],
+      pre: ['=', ['var', 2], ['int', '0']],
+      goals: [['implies', ['=', ['var', 1], ['int', '2']], ['not', ['=', ['var', 2], ['int', '2']]]]],
+    },
+    lean,
+    30000,
   )
+  assert.equal(result.kind, 'refute')
+  assert.deepEqual(result.row, [String(textId('ab')), '2', '2'])
+  const impossible = await solve(
+    { vars, domain: ['true'], pre: ['=', ['var', 2], ['int', '1']], goals: [] },
+    lean,
+    30000,
+  )
+  assert.equal(impossible.kind, 'empty')
+  assert.equal(impossible.row, null)
 })
 
-test('strict and reversed bounds, disjunctions and consequents stay scoped', () => {
-  const ranges = conjuncts([
-    'and',
-    ['<', ['int', '-4'], ['var', 0]],
-    ['not', ['<=', ['int', '7'], ['var', 0]]],
-  ])
-  assert.deepEqual(ranges.get(0), { lo: -3n, hi: 6n })
-  const hints = productHints({
-    id: 0,
-    count: 2,
-    goals: [
-      {
-        suffix: 'goal0',
-        formula: [
+test('Lean keeps disjunctions and consequents out of unconditional interval hints', async () => {
+  const result = await solve(
+    {
+      vars: ['a', 'b'].map((name) => ({ name, kind: 'bigint' })),
+      domain: ['true'],
+      pre: ['true'],
+      goals: [
+        [
           'implies',
           ['or', ['=', ['var', 0], ['int', '3']], ['=', ['var', 0], ['int', '7']]],
-          ['and', ['=', ['var', 1], ['int', '1']], ['<=', ['*', ['var', 0], ['var', 1]], ['int', '3']]],
+          [
+            'and',
+            ['=', ['var', 1], ['var', 1]],
+            ['=', ['*', ['var', 0], ['var', 1]], ['*', ['var', 0], ['var', 1]]],
+          ],
         ],
-      },
-    ],
-  })
-  assert.equal(hints.size, 0)
+      ],
+    },
+    lean,
+    30000,
+  )
+  assert.equal(result.kind, 'prove')
+  assert.deepEqual(result.hints, [])
 })
-
 test('Lean proves asymmetric signed products and rejects a bad bound and unsafe arithmetic', async () => {
   const r = await verify(
     fixture(`
@@ -131,30 +142,179 @@ test('an unsuccessful feasibility search cannot certify an empty domain', async 
   assert.equal(r.ok, false)
 })
 
-test('integer bounds agree with the comparison for both orientations and polarities', () => {
-  const relations = {
-    '<': (a: number, b: number) => a < b,
-    '<=': (a: number, b: number) => a <= b,
-    '>': (a: number, b: number) => a > b,
-    '>=': (a: number, b: number) => a >= b,
-    '=': (a: number, b: number) => a === b,
-  }
-  for (const op of Object.keys(relations) as (keyof typeof relations)[]) {
+test('Lean integer bounds agree with both comparison orientations and polarities', async () => {
+  const vars = [
+    { name: 'x', kind: 'bigint' },
+    { name: 'y', kind: 'bigint' },
+  ]
+  for (const op of ['<', '>', '<=', '>=', '='] as const)
     for (const reversed of [true, false])
       for (const truth of [true, false]) {
-        const range = conjuncts(
-          reversed ? [op, ['int', '-2'], ['var', 0]] : [op, ['var', 0], ['int', '-2']],
-          new Map(),
-          truth,
-        ).get(0)!
-        for (let x = -4; x <= 0; x++) {
-          const actual =
-            (range.lo === undefined || range.lo <= BigInt(x)) &&
-            (range.hi === undefined || range.hi >= BigInt(x)) &&
-            !range.excluded?.has(BigInt(x))
-          const expected = reversed ? relations[op](-2, x) : relations[op](x, -2)
-          assert.equal(actual, expected === truth)
-        }
+        const test: IR = reversed ? [op, ['int', '-2'], ['var', 0]] : [op, ['var', 0], ['int', '-2']]
+        const goal: IR = [
+          'implies',
+          truth ? test : ['not', test],
+          ['<=', ['*', ['var', 0], ['var', 1]], ['int', '40']],
+        ]
+        const domain: IR = [
+          'and',
+          ['and', ['<=', ['int', '-4'], ['var', 0]], ['<=', ['var', 0], ['int', '0']]],
+          ['=', ['var', 1], ['int', '2']],
+        ]
+        const result = await solve({ vars, domain, pre: ['true'], goals: [goal] }, lean, 30000)
+        const feasible = [-4, -3, -2, -1, 0].filter((x) => {
+          const [a, b] = reversed ? [-2, x] : [x, -2]
+          return { '<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b, '=': a === b }[op] === truth
+        })
+        assert.deepEqual(result.hints, [
+          [0, 0, 1, [String(Math.min(...feasible)), String(Math.max(...feasible)), '2', '2']],
+        ])
       }
+})
+
+test('invalid solver proposals cannot inject tactics, drop obligations or select an unknown column', () => {
+  const good = { kind: 'refute', leak: null, index: 0, row: ['3'], hints: [], probes: 1 }
+  for (const patch of [
+    { kind: 'verified' },
+    { index: 1 },
+    { leak: -1 },
+    { row: [] },
+    { row: ['0) (by trivial'] },
+    { row: ['-3\n'] },
+    { kind: 'prove', index: null, hints: [[0, 0, 1, ['1', '2', '3', '4']]] },
+    { kind: 'prove', index: null, hints: [[0, 0, 0, ['1', '2', '3', 'by omega']]] },
+    { kind: 'empty', index: null },
+    { probes: 4097 },
+  ])
+    assert.throws(() => validateProposal({ ...good, ...patch }, 1, 1))
+})
+
+test('Lean evaluates signed division and remainder, trace release and branch guards', async () => {
+  const goals: IR[] = [
+    ['=', ['/', ['int', '-7'], ['int', '3']], ['int', '-2']],
+    ['=', ['%', ['int', '-7'], ['int', '3']], ['int', '-1']],
+    ['=', ['%', ['int', '-7'], ['int', '0']], ['int', '-7']],
+    ['ite', ['released', []], ['true'], ['false']],
+    [
+      '=',
+      ['liveCount', [{ event: 'acquire', id: 1, source: { file: 't', line: 1, column: 1 } }]],
+      ['int', '1'],
+    ],
+    ['false'],
+  ]
+  const value = await solve({ vars: [], domain: ['true'], pre: ['true'], goals }, lean, 30000)
+  assert.equal(value.index, goals.length - 1)
+  assert.deepEqual(value.row, [])
+  const source = { file: 't', line: 1, column: 1 }
+  const leak = await solve(
+    {
+      vars: [],
+      domain: ['true'],
+      pre: ['true'],
+      goals: [
+        [
+          'implies',
+          ['true'],
+          [
+            'released',
+            [
+              { event: 'acquire', id: 1, source },
+              { event: 'acquire', id: 2, source },
+              { event: 'release', id: 1, source },
+            ],
+          ],
+        ],
+      ],
+    },
+    lean,
+    30000,
+  )
+  assert.equal(leak.leak, 1)
+})
+
+test('the solver has no TypeScript fallback on unavailable Lean', async () => {
+  await assert.rejects(
+    solve({ vars: [], domain: ['true'], pre: ['true'], goals: [['false']] }, 'missing-ts2lean-solver', 5000),
+    /ENOENT|solver exited/,
+  )
+})
+
+test('standalone emit defers feasibility, signed products and recurrence synthesis to Lean', async () => {
+  const loops = readFileSync(new URL('../examples/contracts.ts', import.meta.url), 'utf8').split(
+    'type Account',
+  )[0]
+  const r = await verify({
+    ...fixture(
+      loops +
+        `/**
+     * @requires x >= 3 && x <= 12 && y >= -5 && y < -1
+     * @prove r => r >= -60 && r <= -6
+     */
+    export function product(x:number,y:number){return x*y}`,
+    ),
+    command: 'emit',
+    lean: 'missing-lean-for-emit',
+  })
+  assert.equal(r.proofs.length, 2)
+  for (const p of r.proofs) {
+    assert.equal(p.status, 'emitted')
+    assert.equal(p.log, undefined)
+    const code = readFileSync(p.leanFile!, 'utf8')
+    assert.match(code, /ts_find "/)
+    assert.doesNotMatch(code, /main\.ts/)
+    const log = execFileSync(lean, ['-DwarningAsError=true', p.leanFile!], {
+      encoding: 'utf8',
+      timeout: 120000,
+      stdio: 'pipe',
+    })
+    assert.equal(auditOutput(log, p.theorems!), null, log)
   }
+})
+
+test('a solver timeout does not affect the next request', async () => {
+  const p = { vars: [], domain: ['true'] as IR, pre: ['true'] as IR, goals: [] }
+  await assert.rejects(solve(p, lean, 0), { code: 'LEAN_TIMEOUT' })
+  assert.equal((await solve(p, lean, 30000)).kind, 'prove')
+})
+
+test('a well-formed but false solver proposal still fails its original Lean obligation', () => {
+  const m: Model = {
+    vars: [{ name: 'x', kind: 'bigint' }],
+    domain: ['true'],
+    pre: ['true'],
+    kind: 'business',
+    models: [],
+    recurrences: [],
+    checks: [
+      {
+        phase: 'post',
+        code: 'CONTRACT_FAILED',
+        source: { file: 't', line: 1, column: 1 },
+        goal: ['=', ['var', 0], ['int', '0']],
+        origin: { owner: 'f', obligation: 0 },
+      },
+    ],
+  }
+  // The input 0 satisfies the goal, but the universally quantified claim is false.
+  const common = { probes: 1, hints: [], leak: null }
+  const bad = [
+    emit(m, 0, { ...common, kind: 'refute', row: ['0'], index: 0 }),
+    emit(m, 1, { ...common, kind: 'prove', row: ['0'], index: null }),
+    emit(m, 2, { ...common, kind: 'empty', row: null, index: null }),
+  ]
+  const input = bad
+    .map(({ job }, i) => render(job).replace(/^import Std\n/, i ? '' : 'import Std\n'))
+    .join('\n')
+  const result = spawnSync(lean, ['-DwarningAsError=true', '--stdin'], {
+    input,
+    encoding: 'utf8',
+    timeout: 120000,
+  })
+  assert.equal(result.error, undefined)
+  assert.notEqual(result.status, 0)
+  for (const suffix of ['0_counterexample', '1_goal0', '2_empty']) {
+    const line = result.stdout.split('\n').find((s) => s.startsWith("'ts2lean.F" + suffix + "' "))
+    assert.match(line ?? '', /sorryAx/, result.stdout)
+  }
+  assert.match(result.stdout, /'ts2lean.F1_feasible' does not depend on any axioms/)
 })

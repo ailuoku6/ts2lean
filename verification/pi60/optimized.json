@@ -5,7 +5,7 @@
     "lean": "leanprover/lean4:v4.33.1"
   },
   "sourceDigest": "c1eccd580d954d5b9109f53a5300864e27b170bedfd46f7040b238f44360888d",
-  "report": ".ts2lean/runs/run-Kp3AdX/report.json",
+  "report": ".ts2lean/runs/run-yhGRoG/report.json",
   "summary": {
     "pairs": 60,
     "detected": 60,
@@ -177,7 +177,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "b574bcdece36a4261dc7beb4bba12740d9522ed5b44226c7b1c527f3727157d9",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F0.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F0.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#expiry_before:business",
@@ -194,7 +194,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "b3f0f7b9320bca32a46ab2bfc6c0ba1fb034e4002fb853f27c36cc04ca289be1",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F1.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F1.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -232,7 +232,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "93f7c0878a382bdcf09c3a75db1219ac0bd8148a2f38df14d33a683d578293eb",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F2.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F2.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#restart_before:business",
@@ -249,7 +249,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "2115be334302d737ff7b37534c324c22f4f927afc02ac4e800dfee51e00a99ad",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F3.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F3.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -289,7 +289,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "b4881ae60bf2425edbfe1e4d67e430f8cd8edf146a39cb05eb9018ef9bd292e7",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F4.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F4.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#refreshPreview_before:business",
@@ -306,7 +306,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "b897411278bdbc3dbb948e8da902d9f379f08fad5b23ed18c7d4e847c8275a28",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F5.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F5.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -362,7 +362,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "8e65c4f1d8e39caca80c11f8151dae9d5b9f6604609aebbe67542968ba5ec6a4",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F6.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F6.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#sameFolder_before:business",
@@ -379,7 +379,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "d55e0e41568e366bec2d1f138e6045b5a1b5b80655a6062efb163811605aac8d",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F7.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F7.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -431,7 +431,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "53158d890ffefdc3f71403c50d2783a1584995b276aedb659e1522ac861576e9",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F8.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F8.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#silence_before:business",
@@ -448,7 +448,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "de53378a18e804a2b3194821d2cee1b22f9dcc51726d3561cd6ae44c1a4de6b6",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F9.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F9.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -484,7 +484,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "c7d4adfae30e428771c52cd2ed9c500159179a81735159a83c2fe07465a15759",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F10.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F10.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#reuseFacet_before:business",
@@ -501,7 +501,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "318be941266ecb01cb606461a034180d6b9efcb2f81e19d0ea036902d0b2c1e6",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F11.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F11.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -549,7 +549,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "ae132ee0533503f009625adf00d4b19d90c3a6ed6b9fd2a940f1059f4057591b",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F12.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F12.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#skipNavigation_before:business",
@@ -566,7 +566,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "a09958477f21b20e61972b0b028ad97654227ee287109eea38daa4294a57cc1e",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F13.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F13.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -604,7 +604,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "1ce806bb556144a06337f641423382c07f6ba136938b8404c31c455bcd334852",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F14.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F14.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#prefill_before:business",
@@ -621,7 +621,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "8fa02943f9c4e492fe30d1b00d70b9892677d09d1cc740f15f8e78afb5435433",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F15.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F15.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -657,7 +657,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "7583a9e0864dd3c605f45fe0e863da2a94bf9ea31a033d3aa47b6724e4a08a68",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F16.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F16.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#joinLoad_before:business",
@@ -674,7 +674,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "9b6c3f8da2398f4d4c375ccbdaef04febe7929dc757b395575a2f57f16122f04",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F17.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F17.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -722,7 +722,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "3cb77b2fbea560a86b9cba7b246daf7e4f3937cad256b4769f3a601f32d3250c",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F18.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F18.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#snapshot_before:business",
@@ -739,7 +739,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "51ade326c43812fae57525b7a066394b9311c676aae37f33890d5ea64e06cd69",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F19.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F19.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -779,7 +779,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "4d95a3d0bb0c68a7ec4d3253cf4ff02642735066a4dbc68c5c54e9c5f49cfebf",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F20.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F20.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#quote_before:business",
@@ -796,7 +796,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "d493ec2af0adc13ca871cc730de08eebbd999fa5c45483886cabeb2375db68e5",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F21.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F21.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -832,7 +832,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "8054ec747a781fe6a24a3ce63a63f15cbc31a757ffd87347fe8b32ea25ce2511",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F22.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F22.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#blockNavigation_before:business",
@@ -849,7 +849,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "7a2c36200cf35ccfe42f68d77f45b6f2fd8af7afd079c1ac9a737bd3ba398044",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F23.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F23.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -885,7 +885,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "dad20be4c08f1137e2743e73b72ff0ff92d4f8aeae7dc142e4076ca4c869b9ed",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F24.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F24.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#idle_before:business",
@@ -902,7 +902,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "a25026f6e5c3ee6fa573f6b1689b528410b01732e09d8bdb898a6882dd531049",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F25.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F25.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -938,7 +938,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "7c089664356b5c8716924fabce47c8b7923921b153cb8e160985e304beef7455",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F26.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F26.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#outputOption_before:business",
@@ -955,7 +955,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "e792db2ab89f86902cc4e88ef21bea05ea6e2688790b406ce7adb77449317cfa",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F27.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F27.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -999,7 +999,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "a5e5745a387bca61c8dbb95f1af061994e6acf0382abcf2d251fc5a0e2085956",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F28.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F28.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#deliver_before:business",
@@ -1016,7 +1016,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "181ce06211d90dd0d52fb858d8a6f307e1f3696506cd0d46f871f126306ad8b2",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F29.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F29.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1054,7 +1054,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "494778c6c4651400d37ef33fa2dcaf2b684f1948ebbaa1bcd162aec635d8de6c",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F30.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F30.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#signature_before:business",
@@ -1071,7 +1071,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "51bd04ab9d5d83c773d681a9a25de95ce7142257321e1a76c55cb59e88974b35",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F31.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F31.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1119,7 +1119,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "3d30bd49841396395a611373da3acc249a0d28f4ede0f384e104da3736c60514",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F32.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F32.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#cleanup_before:business",
@@ -1136,7 +1136,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "45e1f43eae048ec2ab1b4e144b12b564b37ea76d9185902f7deb0557834e28d8",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F33.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F33.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1172,7 +1172,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "de01db69f6d664501c1a3035e9a3ee643cfb18d9db104362fdc737d764ea713e",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F34.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F34.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#steer_before:business",
@@ -1189,7 +1189,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "bb6aec31440c0da69eefa60b70f383a62032023bfd1b6a2cc2997fad4da5097d",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F35.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F35.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1229,7 +1229,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "e9effc9b52e0e59a38550f0ef7df53f008a49908419512188bf0ddc8df54570f",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F36.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F36.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#resetRecovery_before:business",
@@ -1246,7 +1246,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "38993e181e2e7d39eeff97689f10d4bf2ca13035a3bd8443c2f020841ee1a7d9",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F37.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F37.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1284,7 +1284,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "18403cf17856e9f148ff34c55f549f557c6fb273e4f3cf7b2997295491dbb9a1",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F38.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F38.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#ignoreDrag_before:business",
@@ -1301,7 +1301,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "746bfd240b94c339d4a8141f6cef4aa98e4f250c6cfe0dd27bea38fb762d8564",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F39.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F39.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1337,7 +1337,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "3188d72f4303e3c82b80eb6aa7154df28b27d31103ee712903afca79075f9bd4",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F40.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F40.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#filterIndex_before:business",
@@ -1354,7 +1354,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "a344d0e98b5ef2ba6f17c4e55b9c6d5ae79ed31b7434a903672a2e2e7fd91757",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F41.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F41.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1396,7 +1396,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "cd24ffc47b99261c76ecdf80e4a45e9dcb66199314e6abf3e49c1dbe2c08b45f",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F42.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F42.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#cacheRole_before:business",
@@ -1413,7 +1413,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "4c10a797b53410d3a69eefb416d4b30db2188299fcac645ee516645a72923403",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F43.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F43.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1451,7 +1451,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "210c88301c5e4ed353677e96bac7fdb5b0c0df8d79c3644856e2969852230149",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F44.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F44.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#tokenFloor_before:business",
@@ -1468,7 +1468,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "059d5d141e20f88e04918ec48606e9535436070b3466d108ebfd218d61e73d17",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F45.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F45.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1506,7 +1506,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "4b21fe5ddb618d3cc071875761ce2c609edbdaab7fcbe409db38247603f212c1",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F46.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F46.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#wideCell_before:business",
@@ -1523,7 +1523,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "80587387c579841374e95792d66d8b64529b0ad2fb7a882988ab1b128f6d92f6",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F47.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F47.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1561,7 +1561,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "f868cab8f1fb517e99290ac3877b72962eb5a47736f2f48ba06d2d5c8fe86e96",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F48.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F48.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#disableThinking_before:business",
@@ -1578,7 +1578,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "6d53eae082ec7751475e9d22d2cdfe288bc48a62e62ee086f3b0071ec2386879",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F49.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F49.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1626,7 +1626,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "c68825afe90d9494615011dcf60f8bc33e422a6f6b4547aecbcc4b38c3cbd546",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F50.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F50.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#temperature_before:business",
@@ -1643,7 +1643,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "36108f18cf5b0ad5c7f0650657354f99ef562e5e8f1bc92caf8e2c22a611e139",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F51.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F51.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1689,7 +1689,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "37420fa5e356525e2524ba11619b676417ff12fb13fd008be1bc489fdaedf048",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F52.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F52.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#effort_before:business",
@@ -1706,7 +1706,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "0c61781bff633ffab576762a8564d164ede0a1f562cd0fd4ab1f828c7604e1ba",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F53.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F53.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1750,7 +1750,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "d8085d1e7f8a3ebf9156061d631115ea864500508411e47b7f0c411d608bb27d",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F54.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F54.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#websocket_before:business",
@@ -1767,7 +1767,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "d42448d1e91d4dc20eea133d97ebc8e4d6a73755770797098cf83314dbec71ad",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F55.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F55.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1803,7 +1803,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "aaa2d723c99e35fa5f9d9efbca036d0065be0eadf514a5cc0393ee18c1955115",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F56.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F56.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#sendTools_before:business",
@@ -1820,7 +1820,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "51b0b6172af06396bd038b7622766b43704bc81a432f82638af861bf79359c45",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F57.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F57.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1862,7 +1862,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "b5425da9cac514d75775728f2f4c6410a99971d9468b89727ae28c1e9f36a630",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F58.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F58.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#skipOverride_before:business",
@@ -1879,7 +1879,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "621b12576822a82441ae1bc33f915a9bd80bcebc5135a7a5d7d86cd2d546c87e",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F59.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F59.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1915,7 +1915,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "550bdf4cd2c35589cb16ab2c14f821e2852e75a5e4387bbb88e160bd42ff5848",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F60.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F60.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#missingApi_before:business",
@@ -1932,7 +1932,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "011f70be65eef4b4c2acdee33da18eaab54a603ae3e3962ab5dcf5235b369d42",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F61.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F61.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -1970,7 +1970,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "bb28d649d7755d85bcd9fa6589bea4ed31984ce34279766b87d3640496c3a663",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F62.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F62.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#pipedMode_before:business",
@@ -1987,7 +1987,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "1e0060bf3518d55ae5f37f99649b9aa330cf15684d3bf9520052f1ac4dc020fc",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F63.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F63.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2023,7 +2023,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "c939beb6c84e952303e14fb0c960d56b0ffa6b96ef01284618ef7876f8c83db1",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F64.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F64.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#headingGap_before:business",
@@ -2040,7 +2040,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "62f3f5372dcaa79930706e9f89ab3037f6549ecfd1e4db0df06f214b3eb511e8",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F65.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F65.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2072,7 +2072,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "7460e21c8618fb96cfbbff29334fa27e268456c6ac3bc85d6cd07116d9b425f8",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F66.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F66.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#terminalEvent_before:business",
@@ -2089,7 +2089,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "3f39721d44fc92f7eb57a7fea9573458341cbe547a9cfd322eda621c45fa6cf9",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F67.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F67.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2123,7 +2123,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "1ff0390651e5104415c8d48f910252b0fcc434baa482718616547dd2ce57fbf1",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F68.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F68.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#wrap_before:business",
@@ -2140,7 +2140,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "17f8d400d59c9b2d8ae8fc824f1a7c6167ebc1df6e6562efeb3217ebb2e699c7",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F69.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F69.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2180,7 +2180,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "036219ae6354003a4510e7dfe89fa15c5a9c7fa439b3be987689f49c09cebe38",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F70.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F70.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#footer_before:business",
@@ -2197,7 +2197,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "378a72818f13d3dbb7ce126201d7232f13d8a9cda19d510a3c6af34ad647431f",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F71.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F71.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2231,7 +2231,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "13d3c1e77e120f591a6ea14fba3cdec2ea751619de41925d3791d3f9a4c5ee47",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F72.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F72.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#startup_before:business",
@@ -2248,7 +2248,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "87df660f6ee4cd1177644690a9c968ba86e74863a99264f6fe85d77acc3c5aa1",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F73.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F73.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2290,7 +2290,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "8277c0d4290d460e382a084ce187213a473e8bfdaa73aabc88341bbda479f0ea",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F74.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F74.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#newSession_before:business",
@@ -2307,7 +2307,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "5b3a03a8ac3feccd85ab1541997f89eaf58cbdd8d83696c3fed92a14d19d845b",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F75.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F75.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2343,7 +2343,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "f54044a08e829c61adbefa62593239f26d305c6431ff23d042d3e2c0777b149b",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F76.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F76.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#thought_before:business",
@@ -2360,7 +2360,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "aa55402b4987fc84aaf0584f2db04a81a77ab18758ec07cfda9dacd3b2b13568",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F77.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F77.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2400,7 +2400,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "51227bc5467b3fc09ee278b0723b6702c56b2f980937efd11b1976eefd1b85e5",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F78.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F78.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#cancelBranch_before:business",
@@ -2417,7 +2417,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "5f60e1f1fab5197c1c7bcd60e597f30875413897833c633661db1ebe0b118220",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F79.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F79.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2455,7 +2455,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "f43cf2e28e7ed35db5dbc2b3251d1278b7b396709f8d33709fb2d7bee02603b0",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F80.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F80.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#stopTextSend_before:business",
@@ -2472,7 +2472,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "e9f985d7c5f483f128e88a3e09f68db18fb01ba567a2235038750188d3929e4a",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F81.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F81.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2512,7 +2512,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "0f8b7e2087b8de9c9fc033c6c286d8a0322e2afaf28c7dd63021cbd702677ab7",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F82.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F82.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#stalePlugin_before:business",
@@ -2529,7 +2529,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "c9ef9e4e8ada9ef5a4b3ea0010e41204903b5ad01f5d205c36367df5bc2b628d",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F83.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F83.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2578,7 +2578,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "b12536689a39dff5aab0664513b0455017ba6380583c6195fdb1548328fa4551",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F84.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F84.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#quotedLineEnd_before:business",
@@ -2595,7 +2595,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "fadb9869b1d2983f8e37f7c93be37cf74039ea8a4b1f2bb60e923a861ef95d39",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F85.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F85.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2631,7 +2631,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "04b28938a174eac497227e840b72c9881129f189f22b5185c08c083eacb2cf51",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F86.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F86.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#renewSheets_before:business",
@@ -2648,7 +2648,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "50e6137b9d782099d70b5573dc2beee49bf80b50acad0a562d148057c4cb4d92",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F87.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F87.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2684,7 +2684,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "c9ffd1bf90109605c9bb78d36a3033d89bbf30e4d066524c6241ede927475648",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F88.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F88.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#namedRoute_before:business",
@@ -2701,7 +2701,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "edce3307f76c30461d6efd083d74f8ceec0822c014b1c91821396383a3c36621",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F89.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F89.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2743,7 +2743,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "410184b2e6abb04db3cd6c164c8323fa69a11e1543cc370fb40bc57bed5e32da",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F90.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F90.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#refuseRoute_before:business",
@@ -2760,7 +2760,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "647329d66a4cc27f33ab29a3171013ee710890dc5983a0e74f5a35a658db49d6",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F91.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F91.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2812,7 +2812,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "9aa19ad8969335393779ccb292c4efb79f9f4c3848a447e366ef702869787642",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F92.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F92.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#enteringRows_before:business",
@@ -2829,7 +2829,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "fc180f999c0f180c941e43140914fb68c7aaff43f519cda6b258cf904bf7978e",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F93.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F93.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2873,7 +2873,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "518d4a27dbea76dafb4a72db8152fbfe03dc01a2351f58d6bd212d23cd6af099",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F94.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F94.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#skipEmptyIndex_before:business",
@@ -2890,7 +2890,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "06f2373cf174fccd5952c5e68e0517c2a860a67c13aa789a21bb1c425eb92ceb",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F95.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F95.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2934,7 +2934,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "70cb911815806925eee7e993f769d1bc710e1bee6cb3fb380bf14a16b553b177",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F96.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F96.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#suppressLinkNotice_before:business",
@@ -2951,7 +2951,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "f5cecf6a8c94439934f8549f756364eafcc27e70c6ef2b7ea9f54c365136efbc",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F97.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F97.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -2989,7 +2989,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "ab6e05b8b182ad731798f42c845bf3b9e7525c951a3febb9c0e15e22580b871f",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F98.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F98.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#renderImage_before:business",
@@ -3006,7 +3006,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "aa563613779e3b7436b1fa6a7a498c522c71cc3d47727e46b7fcc41e923a4f37",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F99.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F99.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3046,7 +3046,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "5664068b4dda208b1295cb135f573371ec03abbceaa383bfdc2cf0dc286ad7eb",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F100.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F100.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#ignoreHover_before:business",
@@ -3063,7 +3063,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "049ccc7bfdd603ed05f452451346a80c4c8210e272310b4d5c15051070f5b726",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F101.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F101.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3103,7 +3103,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "03a5ff5ecfe19f3b4f73d28c663b8fe4bdd76191f88c482df1da7494f5430f7f",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F102.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F102.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#retainSettled_before:business",
@@ -3120,7 +3120,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "5ef3cc8754e4dd68488828b8d489cc6348ea2c1efb959dffc0ffd1da2ca662d4",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F103.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F103.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3158,7 +3158,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "61453bca41465222740911cbd3a2a024e2b00b9caa1a9ad7022968a2d5309632",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F104.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F104.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#metadataFallback_before:business",
@@ -3175,7 +3175,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "cdfc98e17dc19906fe87196dbbe8359e24b654e91c8105b5dbc12a5d48d5e5e8",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F105.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F105.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3219,7 +3219,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "5367f92170f7cc36f0592ffd998a13bdb3b7211cc48bb38c09a595f3ca74368b",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F106.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F106.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#earlyCatalog_before:business",
@@ -3236,7 +3236,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "ebf9c25ac069015d8579d67514173dee79b2ff5188bb358da7d681123942553c",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F107.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F107.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3272,7 +3272,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "382b1cb0954dfd3918168d70d4076b87f319e141ea60de4b6aab03823d9f200d",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F108.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F108.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#noToolsAlias_before:business",
@@ -3289,7 +3289,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "ed146104e1c53694aecb90a03d8d3777a08db07ad5e713c2d938c7829405e13c",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F109.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F109.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3323,7 +3323,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "44aa1fd19a6f872d11c6af4ae9d7242a74249d3b5b205bcd1151dec01708d2ac",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F110.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F110.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#overlayHeight_before:business",
@@ -3340,7 +3340,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "98413c8e67d5d1c0ff03756ce8bb79037c1a4d508fd33b8d6635b9f59550cb47",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F111.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F111.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3384,7 +3384,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "180bd08535ff13c52181a6caeeef6578c581381d1116dd66d1c235fe3a9eda44",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F112.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F112.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#waylandClipboard_before:business",
@@ -3401,7 +3401,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "615d98a9bfb6034ac897c14048ca6e917b4e502b50e393f51be17eef00320142",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F113.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F113.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3437,7 +3437,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "6e70da5226bb285b22e5103e1389683df4ddd77bc63b14d1af5aabb596dec328",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F114.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F114.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#wideInput_before:business",
@@ -3454,7 +3454,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "5b857683a3133c09bbdddc3b808456aef2f0009b36cbedac236252c688b2393c",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F115.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F115.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3492,7 +3492,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "ba7cecbc658b491305dbb2b27d9daca76967551a3238a385ef9f282f47abd389",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F116.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F116.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#viewportTop_before:business",
@@ -3509,7 +3509,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "b811f3ab8473ca2e53ffb87d1630c43b82109773a3def27fef014af4d5490c84",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F117.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F117.lean",
         "diagnostics": []
       },
       "detected": true,
@@ -3547,7 +3547,7 @@
         "status": "counterexample",
         "code": "CONTRACT_FAILED",
         "coreDigest": "1cb965c058ae7e761b45782ccdcdc23bbf97b07bb3c1fb58a5d836119bc31d45",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F118.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F118.lean",
         "diagnostics": [
           {
             "proofId": "cases.ts#keepLeaf_before:business",
@@ -3564,7 +3564,7 @@
       "after": {
         "status": "verified",
         "coreDigest": "26ade4f9f37768d1b45e683f5e9b53626376df7e126d9ee64335016ac57c6dfb",
-        "lean": ".ts2lean/runs/run-Kp3AdX/F119.lean",
+        "lean": ".ts2lean/runs/run-yhGRoG/F119.lean",
         "diagnostics": []
       },
       "detected": true,

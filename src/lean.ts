@@ -1,8 +1,9 @@
 import { manifest, closure } from './proof/manifest.js'
-import { requireCompilation } from './proof/compile.js'
+import { requireCompilation, refineLoops } from './proof/compile.js'
 import { validatePlan, type ProofPlan } from './proof/plan.js'
 import { replay } from './proof/replay.js'
-import { productHints, renderIntervals } from './proof/symbolic-rules.js'
+import { printGoals } from './proof/print-goals.js'
+import { problem, propose, SolverError, type Proposal } from './proof/solver.js'
 import type { Model, Check } from './core/formula.js'
 import type { Status, Diagnostic } from './public-types.js'
 interface ProcessError extends Error {
@@ -63,7 +64,38 @@ export async function prove(
 ): Promise<ProofResult> {
   validatePlan(plan)
   requireCompilation(plan, ir)
-  const rendered = await renderProof(ir, id, dir, interval)
+  const scalar = 'declarations' in ir ? ir.primary : ir
+  let solution: Proposal | undefined
+  if (!emitOnly && scalar && !('declarations' in scalar)) {
+    const started = Date.now()
+    try {
+      if (scalar.recurrences.length) ir = await refineLoops(plan, ir, lean, timeout)
+      solution = await propose(
+        'declarations' in ir ? scalar : ir,
+        lean,
+        Math.max(1, timeout - (Date.now() - started)),
+        interval,
+      )
+    } catch (e) {
+      if (!(e instanceof SolverError)) throw e
+      return {
+        status: e.code === 'LEAN_UNAVAILABLE' ? 'unavailable' : 'unknown',
+        leanFile: join(dir, 'F' + id + '.lean'),
+        diagnostic: { code: e.code, message: e.message },
+      }
+    }
+    timeout = Math.max(1, timeout - (Date.now() - started))
+    requireCompilation(plan, ir)
+    await writeFile(
+      join(dir, 'F' + id + '.solver.json'),
+      JSON.stringify(
+        { schema: 'ts2lean.solve/1', coreDigest: plan.checked.coreDigest, ...solution },
+        null,
+        2,
+      ) + '\n',
+    )
+  }
+  const rendered = await renderProof(ir, id, dir, interval, solution)
   if ('failure' in rendered) return rendered.failure
   const { source, generated } = rendered
   const leanFile = join(dir, 'F' + id + '.lean'),
@@ -92,6 +124,8 @@ export async function prove(
     generated.expected.status,
     plan,
     interval,
+    solution,
+    emitOnly,
   )
   if (visible && generated.expected.witness) {
     const witness = generated.expected.witness
@@ -223,11 +257,29 @@ export async function prove(
   }
 }
 
+async function library(name: 'Tactics' | 'ProductRange') {
+  return (
+    (await readFile(new URL('../formal/' + name + '.lean', import.meta.url), 'utf8')).replace(
+      /^import Std\r?\n/,
+      '',
+    ) + '\n'
+  )
+}
+
+async function offlineLibrary() {
+  const code = await readFile(new URL('../formal/Solver.lean', import.meta.url), 'utf8')
+  const helpers = await readFile(new URL('../formal/Offline.lean.inc', import.meta.url), 'utf8')
+  const body = code.match(/^namespace TsSolver[\s\S]*?^end TsSolver/m)?.[0]
+  if (!body) throw Error('Missing Lean solver definitions')
+  return body + '\n' + helpers
+}
+
 async function renderProof(
   ir: Model | Deduction,
   id: number,
   dir: string,
   interval?: [number, number],
+  solution?: Proposal,
 ): Promise<
   | { failure: ProofResult }
   | { source: string; generated: Pick<ReturnType<typeof emit>, 'theorems' | 'expected'> }
@@ -247,6 +299,11 @@ async function renderProof(
     // from this run can also be imported into a single downstream Lean proof.
     const begin = 'namespace ' + ns
     let prelude = ir.program ? header.replace('import Std', 'import Std\n' + begin) : header + '\n' + begin
+    const seeds = (proof: Deduction) => proof.declarations.some((d) => d.includes('ts_feasible'))
+    if (seeds(ir)) {
+      const shared = ir.primary && 'declarations' in ir.primary && seeds(ir.primary)
+      prelude += '\n' + (shared ? 'open scoped TsSearch' : await library('Tactics'))
+    }
     const ruleTheorems: string[] = []
     if (ir.program?.at(-1)?.policy) {
       for (const file of ['RuleKernel', 'RuleCertificate', 'ProductRange']) {
@@ -276,7 +333,7 @@ async function renderProof(
       theorems.unshift('TsCore.sound', 'TsCore.deterministic', 'TsCore.allResults', 'TsCore.foldInvariant')
     generated = { theorems, expected: { status: 'verified' } }
   } else {
-    const job = emit(ir, id, interval)
+    const job = emit(ir, id, solution)
     generated = job
     const binary = fileURLToPath(
       new URL(
@@ -289,10 +346,16 @@ async function renderProof(
         import.meta.url,
       ),
     )
-    const hints = productHints(job.job, interval)
-    if (interval || hints.size) {
-      const lemma = await readFile(new URL('../formal/ProductRange.lean', import.meta.url), 'utf8')
-      source = renderIntervals(job.job, hints, lemma.replace(/^import Std\r?\n/, ''))
+    if (!solution || interval || solution.hints.length) {
+      let header = await library('ProductRange')
+      if (!solution) header += (await library('Tactics')) + (await offlineLibrary())
+      source = printGoals(
+        job.job,
+        solution?.hints ?? [],
+        header,
+        solution ? undefined : problem({ ...ir, goals: [] }, interval),
+        !solution && ir.recurrences.length > 0,
+      )
       generated.theorems.unshift('RuleCert.product_box', 'RuleCert.product_range')
     } else
       try {
@@ -323,8 +386,9 @@ async function renderProof(
         generated.theorems.push(name)
       }
     }
+    if (solution && ir.recurrences.length) source += '\n' + (await library('Tactics'))
     for (const [i, r] of ir.recurrences.entries()) {
-      const result = finiteEvaluation(r, 'ts2lean.F' + id + '_tail' + i)
+      const result = finiteEvaluation(r, 'ts2lean.F' + id + '_tail' + i, !solution)
       source += result.source
       generated.theorems.push(...result.theorems)
     }
@@ -335,7 +399,7 @@ async function renderProof(
     }
   }
   if ('declarations' in ir && ir.primary) {
-    const primary = await renderProof(ir.primary, id, dir)
+    const primary = await renderProof(ir.primary, id, dir, interval, solution)
     if ('failure' in primary) return primary
     source = primary.source + '\n' + source.replace(/^import Std\r?\n/, '')
     generated.theorems.unshift(...primary.generated.theorems)

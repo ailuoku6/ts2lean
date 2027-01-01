@@ -44,6 +44,15 @@ function audit(p, digest = sourceDigest) {
   const bundle = read(base + '.bundle.json')
   const core = read(base + '.core.json')
   assert.equal(core.checked.unit.program.at(-1).sha256, digest)
+  if (primaryOnly) {
+    const solver = read(base + '.solver.json')
+    assert.equal(solver.schema, 'ts2lean.solve/1')
+    assert.equal(solver.coreDigest, p.coreDigest)
+    assert.equal(solver.kind, p.status === 'verified' ? 'prove' : 'refute')
+    const suffix = p.status === 'verified' ? 'feasible' : 'counterexample'
+    assert.deepEqual(bundle.declarations.find((d) => d.formula?.suffix === suffix)?.formula.row, solver.row)
+    assert.ok(solver.probes > 0 && solver.probes <= 4096)
+  }
   assert.equal(audit.evidence, 'fresh')
   assert.equal(audit.sourceDigest, hash(lean))
   assert.equal(bundle.sourceDigest, audit.sourceDigest)

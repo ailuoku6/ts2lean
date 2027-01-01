@@ -145,21 +145,12 @@ function reach(r: Extract<ModelRule, { kind: 'reachability' }>) {
   const target = nat(r.target)
   const edges = list(r.edges, 0, 128)
   const graph = graphTerm(edges)
-  const prev = new Map([[0, 0]])
-  for (const node of prev.keys())
-    for (const [a, b] of edges) if (a === node && !prev.has(b)) prev.set(b, node)
+  const bad = bool(r.reachable)
   const prop = 'Ownership.Reach ' + graph + ' 0 ' + target
-  if (!bool(r.reachable))
-    return {
-      bad: false,
-      body:
-        '¬ ' + prop + ' := by apply Ownership.separated _ [' + [...prev.keys()].join(',') + '] <;> decide',
-    }
-  valid(prev.has(target), 'No reachability witness')
-  let proof = ''
-  for (let v = target; v !== 0; v = prev.get(v)!)
-    proof += '  apply Ownership.Reach.hop (a := ' + prev.get(v) + ')\n'
-  return { bad: true, body: prop + ' := by\n' + proof + '  exact Ownership.Reach.start\n  all_goals decide' }
+  return {
+    bad,
+    body: (bad ? '' : '¬ ') + prop + ' := by apply Worklist.' + (bad ? 'found' : 'absent') + ' <;> decide',
+  }
 }
 function compile(r: Exclude<ModelRule, { kind: 'library' | 'lowering' }>) {
   const keys = (s: string) => fields(r, 'kind id origin ' + s)
@@ -215,13 +206,7 @@ function compile(r: Exclude<ModelRule, { kind: 'library' | 'lowering' }>) {
         bad: !bool(r.guarded),
         body: r.guarded
           ? '∀ n, Ownership.sizeAfter ' + n + ' true n ≤ ' + n + ' := Ownership.bounded _ _ rfl'
-          : 'Ownership.sizeAfter ' +
-            n +
-            ' false ' +
-            (n + 1) +
-            ' > ' +
-            n +
-            ' := by rw [Ownership.unbounded]; decide',
+          : '∃ k, Ownership.sizeAfter ' + n + ' false k > ' + n + ' := Ownership.overCapacity _',
       }
     }
     case 'lifecycle': {
