@@ -346,8 +346,9 @@ async function renderProof(
         import.meta.url,
       ),
     )
-    if (!solution || interval || solution.hints.length) {
-      let header = await library('ProductRange')
+    const product = !solution || interval || solution.hints.length
+    if (product || ir.induction) {
+      let header = product ? await library('ProductRange') : ''
       if (!solution) header += (await library('Tactics')) + (await offlineLibrary())
       source = printGoals(
         job.job,
@@ -355,8 +356,9 @@ async function renderProof(
         header,
         solution ? undefined : problem({ ...ir, goals: [] }, interval),
         !solution && ir.recurrences.length > 0,
+        ir.induction?.steps,
       )
-      generated.theorems.unshift('RuleCert.product_box', 'RuleCert.product_range')
+      if (product) generated.theorems.unshift('RuleCert.product_box', 'RuleCert.product_range')
     } else
       try {
         source = execFileSync(binary, ['--internal-render'], {

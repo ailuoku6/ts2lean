@@ -981,10 +981,21 @@ export function lowerProgram(
           target.fn.body &&
           !bodies.has(target.fn.body) &&
           target.fn.type &&
-          target.fn.body.statements.length === 1
+          (target.fn.body.statements.length === 1 ||
+            (target === t &&
+              target.fn.body.statements.length === 2 &&
+              ts.isIfStatement(target.fn.body.statements[0]))) &&
+          // A typed initializer is an ordinary call, not a scalar recurrence.
+          !(c !== checker && !target.fn.parameters.length && target !== t)
         ) {
           const child = target.fn
-          const ret = child.body!.statements[0]
+          const [first, fallback] = child.body!.statements
+          const guard = ts.isIfStatement(first) ? first : undefined
+          const ret = guard ? fallback : first
+          const stop = guard?.thenStatement
+          const base = stop && ts.isBlock(stop) && stop.statements.length === 1 ? stop.statements[0] : stop
+          const early = base && ts.isReturnStatement(base) ? base.expression : undefined
+          need(!guard || (!guard.elseStatement && early && fallback), first, 'Expected a guarded return')
           const key = keyOf(child)
           const depth = expansions.get(key) ?? (target === t ? 1 : 0)
           need(!(target === root && c !== checker), n, 'Contract cannot assume its own result')
@@ -994,6 +1005,7 @@ export function lowerProgram(
             child,
             'Expected one return',
           )
+          const returned = ret.expression
           const result = parseSort(child.type!, checker)
           need(typeof result === 'string', child, 'Expected scalar recurrence')
           const local: Scope = new Map()
@@ -1024,7 +1036,16 @@ export function lowerProgram(
             }
             expansions.set(key, depth + 1)
             try {
-              return expect(expr((ret as ts.ReturnStatement).expression!, local, checker), result, child)
+              const value =
+                guard && early
+                  ? branch(
+                      condition(guard.expression, local, checker),
+                      expr(early, local, checker),
+                      expr(returned, local, checker),
+                      guard,
+                    )
+                  : expr(returned, local, checker)
+              return expect(value, result, child)
             } finally {
               expansions.set(key, depth)
             }
@@ -2109,6 +2130,20 @@ export function lowerProgram(
       seed = stateOrder(seed, args[0])
       body = stateOrder(body, args[0])
     }
+    // Plain data events use the same checked layout (including finite
+    // string fields) as other inputs. Only the state is stored in Reach.
+    function eventField(s: Sort): boolean {
+      if (typeof s === 'string') return ['Bool', 'Int', 'Number', 'Text'].includes(s)
+      return (
+        'fields' in s &&
+        !s.nullable &&
+        !s.optional &&
+        !s.tuple &&
+        !s.variants &&
+        !s.settlement &&
+        s.fields.every(([, f]) => eventField(f))
+      )
+    }
     if (seed)
       need(
         (!!extension || t.tags.filter((x) => x.tag === 'initial').length === 1) &&
@@ -2117,15 +2152,10 @@ export function lowerProgram(
           args.length >= 1 &&
           same(seed.sort, args[0]) &&
           same(seed.sort, body.sort) &&
-          (page ||
-            args
-              .slice(1)
-              .every(
-                (s, i) => s === 'Bool' || s === 'Int' || s === 'Number' || (s === 'Text' && !!allowed[i + 1]),
-              )) &&
+          (page || args.slice(1).every((s, i) => (s === 'Text' ? !!allowed[i + 1] : eventField(s)))) &&
           !asyncFn,
         fn,
-        'Expected a synchronous transition with scalar events',
+        'Expected a synchronous transition with scalar or plain record events',
       )
 
     need(!(typeof body.sort === 'object' && 'promise' in body.sort), fn, 'No implicit Promise assimilation')

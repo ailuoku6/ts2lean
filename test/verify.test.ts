@@ -261,6 +261,34 @@ export function debit(w:Wallet):Wallet{return {...w,balance:w.balance-1n}}
   )
 })
 
+test('bounded checks keep typed initializers and record event fields in induction', async () => {
+  const project = fixture(`
+type State = {locked:boolean, sent:boolean}
+type Event = {kind:'lock'|'send', enabled:boolean}
+function start():State {return {locked:false,sent:false}}
+/** @requires !s.sent || s.locked @prove r => !s.locked || r.locked */
+export function step(s:State,e:Event):State {
+  if(e.kind==='lock') return {...s,locked:true}
+  if(s.locked && e.enabled) return {...s,sent:true}
+  return s
+}
+/** @requires !s.sent || s.locked @prove r => !s.locked || r.locked */
+export function unsafe(s:State,e:Event):State {
+  if(e.kind==='send' && e.enabled) return {...s,sent:true}
+  return s
+}
+`)
+  const report = await verify({ ...project, unroll: 8, induct: { step: 'start', unsafe: 'start' } })
+  assert.deepEqual(
+    statuses(report),
+    { step: 'verified', unsafe: 'counterexample' },
+    JSON.stringify(report.diagnostics),
+  )
+  assert.ok(report.proofs[0].theorems?.includes('ts2lean.F0_invariant'))
+  assert.equal(report.proofs[1].violation?.code, 'INVARIANT_STEP')
+  assert.equal(report.proofs[1].witness?.['e.kind'], 'send')
+})
+
 test('fixed arrays and reference algorithms support comparison, indexing, and local accumulation', async () => {
   const r = await verify({
     ...fixture(
@@ -328,6 +356,30 @@ export function self(n:bigint){return n}
   assert.deepEqual(statuses(short), { series: 'unknown', twice: 'unknown', self: 'unsupported' })
   for (const proof of short.proofs.slice(0, 2)) assert.equal(proof.violation?.code, 'UNROLL_LIMIT')
   await assert.rejects(verify({ ...project, unroll: 33 }), /Unroll/)
+})
+
+test('bounded early returns preserve the base case, fallback and cutoff', async () => {
+  const project = fixture(`
+/** @requires n>=0 && n<=3 @prove r=>r===2*n */
+export function twice(n:number):number {
+  if(n===0) return 0
+  return 2+twice(n-1)
+}
+/** @requires n>=0 && n<=3 @prove r=>r===2*n */
+export function wrong(n:number):number {
+  if(n===0) { return 1 }
+  return 2+wrong(n-1)
+}
+`)
+  const report = await verify({ ...project, unroll: 3 })
+  assert.deepEqual(
+    statuses(report),
+    { twice: 'verified', wrong: 'counterexample' },
+    JSON.stringify(report.diagnostics),
+  )
+  const short = await verify({ ...project, unroll: 2 })
+  assert.equal(short.proofs[0].status, 'unknown')
+  assert.equal(short.proofs[0].violation?.code, 'UNROLL_LIMIT')
 })
 
 test('unbounded loop vs recursive specification and a changed implementation', async () => {

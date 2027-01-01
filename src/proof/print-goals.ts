@@ -10,6 +10,7 @@ export function printGoals(
   library: string,
   offline?: ReturnType<typeof problem>,
   deferred = false,
+  steps: readonly { goal: number }[] = [],
 ) {
   render(job)
   const groups = new Map<string, string[]>()
@@ -33,7 +34,8 @@ export function printGoals(
   for (const goal of job.goals) {
     const pending = goal.suffix === 'feasible' && !goal.row
     const calls = groups.get(goal.suffix)
-    if (!offline && !calls) {
+    const step = steps.some(({ goal: index }) => goal.suffix === 'goal' + index)
+    if (!offline && !calls && !step) {
       ordinary.push(goal)
       continue
     }
@@ -48,9 +50,13 @@ export function printGoals(
           ' [' +
           variables.split(' ').join(',') +
           '] | decide | omega | grind | (simp_all <;> omega)'
-      : '  first\n  | intros\n' +
-        calls!.join('\n') +
-        '\n    omega\n  | first | decide | omega | grind | (simp_all <;> omega)'
+      : !calls
+        ? // Merged transitions contain nested conditionals. Split on their
+          // guards before asking omega to eliminate the arithmetic.
+          '  first | (intros; grind (splits := 32)) | omega | (simp_all <;> omega)'
+        : '  first\n  | intros\n' +
+          calls!.join('\n') +
+          '\n    omega\n  | first | decide | omega | grind | (simp_all <;> omega)'
     body +=
       'theorem ' +
       name +
