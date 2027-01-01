@@ -2,7 +2,7 @@ import { manifest, closure } from './proof/manifest.js'
 import { requireCompilation } from './proof/compile.js'
 import { validatePlan, type ProofPlan } from './proof/plan.js'
 import { replay } from './proof/replay.js'
-import { renderIntervals } from './proof/symbolic-rules.js'
+import { productHints, renderIntervals } from './proof/symbolic-rules.js'
 import type { Model, Check } from './core/formula.js'
 import type { Status, Diagnostic } from './public-types.js'
 interface ProcessError extends Error {
@@ -197,7 +197,23 @@ export async function prove(
         : /sorryAx/.test(output) && !errors
           ? 'FORBIDDEN_AXIOM'
           : 'LEAN_FAILED'
-    const message = errors ? output.slice(errors.index, errors.index! + 2000) : output.slice(-8000)
+    let message = errors ? output.slice(errors.index, errors.index! + 2000) : output.slice(-8000)
+    if (!unavailable && !e.killed && !('declarations' in ir)) {
+      const first = output.match(/^.*?:(\d+):\d+: error.*$/m)
+      if (first) {
+        const line = Number(first[1])
+        const name = source
+          .split('\n')
+          .slice(0, line)
+          .reverse()
+          .find((s) => s.startsWith('theorem '))
+          ?.split(' ')[1]
+        const detail = name?.endsWith('_empty')
+          ? 'Search found no feasible witness and Lean could not prove the input domain empty.'
+          : 'Lean could not establish ' + (name ?? 'the requested theorem') + '.'
+        message = detail + '\n' + output.slice(first.index, first.index! + 4000)
+      }
+    }
     return {
       status: unavailable ? 'unavailable' : 'unknown',
       leanFile,
@@ -273,10 +289,11 @@ async function renderProof(
         import.meta.url,
       ),
     )
-    if (interval) {
+    const hints = productHints(job.job, interval)
+    if (interval || hints.size) {
       const lemma = await readFile(new URL('../formal/ProductRange.lean', import.meta.url), 'utf8')
-      source = renderIntervals(job.job, interval, lemma.replace(/^import Std\r?\n/, ''))
-      generated.theorems.unshift('RuleCert.product_range')
+      source = renderIntervals(job.job, hints, lemma.replace(/^import Std\r?\n/, ''))
+      generated.theorems.unshift('RuleCert.product_box', 'RuleCert.product_range')
     } else
       try {
         source = execFileSync(binary, ['--internal-render'], {

@@ -1,3 +1,4 @@
+import { arrayBound } from '../protocol/bounds.js'
 import { units, textId } from './text.js'
 import { UnsupportedModel } from './regex.js'
 import { conjuncts, evidence, fixedBindings } from './evidence.js'
@@ -46,29 +47,7 @@ type Draft = { id: BlockId; params: ValueDef[]; instructions: Inst[]; end?: End 
 type Env = Map<string, Val>
 type Param = [string, Sort]
 
-export function arrayBound(d: Pick<Definition, 'requires'>, index: number) {
-  // The bound must precede any potentially unsafe premise. No earlier
-  // precondition safety goal can be restricted to a later input domain.
-  for (const premise of d.requires)
-    for (const t of conjuncts(premise.term)) {
-      if (
-        t?.kind === 'binary' &&
-        ['===', '<='].includes(t.op) &&
-        t.a.kind === 'length' &&
-        t.a.a.kind === 'variable' &&
-        typeof t.a.a.sort === 'object' &&
-        'list' in t.a.a.sort &&
-        t.b.kind === 'literal' &&
-        t.b.sort === 'Number' &&
-        !t.b.scale &&
-        Number(t.b.text) <= (t.op === '===' ? 64 : 32) &&
-        Number(t.b.text) >= 0
-      ) {
-        if (t.a.a.text === 'x' + index) return { max: Number(t.b.text), exact: t.op === '===' }
-      } else return
-    }
-}
-
+export { arrayBound }
 export function graph(program: Definition[], configDigest = sha256('{}')): CoreUnit {
   const types: CoreType[] = [],
     origins: Origin[] = [],

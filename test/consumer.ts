@@ -23,8 +23,18 @@ const [pkg] = JSON.parse(
   run(process.execPath, [npmCLI, 'pack', '--json', '--pack-destination', root], process.cwd()),
 )
 const files = (pkg.files as { path: string }[]).map((f) => f.path)
-assert.ok(!files.some((f) => f.includes('.ts2lean/') || f.includes('node_modules/') || f.startsWith('test/')))
+assert.ok(
+  !files.some(
+    (f) =>
+      f.includes('.ts2lean/') ||
+      (f.includes('node_modules/') && !f.startsWith('node_modules/@ts2lean/compiler/')) ||
+      f.startsWith('test/'),
+  ),
+)
 assert.ok(!files.some((f) => f.startsWith('dist/legacy/')), 'Unexpected retired backend in package')
+assert.ok(!files.some((f) => /^dist\/(?:lowering\/|(?:frontend|project|types)\.)/.test(f)))
+assert.ok(!files.some((f) => f.startsWith('compiler/')))
+assert.deepEqual(pkg.bundled, ['@ts2lean/compiler'])
 for (const target of ['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64']) {
   const file = 'native/' + target + '/' + (target.startsWith('win32') ? 'ts2lean.exe' : 'ts2lean')
   assert.ok(files.includes(file), 'Missing native executable ' + target)
@@ -33,6 +43,10 @@ assert.ok(!files.some((f) => f.endsWith('.ll') || f.startsWith('src/') || f.star
 for (const f of [
   'dist/npm-cli.js',
   'dist/index.d.ts',
+  'dist/core-api.js',
+  'node_modules/@ts2lean/compiler/package.json',
+  'node_modules/@ts2lean/compiler/dist/compiler/cli.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/index.js',
   'dist/extension.js',
   'dist/extension.d.ts',
   'formal/Core.lean',
@@ -40,10 +54,15 @@ for (const f of [
   'docs/core-ir.md',
   'dist/proof/manifest.js',
   'dist/proof/recurrence.js',
-  'dist/lowering/objects.js',
-  'dist/lowering/compiler.js',
-  'dist/lowering/scriptc.js',
-  'dist/lowering/scriptc-ir.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/objects.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/compiler.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/scriptc.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/scriptc-ir.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/layout.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/control.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/semantics.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/inputs.js',
+  'node_modules/@ts2lean/compiler/dist/compiler/contracts.js',
   'dist/core/validate.js',
   'formal/Certificate.lean',
   'formal/RuleKernel.lean',
@@ -87,9 +106,15 @@ run(process.execPath, [
   '-e',
   `
   import * as sdk from 'ts2lean'
+  import {verifyCore} from 'ts2lean/core'
   import assert from 'node:assert/strict'
-  assert.deepEqual(Object.keys(sdk).filter(k => k.startsWith('verify')).sort(),
-    ['verify','verifyLowering','verifyModelRules'])
+  assert.equal(typeof verifyCore,'function')
+  assert.deepEqual(Object.keys(sdk).sort(), [
+    'all', 'any', 'certificateFeatures', 'contract', 'defineRules', 'doctor', 'equivalent',
+    'eventProperty', 'exists', 'forall', 'loweringUnit', 'machine', 'pageInvariant', 'productBound',
+    'readRules', 'ref', 'resourcePair', 'stateHook', 'verify', 'verifyLowering', 'verifyModelRules',
+    'version', 'when'
+  ])
   const rules = sdk.defineRules({apiVersion:1, mode:'model', id:'sample',
     rules:[{kind:'capacity', id:'bounded', limit:10, guarded:true}]})
   const report = await sdk.verifyModelRules(rules)
@@ -264,6 +289,45 @@ const rules = JSON.parse(
 )
 assert.equal(rules.coverage.verified, 3)
 assert.ok(rules.proofs.every((p: { rule: { theorem: string } }) => p.rule.theorem.endsWith('_checked')))
+// Also install the separate verifier into an empty consumer with no compiler,
+// project or npm runtime dependencies. Check a serialized custom rule there.
+const isolated = mkdtempSync(join(tmpdir(), 'ts2lean-core-consumer-'))
+writeFileSync(join(isolated, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
+run(process.execPath, [npmCLI, 'run', 'pack:core', '--', isolated], process.cwd())
+run(
+  process.execPath,
+  [
+    npmCLI,
+    'install',
+    '--ignore-scripts',
+    '--offline',
+    '--no-fund',
+    '--no-audit',
+    join(isolated, 'ts2lean-core-' + pkg.version + '.tgz'),
+  ],
+  isolated,
+)
+const lock = JSON.parse(readFileSync(join(isolated, 'package-lock.json'), 'utf8'))
+assert.deepEqual(Object.keys(lock.packages).sort(), ['', 'node_modules/ts2lean-core'])
+run(
+  process.execPath,
+  [
+    '--input-type=module',
+    '-e',
+    `
+import { verifyCore } from 'ts2lean-core'
+import { readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+const saved=JSON.parse(readFileSync(process.argv[1],'utf8'))
+const result=await verifyCore(saved.checked.unit,{certificate:true})
+assert.equal(result.status,'verified')
+assert.equal(result.coreDigest,saved.checked.coreDigest)
+assert.ok(result.theorems.some(t=>t.endsWith('_checked')))
+`,
+    join(rules.artifacts, 'F0.core.json'),
+  ],
+  isolated,
+)
 // CI publishes this exact archive only after the positive and negative proofs pass.
 const candidateDir = process.env.TS2LEAN_CANDIDATE_DIR
 if (candidateDir) {

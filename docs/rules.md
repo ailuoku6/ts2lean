@@ -13,6 +13,8 @@ node dist/npm-cli.js certify --project examples/rules/tsconfig.json \
 
 [TypeScript 规则](../examples/rules/policy.ts) 和 [JSON 规则](../examples/rules/rules.json) 是同一组声明，任选一个。包含库存扣减、计数器归纳、两个库存实现的结果等价性。对照 [业务代码](../examples/rules/orders.ts) 与 [独立规格](../examples/rules/spec.ts)。把扣减改成加法会使库存精确值和等价性证明失败。
 
+独立编译器在相同的项目中解析业务实现和规格谓词。规则以数据形式传入。验证器保留规则校验、摘要检查和证明审计，每个目标都须通过 Core 校验。两边都可以通过别名导入带源码的标量辅助函数。工具按声明解析调用，检查实参和前提，并把实现加入证明依赖。修改辅助函数后需要重新验证。规则的 `apiVersion: 1`、`ref` 路径、CLI 选项和 Node API 保持不变。规则能使用的类型和操作还受对应证书模型限制，详见 [Core 架构说明](core-ir.md#scriptc-接入范围)。
+
 ## Node API
 
 ```ts

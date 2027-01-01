@@ -1,0 +1,4379 @@
+{
+  "tool": {
+    "version": "0.5.0",
+    "typescript": "7.0.2",
+    "lean": "leanprover/lean4:v4.33.1"
+  },
+  "sourceDigest": "c1eccd580d954d5b9109f53a5300864e27b170bedfd46f7040b238f44360888d",
+  "report": ".ts2lean/runs/run-Rtlmiq/report.json",
+  "summary": {
+    "pairs": 60,
+    "detected": 59,
+    "accepted": 58,
+    "matched": 58,
+    "oldVerified": 0,
+    "fixedCounterexample": 0,
+    "unresolved": 2,
+    "concrete": 60,
+    "replayed": 59
+  },
+  "previous": {
+    "pairs": 40,
+    "detected": 40,
+    "accepted": 40,
+    "matched": 40,
+    "oldVerified": 0,
+    "fixedCounterexample": 0,
+    "unresolved": 0,
+    "concrete": 40,
+    "replayed": 40
+  },
+  "additional": {
+    "pairs": 20,
+    "detected": 19,
+    "accepted": 18,
+    "matched": 18,
+    "oldVerified": 0,
+    "fixedCounterexample": 0,
+    "unresolved": 2,
+    "concrete": 20,
+    "replayed": 19
+  },
+  "checked": 117,
+  "audited": 284,
+  "compilation": {
+    "whole": [
+      "expiry_before",
+      "expiry_after",
+      "restart_before",
+      "restart_after",
+      "refreshPreview_before",
+      "refreshPreview_after",
+      "sameFolder_before",
+      "sameFolder_after",
+      "silence_before",
+      "silence_after",
+      "reuseFacet_before",
+      "reuseFacet_after",
+      "skipNavigation_before",
+      "skipNavigation_after",
+      "prefill_before",
+      "prefill_after",
+      "joinLoad_before",
+      "joinLoad_after",
+      "snapshot_before",
+      "snapshot_after",
+      "quote_before",
+      "quote_after",
+      "blockNavigation_before",
+      "blockNavigation_after",
+      "idle_before",
+      "idle_after",
+      "outputOption_before",
+      "outputOption_after",
+      "deliver_before",
+      "deliver_after",
+      "signature_before",
+      "signature_after",
+      "cleanup_before",
+      "cleanup_after",
+      "steer_before",
+      "steer_after",
+      "resetRecovery_before",
+      "resetRecovery_after",
+      "ignoreDrag_before",
+      "ignoreDrag_after",
+      "filterIndex_before",
+      "filterIndex_after",
+      "cacheRole_before",
+      "cacheRole_after",
+      "tokenFloor_before",
+      "tokenFloor_after",
+      "wideCell_before",
+      "wideCell_after",
+      "disableThinking_before",
+      "disableThinking_after",
+      "temperature_before",
+      "temperature_after",
+      "effort_before",
+      "effort_after",
+      "websocket_before",
+      "websocket_after",
+      "sendTools_before",
+      "sendTools_after",
+      "skipOverride_before",
+      "skipOverride_after",
+      "missingApi_before",
+      "missingApi_after",
+      "pipedMode_before",
+      "pipedMode_after",
+      "headingGap_before",
+      "headingGap_after",
+      "terminalEvent_before",
+      "terminalEvent_after",
+      "wrap_before",
+      "wrap_after",
+      "footer_before",
+      "footer_after",
+      "startup_before",
+      "startup_after",
+      "newSession_before",
+      "newSession_after",
+      "thought_before",
+      "thought_after",
+      "cancelBranch_before",
+      "cancelBranch_after",
+      "stopTextSend_before",
+      "stopTextSend_after",
+      "stalePlugin_before",
+      "stalePlugin_after",
+      "quotedLineEnd_before",
+      "quotedLineEnd_after",
+      "renewSheets_before",
+      "renewSheets_after",
+      "namedRoute_before",
+      "namedRoute_after",
+      "refuseRoute_before",
+      "refuseRoute_after",
+      "enteringRows_before",
+      "enteringRows_after",
+      "skipEmptyIndex_before",
+      "skipEmptyIndex_after",
+      "suppressLinkNotice_before",
+      "suppressLinkNotice_after",
+      "renderImage_before",
+      "renderImage_after",
+      "ignoreHover_before",
+      "ignoreHover_after",
+      "retainSettled_before",
+      "retainSettled_after",
+      "metadataFallback_before",
+      "metadataFallback_after",
+      "earlyCatalog_before",
+      "earlyCatalog_after",
+      "noToolsAlias_before",
+      "noToolsAlias_after",
+      "overlayHeight_before",
+      "overlayHeight_after",
+      "waylandClipboard_before",
+      "waylandClipboard_after",
+      "wideInput_before",
+      "wideInput_after",
+      "viewportTop_before",
+      "viewportTop_after",
+      "keepLeaf_before",
+      "keepLeaf_after"
+    ],
+    "other": [],
+    "diagnostics": []
+  },
+  "outcomes": [
+    {
+      "number": 1,
+      "commit": "46185cb204f7d5da6a08c1ec83bbc02d31f7ca24",
+      "name": "expiry",
+      "rule": "到期时间已到或已过去的链接不能再次设置定时器。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "b574bcdece36a4261dc7beb4bba12740d9522ed5b44226c7b1c527f3727157d9",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F0.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#expiry_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 8,
+            "column": 4,
+            "start": 344,
+            "end": 427,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "b3f0f7b9320bca32a46ab2bfc6c0ba1fb034e4002fb853f27c36cc04ca289be1",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F1.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "now": 600,
+          "expiresAt": 600,
+          "next": 650
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "now": 0,
+          "expiresAt": 0,
+          "next": 1
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 2,
+      "commit": "46f071c22c33d67ce3f203059beb4a14be6f6a46",
+      "name": "restart",
+      "rule": "尚未开始监听就退出的进程不能按主动重启处理。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "93f7c0878a382bdcf09c3a75db1219ac0bd8148a2f38df14d33a683d578293eb",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F2.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#restart_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 29,
+            "column": 4,
+            "start": 1265,
+            "end": 1322,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "2115be334302d737ff7b37534c324c22f4f927afc02ac4e800dfee51e00a99ad",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F3.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "ended": {
+            "code": 75,
+            "listened": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "ended": {
+            "code": 75,
+            "listened": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 3,
+      "commit": "9ea18e639e85f561f59f4fe8576489c8733df152",
+      "name": "refreshPreview",
+      "rule": "仅有权限判定变化时也应刷新预览。集合只取大小。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "b4881ae60bf2425edbfe1e4d67e430f8cd8edf146a39cb05eb9018ef9bd292e7",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F4.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#refreshPreview_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 50,
+            "column": 4,
+            "start": 2101,
+            "end": 2229,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "b897411278bdbc3dbb948e8da902d9f379f08fad5b23ed18c7d4e847c8275a28",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F5.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "pending": {
+            "presence": false,
+            "labels": {
+              "size": 0
+            },
+            "renamed": {
+              "size": 0
+            },
+            "judged": {
+              "size": 1
+            }
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "pending": {
+            "presence": false,
+            "labels": {
+              "size": 0
+            },
+            "renamed": {
+              "size": 0
+            },
+            "judged": {
+              "size": 1
+            }
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 4,
+      "commit": "b0b87a42b40b2fe520d44991348bbf078c987315",
+      "name": "sameFolder",
+      "rule": "插件改名后即使根目录和实际路径相同也不能视作同一插件。仅保留三个身份字段。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "8e65c4f1d8e39caca80c11f8151dae9d5b9f6604609aebbe67542968ba5ec6a4",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F6.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#sameFolder_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 71,
+            "column": 4,
+            "start": 3371,
+            "end": 3476,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "d55e0e41568e366bec2d1f138e6045b5a1b5b80655a6062efb163811605aac8d",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F7.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "a": {
+            "plugin": "alpha",
+            "root": "/plugins",
+            "dir": "/real"
+          },
+          "b": {
+            "plugin": "beta",
+            "root": "/plugins",
+            "dir": "/real"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "a": {
+            "plugin": "",
+            "root": "",
+            "dir": ""
+          },
+          "b": {
+            "plugin": "\u0000",
+            "root": "",
+            "dir": ""
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 5,
+      "commit": "1dadc97f38a51042fd9844e826cc41f4dc8b4be4",
+      "name": "silence",
+      "rule": "握手完成前不能因静默而断开。elapsed 是本次读钟与上次活动的毫秒差。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "53158d890ffefdc3f71403c50d2783a1584995b276aedb659e1522ac861576e9",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F8.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#silence_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 89,
+            "column": 4,
+            "start": 4397,
+            "end": 4444,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "de53378a18e804a2b3194821d2cee1b22f9dcc51726d3561cd6ae44c1a4de6b6",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F9.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "ready": false,
+          "elapsed": 30001
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "ready": false,
+          "elapsed": 30001
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 6,
+      "commit": "1f285c9fdd1894591b45be07e12585fde3fac689",
+      "name": "reuseFacet",
+      "rule": "缓存命中要求目录和摘要都相同。仅保留加载条目的这两个字段。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "c7d4adfae30e428771c52cd2ed9c500159179a81735159a83c2fe07465a15759",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F10.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#reuseFacet_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 109,
+            "column": 4,
+            "start": 5099,
+            "end": 5203,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "318be941266ecb01cb606461a034180d6b9efcb2f81e19d0ea036902d0b2c1e6",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F11.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "entry": {
+            "digest": "same-build",
+            "dir": "/new"
+          },
+          "loaded": {
+            "digest": "same-build",
+            "dir": "/old"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "entry": {
+            "digest": "",
+            "dir": ""
+          },
+          "loaded": {
+            "digest": "",
+            "dir": "\u0000"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 7,
+      "commit": "12a7ca7ee5ac9bf84915b47ca97ab3f0c8bfa59f",
+      "name": "skipNavigation",
+      "rule": "选中当前叶子但将跳到父节点时，不能跳过导航。newLeafId 是解析目标后的叶子。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "ae132ee0533503f009625adf00d4b19d90c3a6ed6b9fd2a940f1059f4057591b",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F12.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#skipNavigation_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 129,
+            "column": 4,
+            "start": 6238,
+            "end": 6310,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "a09958477f21b20e61972b0b028ad97654227ee287109eea38daa4294a57cc1e",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F13.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "targetId": "user-2",
+          "oldLeafId": "user-2",
+          "newLeafId": "parent-1"
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "targetId": "",
+          "oldLeafId": "",
+          "newLeafId": "\u0000"
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 8,
+      "commit": "35b9817da662c81d68c1a9ee12305b4d72aceeac",
+      "name": "prefill",
+      "rule": "替换输入内容后，光标应在新文本末尾。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "1ce806bb556144a06337f641423382c07f6ba136938b8404c31c455bcd334852",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F14.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#prefill_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 150,
+            "column": 4,
+            "start": 7110,
+            "end": 7142,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "8fa02943f9c4e492fe30d1b00d70b9892677d09d1cc740f15f8e78afb5435433",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F15.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "cursor": 0,
+          "value": "hello"
+        },
+        "before": 0,
+        "after": 5,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "cursor": 0,
+          "value": "\u0000"
+        },
+        "before": 0,
+        "after": 1,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 9,
+      "commit": "0acb1c4a752b75ab662153ec09d01ca33cbdbdf0",
+      "name": "joinLoad",
+      "rule": "已暂停的排队加载不能合并新请求。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "7583a9e0864dd3c605f45fe0e863da2a94bf9ea31a033d3aa47b6724e4a08a68",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F16.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#joinLoad_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 169,
+            "column": 4,
+            "start": 7679,
+            "end": 7775,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "9b6c3f8da2398f4d4c375ccbdaef04febe7929dc757b395575a2f57f16122f04",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F17.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "joinable": {
+            "queued": {
+              "last": true
+            },
+            "turn": {
+              "suspended": true
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "joinable": {
+            "queued": {
+              "last": true
+            },
+            "turn": {
+              "suspended": true
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 10,
+      "commit": "f472efdc1f310c7340579db447ef19201c3232ea",
+      "name": "snapshot",
+      "rule": "已同步位置落后于日志下界时应请求完整快照。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "3cb77b2fbea560a86b9cba7b246daf7e4f3937cad256b4769f3a601f32d3250c",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F18.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#snapshot_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 190,
+            "column": 4,
+            "start": 8638,
+            "end": 8681,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "51ade326c43812fae57525b7a066394b9311c676aae37f33890d5ea64e06cd69",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F19.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "synced": 7,
+          "outbox": {
+            "floor": 9
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "synced": 9007199254740990,
+          "outbox": {
+            "floor": 9007199254740991
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 11,
+      "commit": "96667f342a8da98ec7969caee7f920ace104436f",
+      "name": "quote",
+      "rule": "未处于引号内时，词中撇号应保留，只有参数开头的引号才开启引用。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "4d95a3d0bb0c68a7ec4d3253cf4ff02642735066a4dbc68c5c54e9c5f49cfebf",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F20.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#quote_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 211,
+            "column": 4,
+            "start": 9363,
+            "end": 9428,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "d493ec2af0adc13ca871cc730de08eebbd999fa5c45483886cabeb2375db68e5",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F21.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "char": "'",
+          "hasToken": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "char": "\"",
+          "hasToken": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 12,
+      "commit": "8a3e163b0de36568b192dd77973c89e22b62350b",
+      "name": "blockNavigation",
+      "rule": "即使尚未开始流式输出，有提示词正在预处理时也应阻止树导航。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "8054ec747a781fe6a24a3ce63a63f15cbc31a757ffd87347fe8b32ea25ce2511",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F22.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#blockNavigation_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 232,
+            "column": 4,
+            "start": 10145,
+            "end": 10211,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "7a2c36200cf35ccfe42f68d77f45b6f2fd8af7afd079c1ac9a737bd3ba398044",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F23.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "isStreaming": false,
+          "_promptPreflightCount": 1
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "isStreaming": false,
+          "_promptPreflightCount": 1
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 13,
+      "commit": "bea67d90d1a74dde8852c63cac72d476013d3879",
+      "name": "idle",
+      "rule": "压缩期间不能报告会话空闲。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "dad20be4c08f1137e2743e73b72ff0ff92d4f8aeae7dc142e4076ca4c869b9ed",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F24.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#idle_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 253,
+            "column": 4,
+            "start": 10959,
+            "end": 11015,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "a25026f6e5c3ee6fa573f6b1689b528410b01732e09d8bdb898a6882dd531049",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F25.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "_isAgentRunActive": false,
+          "isCompacting": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "_isAgentRunActive": false,
+          "isCompacting": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 14,
+      "commit": "b8b873b9872db04a938fb4357b5e8e824ddc051c",
+      "name": "outputOption",
+      "rule": "接口不支持 max_output_tokens 时必须省略该参数。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "7c089664356b5c8716924fabce47c8b7923921b153cb8e160985e304beef7455",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F26.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#outputOption_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 271,
+            "column": 4,
+            "start": 11640,
+            "end": 11755,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "e792db2ab89f86902cc4e88ef21bea05ea6e2688790b406ce7adb77449317cfa",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F27.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "options": {
+            "maxTokens": 512
+          },
+          "compat": {
+            "supportsMaxOutputTokens": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "options": {
+            "maxTokens": 1
+          },
+          "compat": {
+            "supportsMaxOutputTokens": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 15,
+      "commit": "d09576def8ccc7774acfd998c051965948c88092",
+      "name": "deliver",
+      "rule": "只向已启动且与事件同一轮的监听器派发，epoch 为事件入队时的轮次。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "a5e5745a387bca61c8dbb95f1af061994e6acf0382abcf2d251fc5a0e2085956",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F28.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#deliver_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 292,
+            "column": 4,
+            "start": 12698,
+            "end": 12765,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "181ce06211d90dd0d52fb858d8a6f307e1f3696506cd0d46f871f126306ad8b2",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F29.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "state": "started",
+          "epoch": 2,
+          "currentEpoch": 3
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "state": "started",
+          "epoch": 0,
+          "currentEpoch": 1
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 16,
+      "commit": "d57e531f5dc57974e2f9ce7a618730e5358a45db",
+      "name": "signature",
+      "rule": "Bedrock 已脱敏的推理块不能追加签名。signature 取是否有非空签名。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "494778c6c4651400d37ef33fa2dcaf2b684f1948ebbaa1bcd162aec635d8de6c",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F30.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#signature_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 313,
+            "column": 4,
+            "start": 13569,
+            "end": 13650,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "51bd04ab9d5d83c773d681a9a25de95ce7142257321e1a76c55cb59e88974b35",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F31.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "delta": {
+            "reasoningContent": {
+              "signature": true
+            }
+          },
+          "thinkingBlock": {
+            "redacted": true
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "delta": {
+            "reasoningContent": {
+              "signature": true
+            }
+          },
+          "thinkingBlock": {
+            "redacted": true
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 17,
+      "commit": "11dd14f6ee4a9fa12c085a7fd1f3825fcd6d9a94",
+      "name": "cleanup",
+      "rule": "创建失败只能清理本次占用且尚未初始化的文件。reservedFile 表示本次取得了新文件。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "3d30bd49841396395a611373da3acc249a0d28f4ede0f384e104da3736c60514",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F32.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#cleanup_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 333,
+            "column": 4,
+            "start": 14532,
+            "end": 14583,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "45e1f43eae048ec2ab1b4e144b12b564b37ea76d9185902f7deb0557834e28d8",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F33.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "reservedFile": false,
+          "initialized": false
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "initialized": false,
+          "reservedFile": false
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 18,
+      "commit": "47b5119d09f00cb785409d53d74c4950acc7d803",
+      "name": "steer",
+      "rule": "非 nextTurn 消息明确禁止触发新轮次时，流式期间也不应投递到跟进队列。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "de01db69f6d664501c1a3035e9a3ee643cfb18d9db104362fdc737d764ea713e",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F34.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#steer_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 353,
+            "column": 4,
+            "start": 15291,
+            "end": 15365,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "bb6aec31440c0da69eefa60b70f383a62032023bfd1b6a2cc2997fad4da5097d",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F35.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "isStreaming": true,
+          "options": {
+            "triggerTurn": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "isStreaming": true,
+          "options": {
+            "triggerTurn": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 19,
+      "commit": "32850ef7c5edff7a6eee0214516fbb7382bf292d",
+      "name": "resetRecovery",
+      "rule": "length 截止和 error 一样，不能重置溢出恢复标志。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "e9effc9b52e0e59a38550f0ef7df53f008a49908419512188bf0ddc8df54570f",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F36.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#resetRecovery_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 373,
+            "column": 4,
+            "start": 16154,
+            "end": 16252,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "38993e181e2e7d39eeff97689f10d4bf2ca13035a3bd8443c2f020841ee1a7d9",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F37.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "assistantMsg": {
+            "stopReason": "length"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "assistantMsg": {
+            "stopReason": "length"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 20,
+      "commit": "696a828a4d4473ba06bb1353d5976c53f78bb43a",
+      "name": "ignoreDrag",
+      "rule": "鼠标移动时即使残留选区锚点，未按下也须忽略拖选。锚点取是否存在。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "18403cf17856e9f148ff34c55f549f557c6fb273e4f3cf7b2997295491dbb9a1",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F38.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#ignoreDrag_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 393,
+            "column": 4,
+            "start": 17044,
+            "end": 17106,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "746bfd240b94c339d4a8141f6cef4aa98e4f250c6cfe0dd27bea38fb762d8564",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F39.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "selectionAnchor": true,
+          "selectionPressActive": false
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "selectionAnchor": true,
+          "selectionPressActive": false
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 21,
+      "commit": "f1ea6c0d05a5707a483268dbd42f8c60f38377ed",
+      "name": "filterIndex",
+      "rule": "有查询时选中首行，清空查询时将原位置限制在列表范围内。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "3188d72f4303e3c82b80eb6aa7154df28b27d31103ee712903afca79075f9bd4",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F40.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#filterIndex_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 414,
+            "column": 4,
+            "start": 18009,
+            "end": 18166,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "a344d0e98b5ef2ba6f17c4e55b9c6d5ae79ed31b7434a903672a2e2e7fd91757",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F41.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "query": "claude",
+          "selectedIndex": 1,
+          "filteredModels": {
+            "length": 2
+          }
+        },
+        "before": 1,
+        "after": 0,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "query": "\u0000",
+          "selectedIndex": 1,
+          "filteredModels": {
+            "length": 2
+          }
+        },
+        "before": 1,
+        "after": 0,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 22,
+      "commit": "bc41f612da8c15c4acc5f7ab7a7178a4fe17c942",
+      "name": "cacheRole",
+      "rule": "回找缓存标记位置时工具结果也应作为候选。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "cd24ffc47b99261c76ecdf80e4a45e9dcb66199314e6abf3e49c1dbe2c08b45f",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F42.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#cacheRole_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 433,
+            "column": 4,
+            "start": 19239,
+            "end": 19343,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "4c10a797b53410d3a69eefb416d4b30db2188299fcac645ee516645a72923403",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F43.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "message": {
+            "role": "tool"
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "message": {
+            "role": "tool"
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 23,
+      "commit": "2e4ad6a09423002f58b9a5dc2749f7db7929d0f0",
+      "name": "tokenFloor",
+      "rule": "给定正整数输出预算，Azure Responses 至少发送 16 个 token 的额度。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "210c88301c5e4ed353677e96bac7fdb5b0c0df8d79c3644856e2969852230149",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F44.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#tokenFloor_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 454,
+            "column": 4,
+            "start": 20213,
+            "end": 20282,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "059d5d141e20f88e04918ec48606e9535436070b3466d108ebfd218d61e73d17",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F45.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "options": {
+            "maxTokens": 8
+          }
+        },
+        "before": 8,
+        "after": 16,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "options": {
+            "maxTokens": 15
+          }
+        },
+        "before": 15,
+        "after": 16,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 24,
+      "commit": "5b6058c3a7e9669650925683ce4c0380f652bd4d",
+      "name": "wideCell",
+      "rule": "覆盖层左侧只能保留完全落在边界内的字形。按终端列计数。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "4b21fe5ddb618d3cc071875761ce2c609edbdaab7fcbe409db38247603f212c1",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F46.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#wideCell_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 474,
+            "column": 4,
+            "start": 21046,
+            "end": 21121,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "80587387c579841374e95792d66d8b64529b0ad2fb7a882988ab1b128f6d92f6",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F47.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "currentCol": 7,
+          "beforeEnd": 8,
+          "w": 2
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "currentCol": 0,
+          "beforeEnd": 1,
+          "w": 2
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 25,
+      "commit": "9ccfcd7cfcacdf593c0b24929d1d847e6cdf6711",
+      "name": "disableThinking",
+      "rule": "模型的 off 映射为 null 时不能发送显式 disabled。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "f868cab8f1fb517e99290ac3877b72962eb5a47736f2f48ba06d2d5c8fe86e96",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F48.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#disableThinking_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 495,
+            "column": 4,
+            "start": 21956,
+            "end": 22059,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "6d53eae082ec7751475e9d22d2cdfe288bc48a62e62ee086f3b0071ec2386879",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F49.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "options": {
+            "thinkingEnabled": false
+          },
+          "model": {
+            "thinkingLevelMap": {
+              "off": null
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "options": {
+            "thinkingEnabled": false
+          },
+          "model": {
+            "thinkingLevelMap": {
+              "off": null
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 26,
+      "commit": "40832d1957ab0649a484735a17f8716502879c75",
+      "name": "temperature",
+      "rule": "只有模型支持且未开启推理时才发送已指定的温度。温度只检查是否定义，数值按整数建模。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "c68825afe90d9494615011dcf60f8bc33e422a6f6b4547aecbcc4b38c3cbd546",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F50.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#temperature_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 515,
+            "column": 4,
+            "start": 23102,
+            "end": 23224,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "36108f18cf5b0ad5c7f0650657354f99ef562e5e8f1bc92caf8e2c22a611e139",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F51.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "options": {
+            "temperature": 1,
+            "thinkingEnabled": false
+          },
+          "compat": {
+            "supportsTemperature": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "options": {
+            "temperature": 0,
+            "thinkingEnabled": false
+          },
+          "compat": {
+            "supportsTemperature": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 27,
+      "commit": "4faac05419befa45e051c539e8f712b13a76758a",
+      "name": "effort",
+      "rule": "DeepSeek 格式下接口不支持 reasoning_effort 时不能发送。请求强度取是否非空。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "37420fa5e356525e2524ba11619b676417ff12fb13fd008be1bc489fdaedf048",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F52.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#effort_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 535,
+            "column": 4,
+            "start": 24318,
+            "end": 24407,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "0c61781bff633ffab576762a8564d164ede0a1f562cd0fd4ab1f828c7604e1ba",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F53.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "options": {
+            "reasoningEffort": true
+          },
+          "compat": {
+            "supportsReasoningEffort": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "options": {
+            "reasoningEffort": true
+          },
+          "compat": {
+            "supportsReasoningEffort": false
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 28,
+      "commit": "ce377fc4a1ffeb36e4c1027cc0c615a073685a76",
+      "name": "websocket",
+      "rule": "会话已回退到 SSE 后不得再次尝试 WebSocket。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "d8085d1e7f8a3ebf9156061d631115ea864500508411e47b7f0c411d608bb27d",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F54.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#websocket_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 556,
+            "column": 4,
+            "start": 25318,
+            "end": 25391,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "d42448d1e91d4dc20eea133d97ebc8e4d6a73755770797098cf83314dbec71ad",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F55.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "transport": "auto",
+          "websocketDisabledForSession": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "transport": "auto",
+          "websocketDisabledForSession": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 29,
+      "commit": "3e0ee69b5ead441e4669b123b2f98635fee7da30",
+      "name": "sendTools",
+      "rule": "工具数组存在但为空时应省略 tools。仅使用数组有无及长度。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "aaa2d723c99e35fa5f9d9efbca036d0065be0eadf514a5cc0393ee18c1955115",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F56.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#sendTools_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 578,
+            "column": 4,
+            "start": 26384,
+            "end": 26463,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "51b0b6172af06396bd038b7622766b43704bc81a432f82638af861bf79359c45",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F57.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "context": {
+            "tools": {
+              "length": 0
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "context": {
+            "tools": {
+              "length": 0
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 30,
+      "commit": "e9808b58547925d7e87b0ecac7712850e242ed2c",
+      "name": "skipOverride",
+      "rule": "工具报错时仍应允许 afterToolCall 覆盖结果。hookResult 取是否返回覆盖对象。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "b5425da9cac514d75775728f2f4c6410a99971d9468b89727ae28c1e9f36a630",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F58.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#skipOverride_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 599,
+            "column": 4,
+            "start": 27291,
+            "end": 27322,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "621b12576822a82441ae1bc33f915a9bd80bcebc5135a7a5d7d86cd2d546c87e",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F59.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "hookResult": true,
+          "isError": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "hookResult": true,
+          "isError": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 31,
+      "commit": "ec4d413fc973094f644c1dc0360a1d6c261ac656",
+      "name": "missingApi",
+      "rule": "内置提供商可以继承 API，无需自定义模型再指定。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "550bdf4cd2c35589cb16ab2c14f821e2852e75a5e4387bbb88e160bd42ff5848",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F60.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#missingApi_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 619,
+            "column": 4,
+            "start": 27923,
+            "end": 27988,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "011f70be65eef4b4c2acdee33da18eaab54a603ae3e3962ab5dcf5235b369d42",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F61.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "hasProviderApi": false,
+          "hasModelApi": false,
+          "isBuiltIn": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "hasProviderApi": false,
+          "hasModelApi": false,
+          "isBuiltIn": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 32,
+      "commit": "127547f2b33e8f29ce0bcfbf0867fe0ebaab630f",
+      "name": "pipedMode",
+      "rule": "非 RPC 分支收到管道输入不能把 JSON 模式改为 print。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "bb28d649d7755d85bcd9fa6589bea4ed31984ce34279766b87d3640496c3a663",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F62.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#pipedMode_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 640,
+            "column": 4,
+            "start": 28809,
+            "end": 28886,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "1e0060bf3518d55ae5f37f99649b9aa330cf15684d3bf9520052f1ac4dc020fc",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F63.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "stdinContent": "hello",
+          "appMode": "json"
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "stdinContent": "\u0000",
+          "appMode": "json"
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 33,
+      "commit": "962c12444d219f196bfa4ad92e976da3b1ede25f",
+      "name": "headingGap",
+      "rule": "标题位于末尾或后面已有空白时不追加空行。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "c939beb6c84e952303e14fb0c960d56b0ffa6b96ef01284618ef7876f8c83db1",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F64.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#headingGap_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 662,
+            "column": 4,
+            "start": 29797,
+            "end": 29900,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "62f3f5372dcaa79930706e9f89ab3037f6549ecfd1e4db0df06f214b3eb511e8",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F65.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {},
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "nextTokenType": "<undefined>"
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 34,
+      "commit": "ad48b52de4a9b5ab3820b9539098fe5b1eef4676",
+      "name": "terminalEvent",
+      "rule": "Codex 流收到 response.incomplete 也要走终止分支。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "7460e21c8618fb96cfbbff29334fa27e268456c6ac3bc85d6cd07116d9b425f8",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F66.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#terminalEvent_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 683,
+            "column": 4,
+            "start": 30729,
+            "end": 30842,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "3f39721d44fc92f7eb57a7fea9573458341cbe547a9cfd322eda621c45fa6cf9",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F67.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "type": "response.incomplete"
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "type": "response.incomplete"
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 35,
+      "commit": "48e4bd94efe9425dc741860690f2863d35328849",
+      "name": "wrap",
+      "rule": "行溢出时，只有回退后剩余内容和新字形能放下才使用上个断行点。列宽按终端单元计。hasBreak 表示存在断行点，remainingWidth 为回退后的列宽。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "1ff0390651e5104415c8d48f910252b0fcc434baa482718616547dd2ce57fbf1",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F68.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#wrap_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 704,
+            "column": 4,
+            "start": 31850,
+            "end": 31919,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "17f8d400d59c9b2d8ae8fc824f1a7c6167ebc1df6e6562efeb3217ebb2e699c7",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F69.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "hasBreak": true,
+          "remainingWidth": 186,
+          "gWidth": 2,
+          "maxWidth": 187
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "hasBreak": true,
+          "remainingWidth": 0,
+          "gWidth": 2,
+          "maxWidth": 1
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 36,
+      "commit": "ed4168bff4cf4b26bb44bdcd7db607ea0426927f",
+      "name": "footer",
+      "rule": "截断路径时尾段长度 half − 1 必须为正，避免 slice(-0) 返回整串。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "036219ae6354003a4510e7dfe89fa15c5a9c7fa439b3be987689f49c09cebe38",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F70.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#footer_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 726,
+            "column": 4,
+            "start": 32867,
+            "end": 32898,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "378a72818f13d3dbb7ce126201d7232f13d8a9cda19d510a3c6af34ad647431f",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F71.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "half": 1
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "half": 1
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 37,
+      "commit": "898a1a50eade1c815cff350f2d64358bfae0d457",
+      "name": "startup",
+      "rule": "首次渲染前不应因扩展消息重复重建聊天区。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "13d3c1e77e120f591a6ea14fba3cdec2ea751619de41925d3791d3f9a4c5ee47",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F72.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#startup_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 747,
+            "column": 4,
+            "start": 33469,
+            "end": 33553,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "87df660f6ee4cd1177644690a9c968ba86e74863a99264f6fe85d77acc3c5aa1",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F73.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "wasStreaming": false,
+          "message": {
+            "display": true
+          },
+          "hasRenderedInitialMessages": false
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "wasStreaming": false,
+          "message": {
+            "display": true
+          },
+          "hasRenderedInitialMessages": false
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 38,
+      "commit": "234f367d0ddbfb6e958e986bf962e02c21d06f4c",
+      "name": "newSession",
+      "rule": "开启持久化时，新建会话必须分配新文件，即使原会话已有文件。sessionFile 取是否存在。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "8277c0d4290d460e382a084ce187213a473e8bfdaa73aabc88341bbda479f0ea",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F74.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#newSession_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 767,
+            "column": 4,
+            "start": 34455,
+            "end": 34482,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "5b3a03a8ac3feccd85ab1541997f89eaf58cbdd8d83696c3fed92a14d19d845b",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F75.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "persist": true,
+          "sessionFile": true
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "persist": true,
+          "sessionFile": true
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 39,
+      "commit": "4f757fbe2395f0a8c5c59c591c30a0d834dde6f2",
+      "name": "thought",
+      "rule": "Google 消息仅有签名不能判为思考内容，必须显式标注 thought。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "f54044a08e829c61adbefa62593239f26d305c6431ff23d042d3e2c0777b149b",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F76.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#thought_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 787,
+            "column": 4,
+            "start": 35156,
+            "end": 35199,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "aa55402b4987fc84aaf0584f2db04a81a77ab18758ec07cfda9dacd3b2b13568",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F77.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "part": {
+            "thought": false,
+            "thoughtSignature": "opaque-signature"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "part": {
+            "thought": false,
+            "thoughtSignature": "\u0000"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 40,
+      "commit": "3d35e7c469ebfa5d13fc67785b33df3077696472",
+      "name": "cancelBranch",
+      "rule": "仅当消息列表为空时自动取消，单条消息仍能选择。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "51227bc5467b3fc09ee278b0723b6702c56b2f980937efd11b1976eefd1b85e5",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F78.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#cancelBranch_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 806,
+            "column": 4,
+            "start": 36008,
+            "end": 36050,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "5f60e1f1fab5197c1c7bcd60e597f30875413897833c633661db1ebe0b118220",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F79.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "messages": {
+            "length": 1
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "messages": {
+            "length": 1
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 41,
+      "commit": "6b50e9775bba20811156edf2f20aa8656ccd602b",
+      "name": "stopTextSend",
+      "rule": "文本会话结束后，即使仍有待发编辑也应提前返回。私有字段映射为同名参数。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "f43cf2e28e7ed35db5dbc2b3251d1278b7b396709f8d33709fb2d7bee02603b0",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F80.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#stopTextSend_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 827,
+            "column": 4,
+            "start": 36749,
+            "end": 36796,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "e9f985d7c5f483f128e88a3e09f68db18fb01ba567a2235038750188d3929e4a",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F81.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "client": {
+            "pending": true
+          },
+          "ended": true
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "client": {
+            "pending": true
+          },
+          "ended": true
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 42,
+      "commit": "a1427d2833f86b5c6b7e145fb53ecb2a6541201f",
+      "name": "stalePlugin",
+      "rule": "插件请求和修订号已匹配时，仍须拒绝失效的暂存代次。投影到文件条目及其移除后恢复的应用条目，代次缺失表示非文件来源。",
+      "before": {
+        "status": "unknown",
+        "code": "FORBIDDEN_AXIOM",
+        "coreDigest": "0f8b7e2087b8de9c9fc033c6c286d8a0322e2afaf28c7dd63021cbd702677ab7",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F82.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#stalePlugin_before:business",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 850,
+            "column": 1,
+            "code": "FORBIDDEN_AXIOM",
+            "message": "/Users/ailuoku6/web_project/TSLean/verification/pi60/.ts2lean/runs/run-Rtlmiq/F82.lean:7:49: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n'ts2lean.F82_empty' depends on axioms: [propext, sorryAx]\n'ts2lean.F82_goal0' depends on axioms: [propext, Classical.choice, Quot.sound]\n'ts2lean.F82_goal1' depends on axioms: [propext, Classical.choice, Quot.sound]\n\nCommand failed: /Users/ailuoku6/.cache/ts2lean/lean/lean-4.33.1-darwin-arm64/bin/lean -DwarningAsError=true /Users/ailuoku6/web_project/TSLean/verification/pi60/.ts2lean/runs/run-Rtlmiq/F82.lean\n"
+          }
+        ]
+      },
+      "after": {
+        "status": "unknown",
+        "code": "FORBIDDEN_AXIOM",
+        "coreDigest": "c9ef9e4e8ada9ef5a4b3ea0010e41204903b5ad01f5d205c36367df5bc2b628d",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F83.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#stalePlugin_after:business",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 860,
+            "column": 1,
+            "code": "FORBIDDEN_AXIOM",
+            "message": "/Users/ailuoku6/web_project/TSLean/verification/pi60/.ts2lean/runs/run-Rtlmiq/F83.lean:7:49: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n'ts2lean.F83_empty' depends on axioms: [propext, sorryAx]\n'ts2lean.F83_goal0' depends on axioms: [propext, Classical.choice, Quot.sound]\n'ts2lean.F83_goal1' depends on axioms: [propext, Classical.choice, Quot.sound]\n\nCommand failed: /Users/ailuoku6/.cache/ts2lean/lean/lean-4.33.1-darwin-arm64/bin/lean -DwarningAsError=true /Users/ailuoku6/web_project/TSLean/verification/pi60/.ts2lean/runs/run-Rtlmiq/F83.lean\n"
+          }
+        ]
+      },
+      "detected": false,
+      "accepted": false,
+      "matched": false,
+      "concrete": {
+        "bindings": {
+          "view": {
+            "layer": "app"
+          },
+          "staged": {
+            "against": {
+              "generation": 1
+            }
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": null
+    },
+    {
+      "number": 43,
+      "commit": "d4259fac83019514aab7cfb7768541d6c6859759",
+      "name": "quotedLineEnd",
+      "rule": "解析普通引号内的未转义回车或换行时应拒绝跨行。反引号允许跨行。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "b12536689a39dff5aab0664513b0455017ba6380583c6195fdb1548328fa4551",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F84.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#quotedLineEnd_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 870,
+            "column": 4,
+            "start": 39020,
+            "end": 39091,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "fadb9869b1d2983f8e37f7c93be37cf74039ea8a4b1f2bb60e923a861ef95d39",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F85.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "char": "\r",
+          "quote": "\""
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "char": "\r",
+          "quote": "\""
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 44,
+      "commit": "3108f2e40bd160986bb71fe3c60a208470c9559a",
+      "name": "renewSheets",
+      "rule": "关闭浮层后请求刷新历史项时，stay 不得阻止刷新。旧版缺少这一请求参数。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "04b28938a174eac497227e840b72c9881129f189f22b5185c08c083eacb2cf51",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F86.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#renewSheets_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 891,
+            "column": 4,
+            "start": 39871,
+            "end": 39929,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "50e6137b9d782099d70b5573dc2beee49bf80b50acad0a562d148057c4cb4d92",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F87.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "step": "stay",
+          "renewAfterSheets": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "step": "stay",
+          "renewAfterSheets": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 45,
+      "commit": "e26790d0b0a701757d0604ae9dd214f7eee7218c",
+      "name": "namedRoute",
+      "rule": "仅有 pick 查询参数时，地址也显式指定了应用。仅保留这三个查询字段。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "c9ffd1bf90109605c9bb78d36a3033d89bbf30e4d066524c6241ede927475648",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F88.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#namedRoute_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 911,
+            "column": 4,
+            "start": 40645,
+            "end": 40732,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "edce3307f76c30461d6efd083d74f8ceec0822c014b1c91821396383a3c36621",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F89.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "asked": {
+            "app": null,
+            "view": null,
+            "pick": "coding"
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "asked": {
+            "app": null,
+            "pick": "",
+            "view": null
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 46,
+      "commit": "f6f6a9520a01ff36f20a3e7d411156a7d92a2e76",
+      "name": "refuseRoute",
+      "rule": "解析期间曾暂停且结束时无人持有的连接应拒绝。保留关闭、暂停、历史暂停和持有状态。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "410184b2e6abb04db3cd6c164c8323fa69a11e1543cc370fb40bc57bed5e32da",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F90.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#refuseRoute_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 929,
+            "column": 4,
+            "start": 41518,
+            "end": 41622,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "647329d66a4cc27f33ab29a3171013ee710890dc5983a0e74f5a35a658db49d6",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F91.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "host": {
+            "closing": false
+          },
+          "routed": {
+            "suspended": false,
+            "stoppedDuring": true,
+            "path": {
+              "held": false
+            }
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "host": {
+            "closing": false
+          },
+          "routed": {
+            "suspended": false,
+            "stoppedDuring": true,
+            "path": {
+              "held": false
+            }
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 47,
+      "commit": "d2bacc973452d5bd6f32351dcf575cda586d1f10",
+      "name": "enteringRows",
+      "rule": "窗口只新增行时不能跳过合并。集合只取大小。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "9aa19ad8969335393779ccb292c4efb79f9f4c3848a447e366ef702869787642",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F92.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#enteringRows_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 950,
+            "column": 4,
+            "start": 42597,
+            "end": 42657,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "fc180f999c0f180c941e43140914fb68c7aaff43f519cda6b258cf904bf7978e",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F93.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "leaving": {
+            "size": 0
+          },
+          "entering": {
+            "size": 1
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "leaving": {
+            "size": 0
+          },
+          "entering": {
+            "size": 1
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 48,
+      "commit": "cc821856d382fa76e9127bde2fc682a3cbbefa5e",
+      "name": "skipEmptyIndex",
+      "rule": "空 in() 不应产生索引桶。验证是否跳过空值集合，非空时不限制选桶策略。组合数量从 1 开始且不超过源码上限。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "518d4a27dbea76dafb4a72db8152fbfe03dc01a2351f58d6bd212d23cd6af099",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F94.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#skipEmptyIndex_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 972,
+            "column": 4,
+            "start": 43591,
+            "end": 43629,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "unknown",
+        "code": "FORBIDDEN_AXIOM",
+        "coreDigest": "06f2373cf174fccd5952c5e68e0517c2a860a67c13aa789a21bb1c425eb92ceb",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F95.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#skipEmptyIndex_after:business",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 984,
+            "column": 1,
+            "code": "FORBIDDEN_AXIOM",
+            "message": "'ts2lean.F95_feasible' does not depend on any axioms\n/Users/ailuoku6/web_project/TSLean/verification/pi60/.ts2lean/runs/run-Rtlmiq/F95.lean:12:49: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  c ≤ -9007199254740992\n  1 ≤ b ≤ 4294967295\n  1 ≤ a ≤ 32\nwhere\n a := _v0\n b := _v1\n c := _v0 * _v1\n'ts2lean.F95_goal0' depends on axioms: [propext, sorryAx]\n'ts2lean.F95_goal1' depends on axioms: [propext, Classical.choice, Quot.sound]\n'ts2lean.F95_goal2' depends on axioms: [propext, Quot.sound]\n\nCommand failed: /Users/ailuoku6/.cache/ts2lean/lean/lean-4.33.1-darwin-arm64/bin/lean -DwarningAsError=true /Users/ailuoku6/web_project/TSLean/verification/pi60/.ts2lean/runs/run-Rtlmiq/F95.lean\n"
+          }
+        ]
+      },
+      "detected": true,
+      "accepted": false,
+      "matched": false,
+      "concrete": {
+        "bindings": {
+          "combinations": {
+            "length": 1
+          },
+          "values": {
+            "length": 0
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "combinations": {
+            "length": 1
+          },
+          "values": {
+            "length": 0
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 49,
+      "commit": "32e62836ac30fb31cf0035516dab526a65ac2cc0",
+      "name": "suppressLinkNotice",
+      "rule": "链接关闭和解析失败都应在检查 owner 通知时提前排除。这里只验证第一道过滤条件。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "70cb911815806925eee7e993f769d1bc710e1bee6cb3fb380bf14a16b553b177",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F96.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#suppressLinkNotice_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 993,
+            "column": 4,
+            "start": 44539,
+            "end": 44625,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "f5cecf6a8c94439934f8549f756364eafcc27e70c6ef2b7ea9f54c365136efbc",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F97.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "error": {
+            "kind": "link_closed"
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "error": {
+            "kind": "link_closed"
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 50,
+      "commit": "a276dabe57911253350bffb93cb7d7aff6a73261",
+      "name": "renderImage",
+      "rule": "终端支持图像但数据缺失时不能进入图像渲染分支。数据为格式转换后的字符串或 null。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "ab6e05b8b182ad731798f42c845bf3b9e7525c951a3febb9c0e15e22580b871f",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F98.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#renderImage_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1013,
+            "column": 4,
+            "start": 45351,
+            "end": 45420,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "aa563613779e3b7436b1fa6a7a498c522c71cc3d47727e46b7fcc41e923a4f37",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F99.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "caps": {
+            "images": true
+          },
+          "data": null
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "caps": {
+            "images": true
+          },
+          "data": ""
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 51,
+      "commit": "9841914c71a74d81abe07f751aefd271fd924e63",
+      "name": "ignoreHover",
+      "rule": "列表悬停不得修改选择，只接受左键按下或点击。取滚轮分支之后的事件。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "5664068b4dda208b1295cb135f573371ec03abbceaa383bfdc2cf0dc286ad7eb",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F100.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#ignoreHover_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1034,
+            "column": 4,
+            "start": 46301,
+            "end": 46401,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "049ccc7bfdd603ed05f452451346a80c4c8210e272310b4d5c15051070f5b726",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F101.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "event": {
+            "type": "move",
+            "button": "none"
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "event": {
+            "type": "move",
+            "button": "left"
+          }
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 52,
+      "commit": "e26afb63a46c374f4f482f4808317336790abb7a",
+      "name": "retainSettled",
+      "rule": "工具结果已经就绪但尚未放置时不得跳过恢复。状态域来自修复提交的 ToolCall 声明。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "03a5ff5ecfe19f3b4f73d28c663b8fe4bdd76191f88c482df1da7494f5430f7f",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F102.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#retainSettled_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1056,
+            "column": 4,
+            "start": 47603,
+            "end": 47693,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "5ef3cc8754e4dd68488828b8d489cc6348ea2c1efb959dffc0ffd1da2ca662d4",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F103.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "call": {
+            "status": "outcome_ready"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "call": {
+            "status": "outcome_ready"
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 53,
+      "commit": "10acee6045e9025a22dff7e5220ed0d7538f12aa",
+      "name": "metadataFallback",
+      "rule": "已从原始响应读取状态后不得再次从元数据派发。仅保留 HTTP 状态码。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "61453bca41465222740911cbd3a2a024e2b00b9caa1a9ad7022968a2d5309632",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F104.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#metadataFallback_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1078,
+            "column": 4,
+            "start": 48745,
+            "end": 48838,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "cdfc98e17dc19906fe87196dbbe8359e24b654e91c8105b5dbc12a5d48d5e5e8",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F105.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "observedRawResponse": true,
+          "response": {
+            "$metadata": {
+              "httpStatusCode": 200
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "observedRawResponse": true,
+          "response": {
+            "$metadata": {
+              "httpStatusCode": 100
+            }
+          }
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 54,
+      "commit": "b142504125324b6fa0172bc2f5c1309faefc37ed",
+      "name": "earlyCatalog",
+      "rule": "交互模式应延迟刷新目录，启动早期的后台刷新只用于在线 RPC。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "5367f92170f7cc36f0592ffd998a13bdb3b7211cc48bb38c09a595f3ca74368b",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F106.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#earlyCatalog_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1099,
+            "column": 4,
+            "start": 49932,
+            "end": 49987,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "ebf9c25ac069015d8579d67514173dee79b2ff5188bb358da7d681123942553c",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F107.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "offlineMode": false,
+          "appMode": "interactive"
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "offlineMode": false,
+          "appMode": "interactive"
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 55,
+      "commit": "e38647f376e68f58f2752425d68416b70c202933",
+      "name": "noToolsAlias",
+      "rule": "命令行短选项 -nt 应与 --no-tools 进入同一分支。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "382b1cb0954dfd3918168d70d4076b87f319e141ea60de4b6aab03823d9f200d",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F108.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#noToolsAlias_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1119,
+            "column": 4,
+            "start": 50744,
+            "end": 50804,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "ed146104e1c53694aecb90a03d8d3777a08db07ad5e713c2d938c7829405e13c",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F109.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "arg": "-nt"
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "arg": "-nt"
+        },
+        "before": false,
+        "after": true,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 56,
+      "commit": "af12464217555fa36d372e6ff1c6203720bf6e93",
+      "name": "overlayHeight",
+      "rule": "覆盖层高度须由当前内容和终端决定，不能因历史最大行数膨胀。minLinesNeeded 从当前行数起算。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "44aa1fd19a6f872d11c6af4ae9d7242a74249d3b5b205bcd1151dec01708d2ac",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F110.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#overlayHeight_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1140,
+            "column": 4,
+            "start": 51573,
+            "end": 51671,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "98413c8e67d5d1c0ff03756ce8bb79037c1a4d508fd33b8d6635b9f59550cb47",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F111.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "maxLinesRendered": 100,
+          "result": {
+            "length": 10
+          },
+          "termHeight": 24,
+          "minLinesNeeded": 16
+        },
+        "before": 100,
+        "after": 24,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "maxLinesRendered": 0,
+          "result": {
+            "length": 0
+          },
+          "termHeight": 1,
+          "minLinesNeeded": 0
+        },
+        "before": 0,
+        "after": 1,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 57,
+      "commit": "a0396e1f9bbe96ae90fa51cfd4aa3bf1c222b4f1",
+      "name": "waylandClipboard",
+      "rule": "检测到 Wayland 会话但没有显示端时不能调用 wl-copy。仅取会话判断和环境变量的真假。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "180bd08535ff13c52181a6caeeef6578c581381d1116dd66d1c235fe3a9eda44",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F112.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#waylandClipboard_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1159,
+            "column": 4,
+            "start": 52604,
+            "end": 52659,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "615d98a9bfb6034ac897c14048ca6e917b4e502b50e393f51be17eef00320142",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F113.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "isWayland": true,
+          "hasWaylandDisplay": false
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "isWayland": true,
+          "hasWaylandDisplay": false
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 58,
+      "commit": "aaeb2d820831d5e474f630feab9731020126dc9d",
+      "name": "wideInput",
+      "rule": "双宽文本必须给光标留出一列。固定两个中文字符为四个显示列，验证不同可用宽度，不验证 visibleWidth 实现。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "6e70da5226bb285b22e5103e1389683df4ddd77bc63b14d1af5aabb596dec328",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F114.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#wideInput_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1180,
+            "column": 4,
+            "start": 53451,
+            "end": 53492,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "5b857683a3133c09bbdddc3b808456aef2f0009b36cbedac236252c688b2393c",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F115.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "value": "你好",
+          "availableWidth": 4,
+          "totalWidth": 4
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "value": "你好",
+          "availableWidth": 3,
+          "totalWidth": 4
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 59,
+      "commit": "565488fde66da1391d54ff20aeb175916ea9dd83",
+      "name": "viewportTop",
+      "rule": "视口顶部应由工作区最大行数和终端高度决定，不能取决于当前光标行。限制到有内容的有效光标区间。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "ba7cecbc658b491305dbb2b27d9daca76967551a3238a385ef9f282f47abd389",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F116.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#viewportTop_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1202,
+            "column": 4,
+            "start": 54392,
+            "end": 54472,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "b811f3ab8473ca2e53ffb87d1630c43b82109773a3def27fef014af4d5490c84",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F117.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "cursorRow": 2,
+          "height": 10,
+          "maxLinesRendered": 30
+        },
+        "before": -7,
+        "after": 20,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "cursorRow": 0,
+          "height": 1,
+          "maxLinesRendered": 2
+        },
+        "before": 0,
+        "after": 1,
+        "violated": true,
+        "corrected": true
+      }
+    },
+    {
+      "number": 60,
+      "commit": "5726770d1f8917de99a44911e16295676db01cd5",
+      "name": "keepLeaf",
+      "rule": "当前叶节点即使是出错的助手消息也不能进入过滤分支。只检查消息节点，叶节点身份由 ID 比较结果表示。",
+      "before": {
+        "status": "counterexample",
+        "code": "CONTRACT_FAILED",
+        "coreDigest": "1cb965c058ae7e761b45782ccdcdc23bbf97b07bb3c1fb58a5d836119bc31d45",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F118.lean",
+        "diagnostics": [
+          {
+            "proofId": "cases.ts#keepLeaf_before:business",
+            "code": "CONTRACT_FAILED",
+            "file": "/Users/ailuoku6/web_project/TSLean/verification/pi60/cases.ts",
+            "line": 1222,
+            "column": 4,
+            "start": 55405,
+            "end": 55479,
+            "message": "Lean checked a witness violating CONTRACT_FAILED"
+          }
+        ]
+      },
+      "after": {
+        "status": "verified",
+        "coreDigest": "26ade4f9f37768d1b45e683f5e9b53626376df7e126d9ee64335016ac57c6dfb",
+        "lean": ".ts2lean/runs/run-Rtlmiq/F119.lean",
+        "diagnostics": []
+      },
+      "detected": true,
+      "accepted": true,
+      "matched": true,
+      "concrete": {
+        "bindings": {
+          "entry": {
+            "type": "message",
+            "message": {
+              "role": "assistant"
+            }
+          },
+          "isCurrentLeaf": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      },
+      "replay": {
+        "bindings": {
+          "entry": {
+            "type": "message",
+            "message": {
+              "role": "assistant"
+            }
+          },
+          "isCurrentLeaf": true
+        },
+        "before": true,
+        "after": false,
+        "violated": true,
+        "corrected": true
+      }
+    }
+  ],
+  "supplement": {
+    "report": ".ts2lean/runs/run-D2euwA/report.json",
+    "sourceDigest": "f064d8f085073e4908ff578ab93f958330b157c7179260fdb1714a25b67262c9",
+    "checked": 66,
+    "audited": 166,
+    "matched42": true,
+    "matched48": true,
+    "splits": [
+      {
+        "number": 42,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "view": {
+              "layer": "app",
+              "generation": "<undefined>"
+            },
+            "staged": {
+              "against": {
+                "generation": 0
+              }
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F0.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F1.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 1,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 1
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F2.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F3.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 2,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 2
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F4.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F5.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 3,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 3
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F6.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F7.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 4,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 4
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F8.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F9.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 5,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 5
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F10.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F11.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 6,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 6
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F12.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F13.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 7,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 7
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F14.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F15.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 8,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 8
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F16.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F17.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 9,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 9
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F18.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F19.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 10,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 10
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F20.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F21.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 11,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 11
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F22.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F23.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 12,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 12
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F24.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F25.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 13,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 13
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F26.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F27.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 14,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 14
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F28.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F29.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 15,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 15
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F30.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F31.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 16,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 16
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F32.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F33.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 17,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 17
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F34.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F35.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 18,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 18
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F36.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F37.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 19,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 19
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F38.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F39.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 20,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 20
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F40.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F41.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 21,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 21
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F42.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F43.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 22,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 22
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F44.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F45.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 23,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 23
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F46.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F47.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 24,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 24
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F48.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F49.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 25,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 25
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F50.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F51.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 26,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 26
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F52.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F53.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 27,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 27
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F54.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F55.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 28,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 28
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F56.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F57.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 29,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 29
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F58.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F59.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 30,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 30
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F60.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F61.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 31,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 31
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F62.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F63.lean"
+      },
+      {
+        "number": 48,
+        "combinations": 32,
+        "before": "counterexample",
+        "after": "verified",
+        "matched": true,
+        "witness": {
+          "bindings": {
+            "combinations": {
+              "length": 32
+            },
+            "values": {
+              "length": 0
+            }
+          },
+          "before": false,
+          "after": true,
+          "violated": true,
+          "corrected": true
+        },
+        "oldLean": ".ts2lean/runs/run-D2euwA/F64.lean",
+        "newLean": ".ts2lean/runs/run-D2euwA/F65.lean"
+      }
+    ]
+  },
+  "combined": 60
+}

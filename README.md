@@ -21,7 +21,9 @@
 
 契约可以调用独立的纯函数，也可以比较两种算法。可以验证任意有限长度列表的部分纯回调、递归树、集合更新、部分 `bigint` 递归和循环、任意有限事件序列上的状态不变量，以及 Promise 成功或拒绝后的业务结果。还可单独检查退出时的对象保留和资源峰值。完整范围见[语言支持表](docs/language-support.md)。
 
-统一 Core IR 的执行流程、验证器边界和支持的语义范围见[Core 架构说明](docs/core-ir.md)。
+完整包的 CLI 和 `verify()` 使用独立的 `@ts2lean/compiler` 编译源码。验证器只接收 Core 数据，重新校验后生成证明。JSDoc 和[自定义规则](docs/rules.md)共用同一套计算语义、调用图和证明流程。数组边界、别名、资源及归纳等验证模型的分工见[Core 架构说明](docs/core-ir.md)。
+
+已有 `F0.core.json` 时，可以用 [`verifyCore()`](docs/core-api.md) 重新证明，无需打开 TypeScript 项目。运行 `npm run pack:core` 可生成不含源码编译器的独立 npm 包。编译器使用的协议和命令见[编译器说明](compiler/README.md)。
 
 ## 安装
 
@@ -248,7 +250,7 @@ Lean 证明的是 `ts2lean` 生成的数学命题。[Core.lean](formal/Core.lean
 
 `npm test` 包含 P0 正反例回归。使用 `npm run test:p0` 可以只运行这组测试。[分支清单和负例判定规则](docs/p0-testing.md)列出每项能力的测试入口，以及如何单独复查某条规则。
 
-验证前端通过 npm 依赖使用 `@scriptc/compiler@0.6.0` 的 Typed IR，接入范围见 [Core 架构说明](docs/core-ir.md#scriptc-接入范围)。普通使用无需全局安装 scriptc 或 Zig。上游的可选多平台运行时依赖可能占用数 GB 磁盘空间。npm 包包含 macOS arm64/x64、Linux glibc arm64/x64 和 Windows x64 原生后端。
+独立编译器通过 npm 依赖使用 `@scriptc/compiler@0.6.0` 的 Typed IR，接入范围见 [Core 架构说明](docs/core-ir.md#scriptc-接入范围)。普通使用无需全局安装 scriptc 或 Zig。上游的可选多平台运行时依赖可能占用数 GB 磁盘空间。npm 包包含 macOS arm64/x64、Linux glibc arm64/x64 和 Windows x64 原生后端。
 
 修改源码或构建后端时，可以运行
 

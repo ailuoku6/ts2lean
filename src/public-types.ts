@@ -1,5 +1,4 @@
-import type { SymbolicRules } from './symbolic-types.js'
-import type { RuleSet, BusinessRule } from './rules.js'
+import type { BusinessRule, RuleSet } from './protocol/rules.js'
 export type Status =
   | 'verified'
   | 'counterexample'
@@ -24,36 +23,18 @@ export interface TranslationCertificate {
   semanticCore: string
   kernelChecked: boolean
 }
-export type SafetyCheck = 'nullSafety' | 'resourceLifecycle' | 'heapReachability' | 'capacity'
-export interface Options {
-  certificate?: boolean
-  symbolic?: SymbolicRules
-  command?: 'check' | 'safety' | 'emit' | 'certify'
-  /** Explicit data manifests, bound relative to the tsconfig directory. */
+export type { Source, SafetyCheck, Diagnostic } from './protocol/api.js'
+import type { Source, SafetyCheck, Diagnostic, CompilerOptions } from './protocol/api.js'
+export interface Options extends CompilerOptions {
+  /** Explicit data manifests, bound relative to the project's tsconfig directory. */
   rules?: RuleSet | readonly RuleSet[]
   proofFile?: string
   compose?: boolean
-  project?: string
-  files?: string[]
   checks?: SafetyCheck[]
-  targetObject?: string
   maxLive?: number
-  resources?: Record<string, string>
   lean?: string
-  unroll?: number
-  induct?: Record<string, string>
   timeout?: number
   out?: string
-}
-export interface Source {
-  file: string
-  line: number
-  column: number
-}
-export interface Diagnostic extends Partial<Source> {
-  code: string
-  message: string
-  proofId?: string
 }
 export interface Proof {
   id: string

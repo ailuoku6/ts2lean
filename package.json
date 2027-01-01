@@ -11,14 +11,18 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./core": {
+      "types": "./dist/core-api.d.ts",
+      "import": "./dist/core-api.js"
+    }
   },
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tools.json",
+    "build": "npm run build:compiler && tsc -p tsconfig.json",
+    "typecheck": "npm run build && tsc -p tsconfig.tools.json",
     "setup:scriptc": "node node_modules/scriptc/launcher.mjs --version",
     "build:native": "node scripts/build-native.ts",
     "build:native:all": "node scripts/build-native.ts all",
@@ -29,11 +33,21 @@
     "test:package": "node test/consumer.ts",
     "prepack": "npm run build && npm run check:release",
     "prepublishOnly": "npm run typecheck && npm test && npm run test:package",
-    "format": "prettier --write src scripts test \"examples/*.ts\" examples/tsconfig.json",
-    "test:all": "npm run typecheck && npm test && npm run check:release && npm run test:package"
+    "format": "prettier --write src \"compiler/*.ts\" scripts test \"examples/*.ts\" examples/tsconfig.json",
+    "test:all": "npm run typecheck && npm test && npm run check:release && npm run test:package",
+    "build:compiler": "tsc -p compiler/tsconfig.json",
+    "pack:core": "npm run check:release && node scripts/pack-core.ts"
   },
   "files": [
     "dist",
+    "!dist/lowering/**",
+    "!dist/frontend.*",
+    "!dist/project.*",
+    "!dist/rule-ir.*",
+    "!dist/rule-page.*",
+    "!dist/symbolic-rules.*",
+    "!dist/types.*",
+    "docs/core-api.md",
     "native/*/ts2lean",
     "native/*/ts2lean.exe",
     "native/*/manifest.json",
@@ -74,7 +88,8 @@
   },
   "dependencies": {
     "@scriptc/compiler": "0.6.0",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "@ts2lean/compiler": "1.0.0"
   },
   "devDependencies": {
     "@scriptc/runtime-darwin-arm64": "0.6.0",
@@ -89,5 +104,11 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ailuoku6/ts2lean.git"
-  }
+  },
+  "workspaces": [
+    "compiler"
+  ],
+  "bundleDependencies": [
+    "@ts2lean/compiler"
+  ]
 }

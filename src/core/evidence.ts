@@ -3,21 +3,9 @@ import type { Evidence, TextOp } from './cfg.js'
 import { validText } from './text.js'
 import type { Definition, Term } from './program.js'
 
-/** Only direct, top-level conjuncts can supply a layout bound or a fixed value. */
-export function* conjuncts(t: Term): Generator<Term> {
-  if (t.kind === 'if' && t.conjunction && t.no.kind === 'literal' && t.no.text === 'false') {
-    yield* conjuncts(t.test)
-    yield* conjuncts(t.yes)
-  } else yield t
-}
-export const methods = {
-  'String.toLowerCase': 'lower',
-  'String.toUpperCase': 'upper',
-  'String.startsWith': 'startsWith',
-  'String.endsWith': 'suffix',
-  'String.includes': 'contains',
-  'String.split': 'split',
-} as const
+import { conjuncts } from '../protocol/bounds.js'
+import { methods } from '../protocol/program.js'
+export { conjuncts, methods }
 export function fixedBindings(d: Definition) {
   const values = new Map<string, string | null>()
   for (const c of d.requires)

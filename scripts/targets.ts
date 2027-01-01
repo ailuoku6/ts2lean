@@ -1,3 +1,4 @@
+import compiler from '../compiler/package.json' with { type: 'json' }
 import pkg from '../package.json' with { type: 'json' }
 
 export const scriptcVersion = pkg.devDependencies.scriptc
@@ -14,6 +15,11 @@ export const targets = [
 // Keep the frontend, native compiler and all cross-target runtime packs in sync.
 if (!/^\d+\.\d+\.\d+$/.test(scriptcVersion) || pkg.dependencies['@scriptc/compiler'] !== scriptcVersion)
   throw Error('Pin scriptc and @scriptc/compiler to the same exact version')
+for (const name of ['@scriptc/compiler', 'typescript'] as const)
+  if (compiler.peerDependencies[name] !== pkg.dependencies[name])
+    throw Error('Compiler dependency mismatch ' + name)
+if (pkg.dependencies['@ts2lean/compiler'] !== compiler.version)
+  throw Error('Compiler package version mismatch')
 const deps: Record<string, string> = pkg.devDependencies
 for (const { id } of targets) {
   const suffix = id.startsWith('linux-') ? '-gnu' : id.startsWith('win32-') ? '-msvc' : ''

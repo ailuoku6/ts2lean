@@ -14,11 +14,13 @@ macOS 目标使用 scriptc 0.6.0 的 macOS 14+ 运行时，Linux 使用 glibc 2.
 
 源码、构建脚本和测试使用 TypeScript。tsc 7.0.2 生成 ESM 和类型声明。scriptc 0.6.0 关闭 Node islands 后，将 src/native.ts 与 src/render.ts 编译为五个目标的机器码。
 
-验证前端的 `@scriptc/compiler`、构建原生渲染器的 `scriptc` CLI 和五个平台的运行时包统一固定为 `0.6.0`。构建及发布检查会核对这些版本。前端只请求 Typed IR，无需在业务项目中安装全局 CLI。上游编译器的可选依赖包含多平台运行时包，默认 npm 安装可能占用数 GB 磁盘空间。保留当前平台的 TypeScript 和 tsc-ts 检查器二进制依赖。验证时需要可写的系统临时目录。
+独立编译器使用的 `@scriptc/compiler`、构建原生渲染器的 `scriptc` CLI 和五个平台的运行时包统一固定为 `0.6.0`。构建及发布检查会核对这些版本。前端只请求 Typed IR，无需在业务项目中安装全局 CLI。上游编译器的可选依赖包含多平台运行时包，默认 npm 安装可能占用数 GB 磁盘空间。保留当前平台的 TypeScript 和 tsc-ts 检查器二进制依赖。验证时需要可写的系统临时目录。
 
 npm 入口 dist/npm-cli.js 根据 process.platform 和 process.arch 启动原生程序，通过 TS2LEAN_NODE 传入当前 Node 的绝对路径。直接调用原生程序时默认从 PATH 寻找 node。原生程序以参数数组启动 dist/cli.js，保留标准流和退出码。
 
 TS7 项目检查、符号执行、有限候选搜索与 Lean 调度在 Node 24+ 中执行。原生后端校验中间表示并生成 Lean 源码，再由 Node 调用 Lean 4.33.1，审计每个定理的公理依赖。首次验证或执行 doctor 时会按平台下载官方 Lean 4.33.1 压缩包，核对固定 SHA-256 后安装到用户缓存。可用 TS2LEAN_LEAN 或 --lean 指定已有 Lean，也可通过 TS2LEAN_LEAN_CACHE 指定缓存目录。
+
+完整包以 npm workspace 依赖的形式随附 `@ts2lean/compiler`，使用 Node Worker 运行它。构建时请先执行 `npm ci --ignore-scripts` 建立 workspace 链接。单独运行 `npm run pack:core` 则从 `src/core-api.ts` 及其传递依赖重新构建，只分发 Core 验证器、证明库和原生渲染器，详见[独立验证器](core-api.md)。
 
 TS7 编译器 API 依赖 Node。三平台的原生程序都通过独立进程调用 Node 前端。请保留 npm 安装目录及其依赖。完整验证首次需要网络访问 GitHub Release 并预留约 0.6 GB 下载空间，解压期间还需要额外临时空间。Lean 安装完成后可离线复用。emit 可以在没有 Lean 或网络时生成证明文件。
 

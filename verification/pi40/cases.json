@@ -1,0 +1,620 @@
+[
+  {
+    "commit": "46185cb204f7d5da6a08c1ec83bbc02d31f7ca24",
+    "file": "apps/roam/src/things/world.ts",
+    "lines": [
+      1590,
+      1592
+    ],
+    "name": "expiry",
+    "rule": "到期时间已到或已过去的链接不能再次设置定时器。",
+    "params": "now: number, expiresAt: number, next: number | undefined",
+    "prove": "r === (now < expiresAt && !(next !== undefined && next <= expiresAt))",
+    "requires": "now >= 0 && expiresAt >= 0 && (next === undefined || next > now)"
+  },
+  {
+    "commit": "46f071c22c33d67ce3f203059beb4a14be6f6a46",
+    "file": "apps/p4/src/supervisor.ts",
+    "lines": [
+      192,
+      194
+    ],
+    "name": "restart",
+    "rule": "尚未开始监听就退出的进程不能按主动重启处理。",
+    "params": "ended: {code: number | null, listened: boolean}",
+    "prove": "r === (ended.listened && ended.code === 75)",
+    "constant": [
+      "RESTART_EXIT",
+      "75",
+      "apps/p4/src/files.ts"
+    ]
+  },
+  {
+    "commit": "9ea18e639e85f561f59f4fe8576489c8733df152",
+    "file": "apps/p4/src/things/world.ts",
+    "lines": [
+      1348,
+      1357
+    ],
+    "name": "refreshPreview",
+    "rule": "仅有权限判定变化时也应刷新预览。集合只取大小。",
+    "params": "pending: {presence: boolean, labels: {size: number}, renamed: {size: number}, judged: {size: number}}",
+    "prove": "r === !(pending.judged.size === 0 && pending.labels.size === 0 && pending.renamed.size === 0 && !pending.presence)",
+    "requires": "pending.labels.size >= 0 && pending.renamed.size >= 0 && pending.judged.size >= 0"
+  },
+  {
+    "commit": "b0b87a42b40b2fe520d44991348bbf078c987315",
+    "file": "apps/p4/src/plugin-rows.ts",
+    "lines": [
+      199,
+      202
+    ],
+    "name": "sameFolder",
+    "rule": "插件改名后即使根目录和实际路径相同也不能视作同一插件。仅保留三个身份字段。",
+    "params": "a: {plugin: string, root: string, dir: string}, b: {plugin: string, root: string, dir: string} | undefined",
+    "prove": "r === (b !== undefined && !(a.dir !== b.dir || a.plugin !== b.plugin || a.root !== b.root))",
+    "example": {
+      "bindings": {
+        "a": {
+          "plugin": "alpha",
+          "root": "/plugins",
+          "dir": "/real"
+        },
+        "b": {
+          "plugin": "beta",
+          "root": "/plugins",
+          "dir": "/real"
+        }
+      },
+      "expected": false
+    }
+  },
+  {
+    "commit": "1dadc97f38a51042fd9844e826cc41f4dc8b4be4",
+    "file": "packages/env/src/connection.ts",
+    "lines": [
+      430,
+      433
+    ],
+    "name": "silence",
+    "rule": "握手完成前不能因静默而断开。elapsed 是本次读钟与上次活动的毫秒差。",
+    "params": "ready: boolean, elapsed: number",
+    "prove": "r === (elapsed >= 30001 && ready)",
+    "replace": {
+      "Date.now() - session.lastSeen": "elapsed"
+    },
+    "constant": [
+      "SILENCE_LIMIT_MS",
+      "30_000"
+    ]
+  },
+  {
+    "commit": "1f285c9fdd1894591b45be07e12585fde3fac689",
+    "file": "packages/chord/src/surfaces/loaded.ts",
+    "lines": [
+      111,
+      127
+    ],
+    "name": "reuseFacet",
+    "rule": "缓存命中要求目录和摘要都相同。仅保留加载条目的这两个字段。",
+    "params": "entry: {digest: string | undefined, dir: string | undefined}, loaded: {digest: string, dir: string | undefined} | undefined",
+    "prove": "r === (loaded !== undefined && entry.dir === loaded.dir && loaded.digest === entry.digest)",
+    "example": {
+      "bindings": {
+        "entry": {
+          "digest": "same-build",
+          "dir": "/new"
+        },
+        "loaded": {
+          "digest": "same-build",
+          "dir": "/old"
+        }
+      },
+      "expected": false
+    }
+  },
+  {
+    "commit": "12a7ca7ee5ac9bf84915b47ca97ab3f0c8bfa59f",
+    "file": "packages/coding-agent/src/core/agent-session.ts",
+    "lines": [
+      4155,
+      4183
+    ],
+    "name": "skipNavigation",
+    "rule": "选中当前叶子但将跳到父节点时，不能跳过导航。newLeafId 是解析目标后的叶子。",
+    "params": "targetId: string, oldLeafId: string | null, newLeafId: string | null",
+    "prove": "r === !(oldLeafId !== targetId || newLeafId !== oldLeafId)",
+    "example": {
+      "bindings": {
+        "targetId": "user-2",
+        "oldLeafId": "user-2",
+        "newLeafId": "parent-1"
+      },
+      "expected": false
+    }
+  },
+  {
+    "commit": "35b9817da662c81d68c1a9ee12305b4d72aceeac",
+    "file": "packages/tui/src/components/input.ts",
+    "lines": [
+      68,
+      69
+    ],
+    "name": "prefill",
+    "rule": "替换输入内容后，光标应在新文本末尾。",
+    "params": "cursor: number, value: string",
+    "prove": "r === value.length",
+    "requires": "cursor >= 0",
+    "example": {
+      "bindings": {
+        "cursor": 0,
+        "value": "hello"
+      },
+      "expected": 5
+    }
+  },
+  {
+    "commit": "0acb1c4a752b75ab662153ec09d01ca33cbdbdf0",
+    "file": "packages/chord/src/store/open-query.ts",
+    "lines": [
+      277,
+      277
+    ],
+    "name": "joinLoad",
+    "rule": "已暂停的排队加载不能合并新请求。",
+    "params": "joinable: {queued: {last: boolean}, turn: {suspended: boolean}} | undefined",
+    "prove": "r === (joinable !== undefined && !joinable.turn.suspended && joinable.queued.last)"
+  },
+  {
+    "commit": "f472efdc1f310c7340579db447ef19201c3232ea",
+    "file": "packages/chord/src/sync/client.ts",
+    "lines": [
+      151,
+      153
+    ],
+    "name": "snapshot",
+    "rule": "已同步位置落后于日志下界时应请求完整快照。",
+    "params": "synced: number, outbox: {floor: number}",
+    "prove": "r === (synced < outbox.floor)",
+    "requires": "synced >= 0 && outbox.floor >= 0",
+    "constant": [
+      "LOG_START",
+      "0",
+      "packages/chord/src/sync/remote.ts"
+    ],
+    "example": {
+      "bindings": {
+        "synced": 7,
+        "outbox": {
+          "floor": 9
+        }
+      },
+      "expected": true
+    }
+  },
+  {
+    "commit": "96667f342a8da98ec7969caee7f920ace104436f",
+    "file": "packages/coding-agent/src/core/prompt-templates.ts",
+    "lines": [
+      41,
+      47
+    ],
+    "name": "quote",
+    "rule": "未处于引号内时，词中撇号应保留，只有参数开头的引号才开启引用。",
+    "params": "char: string, hasToken: boolean",
+    "prove": "r === (!hasToken && (char === \"'\" || char === '\"'))",
+    "example": {
+      "bindings": {
+        "char": "'",
+        "hasToken": true
+      },
+      "expected": false
+    }
+  },
+  {
+    "commit": "8a3e163b0de36568b192dd77973c89e22b62350b",
+    "file": "packages/coding-agent/src/core/agent-session.ts",
+    "lines": [
+      4078,
+      4097
+    ],
+    "name": "blockNavigation",
+    "rule": "即使尚未开始流式输出，有提示词正在预处理时也应阻止树导航。",
+    "params": "isStreaming: boolean, _promptPreflightCount: number",
+    "prove": "r === !(!isStreaming && _promptPreflightCount === 0)",
+    "requires": "_promptPreflightCount >= 0"
+  },
+  {
+    "commit": "bea67d90d1a74dde8852c63cac72d476013d3879",
+    "file": "packages/coding-agent/src/core/agent-session.ts",
+    "lines": [
+      926,
+      926
+    ],
+    "name": "idle",
+    "rule": "压缩期间不能报告会话空闲。",
+    "params": "_isAgentRunActive: boolean, isCompacting: boolean",
+    "prove": "r === !(_isAgentRunActive || isCompacting)"
+  },
+  {
+    "commit": "b8b873b9872db04a938fb4357b5e8e824ddc051c",
+    "file": "packages/ai/src/api/openai-responses.ts",
+    "lines": [
+      300,
+      301
+    ],
+    "name": "outputOption",
+    "rule": "接口不支持 max_output_tokens 时必须省略该参数。",
+    "params": "options: {maxTokens: number | undefined} | undefined, compat: {supportsMaxOutputTokens: boolean}",
+    "prove": "r === (compat.supportsMaxOutputTokens && options?.maxTokens !== undefined && options.maxTokens !== 0)"
+  },
+  {
+    "commit": "d09576def8ccc7774acfd998c051965948c88092",
+    "file": "packages/agent/src/harness/events.ts",
+    "lines": [
+      209,
+      278
+    ],
+    "name": "deliver",
+    "rule": "只向已启动且与事件同一轮的监听器派发，epoch 为事件入队时的轮次。",
+    "params": "state: string, epoch: number, currentEpoch: number",
+    "prove": "r === (epoch === currentEpoch && state === \"started\")",
+    "requires": "epoch >= 0 && currentEpoch >= epoch",
+    "replace": {
+      "this.epoch": "currentEpoch"
+    }
+  },
+  {
+    "commit": "d57e531f5dc57974e2f9ce7a618730e5358a45db",
+    "file": "packages/ai/src/api/bedrock-converse-stream.ts",
+    "lines": [
+      627,
+      637
+    ],
+    "name": "signature",
+    "rule": "Bedrock 已脱敏的推理块不能追加签名。signature 取是否有非空签名。",
+    "params": "delta: {reasoningContent: {signature: boolean}}, thinkingBlock: {redacted: boolean}",
+    "prove": "r === (!thinkingBlock.redacted && delta.reasoningContent.signature)"
+  },
+  {
+    "commit": "11dd14f6ee4a9fa12c085a7fd1f3825fcd6d9a94",
+    "file": "packages/session-backends/sqlite-node/src/sqlite/repo.ts",
+    "lines": [
+      89,
+      99
+    ],
+    "name": "cleanup",
+    "rule": "创建失败只能清理本次占用且尚未初始化的文件。reservedFile 表示本次取得了新文件。",
+    "params": "initialized: boolean, reservedFile: boolean",
+    "prove": "r === !(initialized || !reservedFile)"
+  },
+  {
+    "commit": "47b5119d09f00cb785409d53d74c4950acc7d803",
+    "file": "packages/coding-agent/src/core/agent-session.ts",
+    "lines": [
+      1452,
+      1452
+    ],
+    "name": "steer",
+    "rule": "非 nextTurn 消息明确禁止触发新轮次时，流式期间也不应投递到跟进队列。",
+    "params": "isStreaming: boolean, options: {triggerTurn: boolean | undefined} | undefined",
+    "prove": "r === (options?.triggerTurn === false ? false : isStreaming)"
+  },
+  {
+    "commit": "32850ef7c5edff7a6eee0214516fbb7382bf292d",
+    "file": "packages/coding-agent/src/core/agent-session.ts",
+    "lines": [
+      655,
+      656
+    ],
+    "name": "resetRecovery",
+    "rule": "length 截止和 error 一样，不能重置溢出恢复标志。",
+    "params": "assistantMsg: {stopReason: string}",
+    "prove": "r === !(assistantMsg.stopReason === \"length\" || assistantMsg.stopReason === \"error\")"
+  },
+  {
+    "commit": "696a828a4d4473ba06bb1353d5976c53f78bb43a",
+    "file": "packages/tui/src/TuiAltScreen.ts",
+    "lines": [
+      527,
+      552
+    ],
+    "name": "ignoreDrag",
+    "rule": "鼠标移动时即使残留选区锚点，未按下也须忽略拖选。锚点取是否存在。",
+    "params": "selectionAnchor: boolean, selectionPressActive: boolean",
+    "prove": "r === !(selectionAnchor && selectionPressActive)"
+  },
+  {
+    "commit": "f1ea6c0d05a5707a483268dbd42f8c60f38377ed",
+    "file": "packages/coding-agent/src/modes/interactive/components/model-selector.ts",
+    "lines": [
+      241,
+      244
+    ],
+    "name": "filterIndex",
+    "rule": "有查询时选中首行，清空查询时将原位置限制在列表范围内。",
+    "params": "query: string, selectedIndex: number, filteredModels: {length: number}",
+    "prove": "r === (query.length > 0 || filteredModels.length === 0 ? 0 : selectedIndex < filteredModels.length ? selectedIndex : filteredModels.length - 1)",
+    "requires": "selectedIndex >= 0 && filteredModels.length >= 0 && filteredModels.length <= 4294967295",
+    "example": {
+      "bindings": {
+        "query": "claude",
+        "selectedIndex": 1,
+        "filteredModels": {
+          "length": 2
+        }
+      },
+      "expected": 0
+    }
+  },
+  {
+    "commit": "bc41f612da8c15c4acc5f7ab7a7178a4fe17c942",
+    "file": "packages/ai/src/api/openai-completions.ts",
+    "lines": [
+      812,
+      812
+    ],
+    "name": "cacheRole",
+    "rule": "回找缓存标记位置时工具结果也应作为候选。",
+    "params": "message: {role: string}",
+    "prove": "r === (message.role === \"tool\" || message.role === \"assistant\" || message.role === \"user\")"
+  },
+  {
+    "commit": "2e4ad6a09423002f58b9a5dc2749f7db7929d0f0",
+    "file": "packages/ai/src/api/azure-openai-responses.ts",
+    "lines": [
+      267,
+      269
+    ],
+    "name": "tokenFloor",
+    "rule": "给定正整数输出预算，Azure Responses 至少发送 16 个 token 的额度。",
+    "params": "options: {maxTokens: number}",
+    "prove": "r === (options.maxTokens < 16 ? 16 : options.maxTokens)",
+    "requires": "options.maxTokens > 0",
+    "constant": [
+      "OPENAI_RESPONSES_MIN_OUTPUT_TOKENS",
+      "16"
+    ]
+  },
+  {
+    "commit": "5b6058c3a7e9669650925683ce4c0380f652bd4d",
+    "file": "packages/tui/src/utils.ts",
+    "lines": [
+      1159,
+      1159
+    ],
+    "name": "wideCell",
+    "rule": "覆盖层左侧只能保留完全落在边界内的字形。按终端列计数。",
+    "params": "currentCol: number, beforeEnd: number, w: number",
+    "prove": "r === (beforeEnd > currentCol && w <= beforeEnd - currentCol)",
+    "requires": "currentCol >= 0 && currentCol <= 4294967295 && beforeEnd >= 0 && w >= 0 && w <= 4294967295"
+  },
+  {
+    "commit": "9ccfcd7cfcacdf593c0b24929d1d847e6cdf6711",
+    "file": "packages/ai/src/providers/anthropic.ts",
+    "lines": [
+      975,
+      975
+    ],
+    "name": "disableThinking",
+    "rule": "模型的 off 映射为 null 时不能发送显式 disabled。",
+    "params": "options: {thinkingEnabled: boolean | undefined} | undefined, model: {thinkingLevelMap: {off: string | null | undefined} | undefined}",
+    "prove": "r === (model.thinkingLevelMap?.off === null ? false : options?.thinkingEnabled === false)"
+  },
+  {
+    "commit": "40832d1957ab0649a484735a17f8716502879c75",
+    "file": "packages/ai/src/providers/anthropic.ts",
+    "lines": [
+      940,
+      936
+    ],
+    "name": "temperature",
+    "rule": "只有模型支持且未开启推理时才发送已指定的温度。温度只检查是否定义，数值按整数建模。",
+    "params": "options: {temperature: number | undefined, thinkingEnabled: boolean | undefined} | undefined, compat: {supportsTemperature: boolean}",
+    "prove": "r === (compat.supportsTemperature && options?.temperature !== undefined && options.thinkingEnabled !== true)"
+  },
+  {
+    "commit": "4faac05419befa45e051c539e8f712b13a76758a",
+    "file": "packages/ai/src/providers/openai-completions.ts",
+    "lines": [
+      574,
+      574
+    ],
+    "name": "effort",
+    "rule": "DeepSeek 格式下接口不支持 reasoning_effort 时不能发送。请求强度取是否非空。",
+    "params": "options: {reasoningEffort: boolean} | undefined, compat: {supportsReasoningEffort: boolean}",
+    "prove": "r === (compat.supportsReasoningEffort && options?.reasoningEffort === true)"
+  },
+  {
+    "commit": "ce377fc4a1ffeb36e4c1027cc0c615a073685a76",
+    "file": "packages/ai/src/providers/openai-codex-responses.ts",
+    "lines": [
+      170,
+      180
+    ],
+    "name": "websocket",
+    "rule": "会话已回退到 SSE 后不得再次尝试 WebSocket。",
+    "params": "transport: \"auto\" | \"websocket\" | \"websocket-cached\" | \"sse\", websocketDisabledForSession: boolean",
+    "prove": "r === !(websocketDisabledForSession || transport === \"sse\")",
+    "requires": "transport !== \"sse\" || !websocketDisabledForSession"
+  },
+  {
+    "commit": "3e0ee69b5ead441e4669b123b2f98635fee7da30",
+    "file": "packages/ai/src/providers/anthropic.ts",
+    "lines": [
+      880,
+      880
+    ],
+    "name": "sendTools",
+    "rule": "工具数组存在但为空时应省略 tools。仅使用数组有无及长度。",
+    "params": "context: {tools: {length: number} | undefined}",
+    "prove": "r === (context.tools !== undefined && context.tools.length !== 0)",
+    "requires": "context.tools === undefined || (context.tools.length >= 0 && context.tools.length <= 4294967295)"
+  },
+  {
+    "commit": "e9808b58547925d7e87b0ecac7712850e242ed2c",
+    "file": "packages/coding-agent/src/core/agent-session.ts",
+    "lines": [
+      405,
+      405
+    ],
+    "name": "skipOverride",
+    "rule": "工具报错时仍应允许 afterToolCall 覆盖结果。hookResult 取是否返回覆盖对象。",
+    "params": "hookResult: boolean, isError: boolean",
+    "prove": "r === !hookResult"
+  },
+  {
+    "commit": "ec4d413fc973094f644c1dc0360a1d6c261ac656",
+    "file": "packages/coding-agent/src/core/model-registry.ts",
+    "lines": [
+      492,
+      497
+    ],
+    "name": "missingApi",
+    "rule": "内置提供商可以继承 API，无需自定义模型再指定。",
+    "params": "hasProviderApi: boolean, hasModelApi: boolean, isBuiltIn: boolean",
+    "prove": "r === !(isBuiltIn || hasModelApi || hasProviderApi)"
+  },
+  {
+    "commit": "127547f2b33e8f29ce0bcfbf0867fe0ebaab630f",
+    "file": "packages/coding-agent/src/main.ts",
+    "lines": [
+      581,
+      581
+    ],
+    "name": "pipedMode",
+    "rule": "非 RPC 分支收到管道输入不能把 JSON 模式改为 print。",
+    "params": "stdinContent: string | undefined, appMode: \"interactive\" | \"json\" | \"print\"",
+    "prove": "r === (appMode === \"interactive\" && stdinContent !== undefined)",
+    "requires": "stdinContent === undefined || stdinContent.length > 0",
+    "example": {
+      "bindings": {
+        "stdinContent": "hello",
+        "appMode": "json"
+      },
+      "expected": false
+    }
+  },
+  {
+    "commit": "962c12444d219f196bfa4ad92e976da3b1ede25f",
+    "file": "packages/tui/src/components/markdown.ts",
+    "lines": [
+      285,
+      285
+    ],
+    "name": "headingGap",
+    "rule": "标题位于末尾或后面已有空白时不追加空行。",
+    "params": "nextTokenType: string | undefined",
+    "prove": "r === !(nextTokenType === undefined || nextTokenType === \"\" || nextTokenType === \"space\")",
+    "requires": "nextTokenType === undefined || nextTokenType.length > 0"
+  },
+  {
+    "commit": "ad48b52de4a9b5ab3820b9539098fe5b1eef4676",
+    "file": "packages/ai/src/providers/openai-codex-responses.ts",
+    "lines": [
+      381,
+      389
+    ],
+    "name": "terminalEvent",
+    "rule": "Codex 流收到 response.incomplete 也要走终止分支。",
+    "params": "type: string",
+    "prove": "r === (type === \"response.incomplete\" || type === \"response.completed\" || type === \"response.done\")"
+  },
+  {
+    "commit": "48e4bd94efe9425dc741860690f2863d35328849",
+    "file": "packages/tui/src/components/editor.ts",
+    "lines": [
+      61,
+      61
+    ],
+    "name": "wrap",
+    "rule": "行溢出时，只有回退后剩余内容和新字形能放下才使用上个断行点。列宽按终端单元计。hasBreak 表示存在断行点，remainingWidth 为回退后的列宽。",
+    "params": "hasBreak: boolean, remainingWidth: number, gWidth: number, maxWidth: number",
+    "prove": "r === (hasBreak && gWidth <= maxWidth - remainingWidth)",
+    "requires": "remainingWidth >= 0 && remainingWidth <= 4294967295 && maxWidth > 0 && maxWidth <= 4294967295 && gWidth >= 0 && gWidth <= 4294967295",
+    "replace": {
+      "wrapOppIndex >= 0": "hasBreak",
+      "currentWidth - wrapOppWidth": "remainingWidth"
+    },
+    "example": {
+      "bindings": {
+        "hasBreak": true,
+        "remainingWidth": 186,
+        "gWidth": 2,
+        "maxWidth": 187
+      },
+      "expected": false
+    }
+  },
+  {
+    "commit": "ed4168bff4cf4b26bb44bdcd7db607ea0426927f",
+    "file": "packages/coding-agent/src/modes/interactive/components/footer.ts",
+    "lines": [
+      121,
+      121
+    ],
+    "name": "footer",
+    "rule": "截断路径时尾段长度 half − 1 必须为正，避免 slice(-0) 返回整串。",
+    "params": "half: number",
+    "prove": "r === (half >= 2)",
+    "requires": "half >= -2"
+  },
+  {
+    "commit": "898a1a50eade1c815cff350f2d64358bfae0d457",
+    "file": "packages/coding-agent/src/modes/interactive/interactive-mode.ts",
+    "lines": [
+      622,
+      625
+    ],
+    "name": "startup",
+    "rule": "首次渲染前不应因扩展消息重复重建聊天区。",
+    "params": "wasStreaming: boolean, message: {display: boolean}, hasRenderedInitialMessages: boolean",
+    "prove": "r === (hasRenderedInitialMessages && message.display && !wasStreaming)"
+  },
+  {
+    "commit": "234f367d0ddbfb6e958e986bf962e02c21d06f4c",
+    "file": "packages/coding-agent/src/core/session-manager.ts",
+    "lines": [
+      682,
+      684
+    ],
+    "name": "newSession",
+    "rule": "开启持久化时，新建会话必须分配新文件，即使原会话已有文件。sessionFile 取是否存在。",
+    "params": "persist: boolean, sessionFile: boolean",
+    "prove": "r === persist"
+  },
+  {
+    "commit": "4f757fbe2395f0a8c5c59c591c30a0d834dde6f2",
+    "file": "packages/ai/src/providers/google-shared.ts",
+    "lines": [
+      27,
+      28
+    ],
+    "name": "thought",
+    "rule": "Google 消息仅有签名不能判为思考内容，必须显式标注 thought。",
+    "params": "part: {thought: boolean | undefined, thoughtSignature: string | undefined}",
+    "prove": "r === (part.thought === true)",
+    "example": {
+      "bindings": {
+        "part": {
+          "thought": false,
+          "thoughtSignature": "opaque-signature"
+        }
+      },
+      "expected": false
+    }
+  },
+  {
+    "commit": "3d35e7c469ebfa5d13fc67785b33df3077696472",
+    "file": "packages/coding-agent/src/modes/interactive/components/user-message-selector.ts",
+    "lines": [
+      140,
+      140
+    ],
+    "name": "cancelBranch",
+    "rule": "仅当消息列表为空时自动取消，单条消息仍能选择。",
+    "params": "messages: {length: number}",
+    "prove": "r === !(messages.length > 0)",
+    "requires": "messages.length >= 0 && messages.length <= 4294967295"
+  }
+]

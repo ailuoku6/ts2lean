@@ -1,4 +1,3 @@
-import { compileBodies } from './lowering/scriptc.js'
 import { InvalidCore, ExpansionLimit } from './core/validate.js'
 export {
   verifyModelRules,
@@ -9,28 +8,25 @@ export {
 } from './model-rules.js'
 export type { SymbolicRule, SymbolicRules } from './symbolic-types.js'
 import { symbolicRules } from './symbolic-types.js'
-import { selections } from './symbolic-rules.js'
 export * from './rules.js'
 export { readRules } from './rule-file.js'
-import { defineRules, type RuleRef, type RuleSet } from './rules.js'
-import type { BoundRule } from './rule-ir.js'
-import type { Target } from './types.js'
+import { defineRules, type RuleSet } from './rules.js'
 export type { ExtensionReport, ExtensionOptions } from './extension.js'
 import type { Options, Proof, Report } from './public-types.js'
-import type { Kind } from './types.js'
 export type * from './public-types.js'
-import { version as typescript } from 'typescript'
 import path from 'node:path'
 import { readFile, mkdir, mkdtemp, writeFile } from 'node:fs/promises'
-import { at, withProject, Failure } from './project.js'
 import { compose } from './composition.js'
 import { sha256 } from './core/digest.js'
 import type { Certified } from './proof/output.js'
-import { lowerFrontendTarget, type ProofIR } from './frontend.js'
 import { inspectLean, leanToolchain, prove } from './lean.js'
 import { resolveLeanToolchain } from './lean-bootstrap.js'
 
-import { version } from './version.js'
+import { version, typescript } from './version.js'
+import { compileProject } from './provider.js'
+import { protocol, type Kind } from './protocol/request.js'
+import { prepare, ProofFailure } from './prepare.js'
+import type { ProofIR } from './proof/output.js'
 export { version }
 const tools = { version, typescript, lean: leanToolchain }
 export const doctor = async (lean?: string) => {
@@ -173,175 +169,103 @@ export async function verify(options: Options = {}): Promise<Report> {
       emitted: 0,
     },
   }
-  const snapshots = new Map<string, string>()
-  let projectInputDigest = ''
-  await withProject(
-    { ...options, command },
-    async ({
-      resolveRule,
-      ruleSources,
-      targets,
-      checker,
-      diagnostics,
-      config,
-      inputDigest,
-      compilerOptions,
-      certified,
-    }) => {
-      report.project = config
-      projectInputDigest = inputDigest
-      report.compilerOptions = {
-        strictNullChecks: compilerOptions.strictNullChecks ?? compilerOptions.strict ?? true,
-        skipLibCheck: !!compilerOptions.skipLibCheck,
+  const { project, files, induct, symbolic, certificate, resources, targetObject, unroll } = options
+  const batch = await compileProject({
+    schema: protocol,
+    options: { project, files, induct, symbolic, certificate, resources, targetObject, unroll, command },
+    kinds,
+    sets,
+  })
+  if (batch.schema !== protocol || !/^[0-9a-f]{64}$/.test(batch.inputDigest))
+    throw Error('Invalid compiler response')
+  const snapshots = new Map(batch.ruleSources)
+  const projectInputDigest = batch.inputDigest
+  report.project = batch.config
+  report.compilerOptions = batch.compilerOptions
+  report.diagnostics.push(...batch.diagnostics)
+  for (const output of batch.outputs) {
+    const { target } = output
+    const { id, kind, source, assumptions, claims, contracts } = target
+    if (!kinds.includes(kind)) throw Error('Unrequested verification kind')
+    const p: Proof = { id, kind, source, assumptions, claims, status: 'unknown' }
+    if (contracts) p.contracts = contracts
+    if (target.symbolic) {
+      const { domain, unroll, id } = target.symbolic
+      if (!options.symbolic?.rules.some((rule) => rule.id === id)) throw Error('Unrequested symbolic rule')
+      p.symbolic = { extension: options.symbolic.id, id, domain, unroll }
+      if (domain) p.assumptions.unshift('@domain ' + domain.join(' '))
+    }
+    if (target.rule) {
+      const { extension, id } = target.rule
+      const set = sets.find((x) => x.id === extension)
+      const rule = set?.rules.find((r) => r.id === id)
+      if (!rule || !set) throw Error('Unrequested rule')
+      p.id += ':' + extension + '/' + rule.id
+      p.rule = {
+        extension,
+        declaration: rule,
+        sha256: sha256(JSON.stringify({ rule, mappings: set.mappings })),
+        scope: 'normalized',
       }
-      report.diagnostics.push(...diagnostics)
-      const entries: { t: Target; binding?: BoundRule; extension?: string }[] = targets.map((t) => ({ t }))
-      for (const set of sets)
-        for (const rule of set.rules) {
-          const ref = rule.kind === 'machine' ? rule.step : rule.target
-          const t = resolveRule(ref)
-          const file = path.resolve(path.dirname(config), ref.file)
-          if (!t || (options.files?.length && !options.files.some((x) => path.resolve(x) === file))) {
-            report.diagnostics.push({
-              code: 'RULE_TARGET',
-              file,
-              message: set.id + '/' + rule.id + ': missing, overloaded or unselected target ' + ref.export,
-            })
-            continue
-          }
-          // A selected re-export still carries its implementation's own obligations.
-          if (t.tags.length && !entries.some((e) => e.t === t && !e.binding)) entries.push({ t })
-          const resolve = (ref: RuleRef) => {
-            const d = resolveRule(ref)
-            if (!d)
-              throw new Failure(
-                t.fn,
-                'INVALID_CONTRACT',
-                'Cannot resolve rule export ' + ref.file + '#' + ref.export,
-              )
-            return d
-          }
-          entries.push({ t, binding: { rule, resolve, mappings: set.mappings }, extension: set.id })
-        }
-      const bodies =
-        diagnostics.length || !entries.length
-          ? new Map()
-          : await compileBodies(
-              sets.length ? [...certified.values()] : entries.map((e) => e.t),
-              certified,
-              checker,
-              compilerOptions,
-            )
-      for (const { t, binding, extension } of entries)
-        for (const kind of kinds) {
-          const p: Proof = {
-            status: 'unknown',
-            id:
-              path.relative(path.dirname(config), t.source.file).replaceAll('\\', '/') +
-              '#' +
-              t.name +
-              ':' +
-              kind,
-            kind,
-            source: t.source,
-            assumptions: t.tags.filter((t) => t.tag === 'requires').map((t) => t.text),
-            claims: kind === 'business' ? t.tags.filter((t) => t.tag === 'prove').map((t) => t.text) : [kind],
-          }
-          const selection = selections.get(t)
-          if (selection) {
-            const { rule, domain, unroll } = selection
-            p.symbolic = { extension: options.symbolic!.id, id: rule.id, domain, unroll }
-            if (domain) p.assumptions.unshift('@domain ' + domain.join(' '))
-          }
-          if (binding) {
-            const rule = binding.rule
-            p.id += ':' + extension + '/' + rule.id
-            p.rule = {
-              extension: extension!,
-              declaration: rule,
-              sha256: sha256(JSON.stringify({ rule, mappings: binding.mappings })),
-              scope: 'normalized',
-            }
-            const pre =
-              rule.kind === 'machine'
-                ? rule.invariant
-                : rule.kind === 'pageInvariant'
-                  ? rule.predicate
-                  : rule.requires
-            p.assumptions = pre ? [pre.file + '#' + pre.export] : []
-            p.claims = [JSON.stringify(rule)]
-          }
-          if (kind === 'business') {
-            const contracts = t.tags
-              .filter((t) =>
-                ['assert', 'pure', 'modifies', 'invariant', 'decreases', 'lemma'].includes(t.tag),
-              )
-              .map((t) => ({ tag: t.tag, text: t.text, source: at(t.node) }))
-            if (contracts.length) p.contracts = contracts
-          }
-          proofs.push(p)
-          if (diagnostics.length) {
-            p.status = 'invalid'
-            continue
-          }
-          try {
-            const { ir, strategy, proofPlan } = lowerFrontendTarget({
-              command,
-              kind,
-              target: t,
-              checker,
-              certified,
-              bodies,
-              config,
-              inputDigest,
-              scripts,
-              resources: options.resources,
-              binding,
-              selection: selection ? { unroll: selection.unroll, domain: selection.domain } : undefined,
-              unroll: options.unroll,
-              options,
-              compilerOptions,
-            })
-            p.model = [...new Set(ir.models)]
-            p.inputs = ir.vars
-            if ('dependencies' in ir) p.dependencies = ir.dependencies
-            if ('induction' in ir && ir.induction)
-              p.induction = {
-                initial: t.tags.find((tag) => tag.tag === 'initial')!.text,
-                invariants: p.assumptions,
-              }
-            if ('program' in ir && ir.program?.at(-1)?.seed)
-              p.induction = {
-                initial:
-                  binding?.rule.kind === 'machine'
-                    ? JSON.stringify(binding.rule.init)
-                    : binding?.rule.kind === 'pageInvariant'
-                      ? 'hook initializer'
-                      : t.tags.find((x) => x.tag === 'initial')!.text,
-                invariants: p.assumptions,
-              }
-            p.coreDigest = proofPlan.checked.coreDigest
-            p.strategy = strategy
-            tasks.push({ ir, proofPlan, p, id: proofs.length - 1 })
-          } catch (e) {
-            if (!(e instanceof Failure)) throw e
-            p.status =
-              e.code === 'INVALID_CONTRACT'
-                ? 'invalid'
-                : e.code === 'EXPANSION_LIMIT' || e.code === 'INTERNAL_IR'
-                  ? 'unknown'
-                  : 'unsupported'
-            report.diagnostics.push({
-              proofId: p.id,
-              code: e.code,
-              message: e.message,
-              ...(t.errorAt ?? e.source),
-            })
-          }
-        }
-      for (const [file, sf] of ruleSources) snapshots.set(file, sha256(sf.text))
-    },
-  )
+      const pre =
+        rule.kind === 'machine'
+          ? rule.invariant
+          : rule.kind === 'pageInvariant'
+            ? rule.predicate
+            : rule.requires
+      p.assumptions = pre ? [pre.file + '#' + pre.export] : []
+      p.claims = [JSON.stringify(rule)]
+    }
+
+    proofs.push(p)
+    if ('invalidProject' in output) {
+      p.status = 'invalid'
+      continue
+    }
+    try {
+      if ('error' in output) throw new ProofFailure(output.error.code, output.error.message)
+      if (output.unit.configDigest !== projectInputDigest)
+        throw new InvalidCore('Inconsistent compiler input digest')
+      const { ir, strategy, proofPlan } = prepare(
+        output.unit,
+        kind,
+        { ...options, command },
+        scripts,
+        p.symbolic,
+      )
+      p.model = [...new Set(ir.models)]
+      p.inputs = ir.vars
+      if ('dependencies' in ir) p.dependencies = ir.dependencies
+      if (('induction' in ir && ir.induction) || ('program' in ir && ir.program?.at(-1)?.seed)) {
+        const rule = p.rule?.declaration
+        const initial =
+          rule?.kind === 'machine'
+            ? JSON.stringify(rule.init)
+            : rule?.kind === 'pageInvariant'
+              ? 'hook initializer'
+              : target.initial!
+        p.induction = { initial, invariants: p.assumptions }
+      }
+      p.coreDigest = proofPlan.checked.coreDigest
+      p.strategy = strategy
+      tasks.push({ ir, proofPlan, p, id: proofs.length - 1 })
+    } catch (e) {
+      if (!(e instanceof ProofFailure || e instanceof InvalidCore)) throw e
+      const code = e instanceof InvalidCore ? 'INTERNAL_IR' : e.code
+      p.status =
+        code === 'INVALID_CONTRACT'
+          ? 'invalid'
+          : code === 'EXPANSION_LIMIT' || code === 'INTERNAL_IR'
+            ? 'unknown'
+            : 'unsupported'
+      report.diagnostics.push({
+        proofId: p.id,
+        code,
+        message: e.message,
+        ...('error' in output ? output.error : target.errorAt),
+      })
+    }
+  }
   if (scripts.size && !report.diagnostics.length) {
     const used = new Set(
       tasks.flatMap(({ ir }) =>

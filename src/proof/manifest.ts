@@ -1,3 +1,4 @@
+import { productHints } from './symbolic-rules.js'
 import { requireCompilation } from './compile.js'
 import { decode } from '../core/decode.js'
 import { sha256 } from '../core/digest.js'
@@ -78,7 +79,7 @@ function libraries(ir: Deduction, prefix: string) {
       prefix + '.RuleKernel',
       'vc_correct batch_correct contract_correct simulation history factors_iff lost_handle bounded_miss no_split_witness diagonal migration count_is_not_coverage lower_correct pipeline needs_strengthening all_predicates_iff_injective',
     )
-    include(prefix + '.RuleCert', 'link_result checked product_range')
+    include(prefix + '.RuleCert', 'link_result checked product_box product_range')
   }
   return names
 }
@@ -162,7 +163,10 @@ export function manifest(
     if (JSON.stringify(plan.checked.unit.evidence) !== JSON.stringify(primary.evidence ?? []))
       throw new InvalidCore('Missing replay evidence')
     const base = (primary.evidence ?? []).map((_, i) => add(prefix + '_recompute' + i, [], [i]))
-    if (interval) base.push(add('RuleCert.product_range', []))
+    if (interval || productHints(job.job).size) {
+      const box = add('RuleCert.product_box', [])
+      base.push(box, add('RuleCert.product_range', [box]))
+    }
     const inferred = plan.checked.unit.program.filter((d) => d.iteration?.infer)
     if (inferred.length !== primary.recurrences.length)
       throw new InvalidCore('Incomplete recurrence inventory')

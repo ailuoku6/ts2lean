@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 
-const packageJson = JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')) as {
-  version: string
+function packageVersion(url: URL) {
+  const metadata = JSON.parse(readFileSync(url, 'utf8')) as { version: string }
+  return metadata.version
 }
 
-export const version = packageJson.version
+export const version = packageVersion(new URL('../package.json', import.meta.url))
+export const typescript = packageVersion(new URL(import.meta.resolve('typescript/package.json')))

@@ -1,3 +1,4 @@
+import { guided } from './constraints.js'
 import { decodeText } from '../core/text.js'
 export { decodeText }
 import { boundaries } from './affine.js'
@@ -76,47 +77,73 @@ export function search(ir: FormulaBundle, interval?: [number, number]) {
     v.literals ? v.literals.map(BigInt) : v.values ? v.values.map(BigInt) : [...constants].slice(0, 64),
   )
   let feasible: bigint[] | undefined
+  const goals = checks.map((c) => c.formula)
+  const limit = 4096
   let count = 0
-  const row: bigint[] = []
-  function visit(i: number): { row: bigint[]; index: number } | undefined {
-    if (count >= 4096) return
-    if (vars[i]?.kind === 'utf16Length') {
-      row[i] = BigInt(decodeText(row[i - 1]).length)
-      return visit(i + 1)
-    }
-    if (i < sets.length) {
-      for (const x of sets[i]) {
-        if (vars[i].kind === 'string' && (x < 0n || x.toString(2).length > 4112)) continue
-        row[i] = x
-        const hit = visit(i + 1)
-        if (hit) return hit
-        if (count >= 4096) break
-      }
-      return
-    }
+  function check(row: bigint[]) {
     count++
     if (!evalIR(domain, row)) return
     if (!feasible && evalIR(pre, row)) feasible = row.slice()
     const index = checks.findIndex((c) => !evalIR(c.formula, row))
     if (index !== -1) return { row: row.slice(), index }
   }
-  // A depth-first search can exhaust its budget before the first item
-  // changes. Try both uniform endpoints for numeric batches first. The
-  // original domain and Lean witness check still apply to every candidate.
+  // Suggested assignments never supply trusted derived columns.
+  function probe(candidate: bigint[]) {
+    const row = candidate.slice()
+    for (const [i, v] of vars.entries()) {
+      if (v.kind === 'string' && (row[i] < 0n || row[i].toString(2).length > 4112)) return
+      if (v.kind === 'utf16Length') row[i] = BigInt(decodeText(row[i - 1]).length)
+    }
+    return check(row)
+  }
   if (interval && vars.length && vars.every((v) => v.kind === 'number')) {
     for (const endpoint of interval) {
-      for (let i = 0; i < vars.length; i++) row[i] = BigInt(endpoint)
-      const hit = visit(vars.length)
+      const hit = check(vars.map(() => BigInt(endpoint)))
       if (hit) return { feasible, hit }
     }
   }
   const seed = sets.map((set) => set[0] ?? 0n)
-  for (const candidate of boundaries([pre, ...checks.map((c) => c.formula)], vars, seed, interval)) {
-    for (let i = 0; i < vars.length; i++)
-      row[i] = vars[i].kind === 'utf16Length' ? BigInt(decodeText(row[i - 1]).length) : candidate[i]
-    const hit = visit(vars.length)
+  for (const candidate of boundaries([pre, ...goals], vars, seed, interval)) {
+    const hit = probe(candidate)
     if (hit) return { feasible, hit }
   }
-  const hit = visit(0)
+
+  // Preserve small witnesses from the original scan. Pause it before the
+  // early columns can starve, then resume it with the remaining budget.
+  const row: bigint[] = []
+  function* scan(i: number): Generator<bigint[]> {
+    if (i === vars.length) yield row
+    else if (vars[i].kind === 'utf16Length') {
+      row[i] = BigInt(decodeText(row[i - 1]).length)
+      yield* scan(i + 1)
+    } else {
+      for (const x of sets[i]) {
+        if (vars[i].kind === 'string' && (x < 0n || x.toString(2).length > 4112)) continue
+        row[i] = x
+        yield* scan(i + 1)
+      }
+    }
+  }
+  const rows = scan(0)
+  function sample(until: number) {
+    while (count < until) {
+      const step = rows.next()
+      if (step.done) break
+      const hit = check(step.value)
+      if (hit) return hit
+    }
+  }
+  const guidedLimit = 512
+  // When feasible inputs are already easy to find, give small witnesses
+  // priority. Otherwise switch early to branches of the precondition.
+  const first = sample(1024) ?? (feasible ? sample(limit - guidedLimit) : undefined)
+  if (first) return { feasible, hit: first }
+  let attempts = 0
+  for (const candidate of guided(vars, domain, pre, goals)) {
+    if (++attempts > guidedLimit || count >= limit) break
+    const hit = probe(candidate)
+    if (hit) return { feasible, hit }
+  }
+  const hit = sample(limit)
   return { feasible, hit }
 }

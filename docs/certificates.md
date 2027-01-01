@@ -4,7 +4,7 @@
 
 ## 统一前端与证明义务
 
-`src/frontend.ts` 调用 `src/lowering` 读取 TypeScript 节点、绑定调用和契约，再由 `src/core/graph.ts` 生成独立于 TypeScript AST 的 CFG。`src/core/check-graph.ts` 检查类型、来源、输入布局、块边和支配关系，拒绝与原提取表示不一致的缓存快照。`src/proof/execute.ts` 通过 CFG 执行普通标量义务。结构策略从 CFG 提取循环转移、树分支、集合项和引理调用。证书使用同一快照中已检查的结构化定义。详细状态见[Core 架构说明](core-ir.md)。
+独立编译器 `@ts2lean/compiler` 读取 TypeScript 节点、绑定调用和契约，返回结构化 Core。验证器通过 `src/core/graph.ts` 生成独立于 TypeScript AST 的 CFG。`src/core/check-graph.ts` 检查类型、来源、输入布局、块边和支配关系，拒绝与原提取表示不一致的缓存快照。`src/proof/execute.ts` 通过 CFG 执行普通标量义务。结构策略从 CFG 提取循环转移、树分支、集合项和引理调用。证书使用同一快照中已检查的结构化定义。详细状态见[Core 架构说明](core-ir.md)。
 
 `src/proof/plan.ts` 将前提求值安全、可满足性、执行安全、各条后置条件、归纳基例、保持性、终止性和可选翻译定理列为证明义务。符号执行按返回路径细化义务，反例搜索只提出候选赋值。带注解的寄存器循环和显式单寄存器尾递归使用 `TsCore.sound`。推断的递推式通过有限求值关系验证，事件序列对可达历史归纳。循环翻译从第一条等式契约提取候选闭式，Lean 必须从实际循环证明这个等式。
 

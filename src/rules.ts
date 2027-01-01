@@ -1,22 +1,18 @@
 import { modelRules, type ModelRules } from './model-rules.js'
 import { symbolicRules, type SymbolicRules } from './symbolic-types.js'
-/** Data only. References are relative to the project's tsconfig, never evaluated as JS. */
-export interface RuleRef {
-  file: string
-  export: string
-}
-export type Formula =
-  | RuleRef
-  | { kind: 'all' | 'any'; items: readonly Formula[] }
-  | { kind: 'when'; guard: RuleRef; then: Formula }
-  | { kind: 'forall' | 'exists'; type: 'bigint' | 'boolean'; body: Formula }
-
-export interface ProductBound {
-  left: number
-  right: number
-  min: number
-  max: number
-}
+export type { RuleRef, Formula, ProductBound, Mapping, BusinessRule, RuleSet } from './protocol/rules.js'
+import type {
+  Contract,
+  Machine,
+  Equivalent,
+  Formula,
+  RuleSet,
+  RuleRef,
+  ProductBound,
+  StateHook,
+  EventProperty,
+  PageInvariant,
+} from './protocol/rules.js'
 export const productBound = (left: number, right: number, min: number, max: number): ProductBound => ({
   left,
   right,
@@ -24,63 +20,9 @@ export const productBound = (left: number, right: number, min: number, max: numb
   max,
 })
 export const resourcePair = (acquire: string, release: string) => ({ acquire, release })
-interface Contract {
-  products?: readonly ProductBound[]
-  resources?: readonly { acquire: string; release: string }[]
-  id: string
-  target: RuleRef
-  requires?: RuleRef
-  ensures: readonly Formula[] | Formula
-}
-interface Machine {
-  id: string
-  init: RuleRef
-  step: RuleRef
-  invariant: RuleRef
-  stepEnsures?: readonly Formula[]
-}
-interface Equivalent {
-  id: string
-  source: RuleRef
-  target: RuleRef
-  requires?: RuleRef
-  observe?: 'result'
-}
-interface StateHook {
-  symbol: RuleRef
-  initialArg: 0
-  valueSlot: 0
-  setterSlot: 1
-  update: 'functional-or-value'
-  scheduling: 'serial'
-}
-interface EventProperty {
-  component: RuleRef
-  prop: string
-  payload: 'none' | 'boolean' | 'bigint' | 'number'
-}
-export type Mapping = (StateHook & { kind: 'stateHook' }) | (EventProperty & { kind: 'eventProperty' })
-interface PageInvariant {
-  captures?: 'snapshot'
-  id: string
-  target: RuleRef
-  predicate: RuleRef
-  stepEnsures?: readonly Formula[]
-}
 export const stateHook = (c: StateHook) => ({ ...c, kind: 'stateHook' as const })
 export const eventProperty = (c: EventProperty) => ({ ...c, kind: 'eventProperty' as const })
 export const pageInvariant = (c: PageInvariant) => ({ ...c, kind: 'pageInvariant' as const })
-export type BusinessRule =
-  | (PageInvariant & { kind: 'pageInvariant' })
-  | (Contract & { kind: 'contract' })
-  | (Machine & { kind: 'machine' })
-  | (Equivalent & { kind: 'equivalent' })
-export interface RuleSet {
-  apiVersion: 1
-  id: string
-  mappings?: readonly Mapping[]
-  rules: readonly BusinessRule[]
-}
 export const ref = (file: string, name: string): RuleRef => ({ file, export: name })
 export const contract = (c: Contract) => ({ ...c, kind: 'contract' as const })
 export const machine = (m: Machine) => ({ ...m, kind: 'machine' as const })

@@ -3,9 +3,9 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { verify } from '../dist/index.js'
-import { withProject, Failure } from '../dist/project.js'
-import { compileBodies } from '../dist/lowering/scriptc.js'
-import { scalarBody } from '../dist/lowering/scriptc-ir.js'
+import { withProject, Failure } from '../compiler/dist/compiler/project.js'
+import { compileBodies } from '../compiler/dist/compiler/scriptc.js'
+import { scalarBody } from '../compiler/dist/compiler/scriptc-ir.js'
 import { checked, fixture } from './pair-helpers.ts'
 
 test('scriptc keeps value-position updates, both branch states and strict evaluation', async () => {

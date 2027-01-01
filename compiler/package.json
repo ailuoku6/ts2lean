@@ -1,0 +1,35 @@
+{
+  "name": "@ts2lean/compiler",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/compiler/index.js",
+  "types": "./dist/compiler/index.d.ts",
+  "bin": {
+    "ts2lean-compiler": "dist/compiler/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/compiler/index.d.ts",
+      "import": "./dist/compiler/index.js"
+    },
+    "./worker": "./dist/compiler/cli.js"
+  },
+  "peerDependencies": {
+    "@scriptc/compiler": "0.6.0",
+    "typescript": "7.0.2"
+  }
+}
